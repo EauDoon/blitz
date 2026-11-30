@@ -76,4 +76,4 @@ Each workspace supports 2,000 revisions, 25,000 events, and 32 MiB of journal da
 | Journal audit and recovery | Pin, tamper, truncation and fresh-directory backup/restore cases. |
 | Multi-operator retry | Competing revision, identical retry and conflicting request-key cases. |
 
-Run the [acceptance tests](../../tests/test_ar_workflow.py) and adjacent read-model and journal-boundary suites with `python -B -m unittest discover -s tests -p 'test_ar*.py' -v`. The synthetic cases exercise the public CLI and use fresh workspaces for recovery. This source addition uses the workspace format `blitz-ar-workspace.v2`.
+Run the repository acceptance tests in `tests/test_ar_workflow.py` and adjacent read-model and journal-boundary suites with `python -B -m unittest discover -s tests -p 'test_ar*.py' -v`. The synthetic cases exercise the public CLI and use fresh workspaces for recovery. This source addition uses the workspace format `blitz-ar-workspace.v2`.
