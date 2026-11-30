@@ -322,9 +322,9 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 9023,
-      "sha256": "bd9ca306f6874dc0cd16636335563b51c46dbdf571ecedd0b098c8d8ccbf6c31",
-      "characters": 9019
+      "bytes": 9606,
+      "sha256": "b4b19a010f838ebaa2a3c804cc2a887173ab77df772d0caa8cc203e0913ba3dd",
+      "characters": 9602
     },
     {
       "path": "ENTRYPOINT.md",
@@ -687,10 +687,28 @@
       "characters": 319
     },
     {
+      "path": "examples/company/clearing-decisions.json",
+      "bytes": 1034,
+      "sha256": "cbe769e627d4b8b7b9c36b0ddc28513056218542c7aab17e5b55d97df428cdb0",
+      "characters": 1034
+    },
+    {
+      "path": "examples/company/clearing-statement.csv",
+      "bytes": 324,
+      "sha256": "e8a669851eacfdaa6e12a582f4aaf2818df6da29e012b303ee8aa64f711c1dcc",
+      "characters": 324
+    },
+    {
       "path": "examples/company/delivery-plan.json",
       "bytes": 1442,
       "sha256": "a98c4486b20086eeb60efb303836f2e4a1764efe6741eefa13d781f230761efa",
       "characters": 1442
+    },
+    {
+      "path": "examples/company/fixture-evidence.txt",
+      "bytes": 540,
+      "sha256": "470e624eb6b14f6683170f4181f0d75c5e7527773e480d23fc019bf160b595ef",
+      "characters": 540
     },
     {
       "path": "examples/company/receivables.json",
@@ -837,22 +855,34 @@
       "characters": 2494
     },
     {
+      "path": "setup/ar-bank.md",
+      "bytes": 7423,
+      "sha256": "baab162156b262b150e3c0226f1a97d219ae7858d07629ebfc90fc775f125396",
+      "characters": 7423
+    },
+    {
       "path": "setup/ar-operations.md",
-      "bytes": 16784,
-      "sha256": "202448e7b74292caafac11eb932c84b1eda47a38066dfc2f351b22994700eaa5",
-      "characters": 16780
+      "bytes": 17220,
+      "sha256": "4dba18812acc8924a8090bbd4d8a8908d1a71a2bb0966cef03b1d8fd392ca897",
+      "characters": 17216
+    },
+    {
+      "path": "setup/ar_bank.py",
+      "bytes": 12277,
+      "sha256": "843503762178880ce6b372ca7a10045ba0d1e2fd300c1142dfaa4e353b16c0d1",
+      "characters": 12277
     },
     {
       "path": "setup/ar_cli.py",
-      "bytes": 5190,
-      "sha256": "a7782e99309da6a4e6d13898653c7367103065b4b229e6ae02f2689798b7b557",
-      "characters": 5190
+      "bytes": 7368,
+      "sha256": "3698bb23b692339b7f93f5bd89d3c84886c3908e0deb645e38408140f05f2c65",
+      "characters": 7368
     },
     {
       "path": "setup/ar_events.py",
-      "bytes": 9983,
-      "sha256": "192bfbd34f9045c701b22b69a33097c1d52bd22e8426d8f6a05a466d8fe1b370",
-      "characters": 9983
+      "bytes": 10348,
+      "sha256": "ccbb308d482b168d8ec4adaa4a39dddcffdfc65657c39febd436c1d124d40bfc",
+      "characters": 10348
     },
     {
       "path": "setup/ar_group_views.py",
@@ -877,6 +907,12 @@
       "bytes": 12375,
       "sha256": "e786c0329381c5c900d2f0ef891d7de1f70ea3482f150991c239e536ad23ed65",
       "characters": 12367
+    },
+    {
+      "path": "setup/ar_statement_csv.py",
+      "bytes": 4228,
+      "sha256": "b9bf638007323728ef8b8acb8c7572386108bef460ceffa9e3ea967882190f56",
+      "characters": 4228
     },
     {
       "path": "setup/ar_views.py",
