@@ -62,6 +62,13 @@ The [skills guide](Blitz/setup/skills-guide.md#from-outcome-to-method) maps thes
 
 The starter creates drafts with company-oriented fields. You adapt them, supply evidence, adopt decisions and approve commitments. It does not allocate a department's budget or staff. Each skill also needs the inputs and tools specified in its guide.
 
+## Reconcile unpaid invoices without treating them as cash
+Use the local [receivables ledger](Blitz/setup/receivables.md) to inspect partial payments, credit notes, unapplied receipts, overdue balances and upcoming contractual due dates. It reports by currency without FX conversion and sends no collection messages.
+
+```sh
+python -B Blitz/setup/company.py receivables Blitz/examples/company/receivables.json --as-of 2026-03-01
+```
+
 ## First use
 
 Set up one narrow useful workflow in this order:
