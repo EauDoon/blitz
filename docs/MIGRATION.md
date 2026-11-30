@@ -1,5 +1,9 @@
 # Migrate from v2OAI
 
+## Grouped remittance advice
+
+Single-receipt files keep advice schema version 1. Use advice schema version 2 for a notice that identifies multiple booked receipts. The underlying AR workspace remains `blitz-ar-workspace.v2`. Upgrade readers and writers together before posting group events. Existing single-receipt journal hashes remain verifiable without conversion. A retained round-two fixture verifies its original head after backup and restore with the grouped reader. Older readers reject unknown grouped events. See the [group input and review examples](../Blitz/setup/ar-operations.md#review-one-advice-covering-several-receipts).
+
 ## Remittance review and installment evidence
 
 The updated source replays existing V2 journals without rewriting entries or changing their digests. Upgrade every reader and writer before recording an intake, remittance decision or installment promise. Older readers recognize only their original event types and fields. Preserve a pinned backup before adopting the new events.
