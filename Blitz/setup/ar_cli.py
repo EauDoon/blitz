@@ -27,7 +27,10 @@ def add_parser(commands):
         action.add_argument("workspace")
         action.add_argument("--as-of", required=True)
         if name == "remittances":
-            action.add_argument("--line")
+            selector = action.add_mutually_exclusive_group()
+            selector.add_argument("--line")
+            selector.add_argument("--groups", action="store_true", help="list multi-receipt advice")
+            selector.add_argument("--group", help="inspect one multi-receipt advice")
             action.add_argument("--after")
             action.add_argument("--limit", type=int, default=50)
         if name == "statement":
@@ -57,7 +60,7 @@ def run(args):
         if name == "intake":
             events = intake(events, digest(raw))
         elif name == "post" and isinstance(events, list):
-            require(not any(isinstance(e, dict) and e.get("type") == "stage-remittance" for e in events),
+            require(not any(isinstance(e, dict) and e.get("type") in ("stage-remittance", "stage-remittance-group") for e in events),
                     "stage remittance through intake to bind the supplied file digest")
         return post(args.workspace, args.revision, args.request, args.actor, args.evidence,
                     events, digest(raw) if name == "migrate" else None)
@@ -77,7 +80,9 @@ def run(args):
         # Head metadata identifies the whole journal; keep the customer artifact scoped.
         return {"format": FORMAT, **statement(data["view"], args.as_of, args.customer)}
     if name == "remittances":
-        return {**meta, **review(data["view"], args.as_of, args.line, args.after, args.limit)}
+        grouped = args.groups or args.group is not None
+        ident = args.group if grouped else args.line
+        return {**meta, **review(data["view"], args.as_of, ident, args.after, args.limit, grouped)}
     if name == "queue":
         return {**meta, **work_queue(data["view"], args.as_of)}
     return {**meta, **report(data["view"], args.as_of), "closes": data["view"]["closes"]}

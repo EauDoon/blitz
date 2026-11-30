@@ -322,9 +322,9 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 8422,
-      "sha256": "5dca98c34070fc69b094ecd7c9304d5e4e8eb66afdb476a30b3bec45a068e3a8",
-      "characters": 8418
+      "bytes": 9023,
+      "sha256": "bd9ca306f6874dc0cd16636335563b51c46dbdf571ecedd0b098c8d8ccbf6c31",
+      "characters": 9019
     },
     {
       "path": "ENTRYPOINT.md",
@@ -717,6 +717,18 @@
       "characters": 961
     },
     {
+      "path": "examples/company/remittance-group-decisions.json",
+      "bytes": 850,
+      "sha256": "74b9acdd6c23d408d95d4fcdca5c3a49a4d80c7b89e0f711ae50a5d0abaeb271",
+      "characters": 850
+    },
+    {
+      "path": "examples/company/remittance-group.json",
+      "bytes": 703,
+      "sha256": "cd624286fc1c7ba3b8d17cc48e3f32a06baad672184aecb02fb831599f1cc24e",
+      "characters": 703
+    },
+    {
       "path": "examples/company/service-cash.csv",
       "bytes": 447,
       "sha256": "1c7d3b6a645f3d8b4534144c50b0d9eee07c67bce5d0266ebc232bd3a9b65ecc",
@@ -826,21 +838,33 @@
     },
     {
       "path": "setup/ar-operations.md",
-      "bytes": 12719,
-      "sha256": "17cd09fc105cc77e4cf06c4793e5097b5cac66318e5074160145929fe8b5d48d",
-      "characters": 12715
+      "bytes": 16784,
+      "sha256": "202448e7b74292caafac11eb932c84b1eda47a38066dfc2f351b22994700eaa5",
+      "characters": 16780
     },
     {
       "path": "setup/ar_cli.py",
-      "bytes": 4798,
-      "sha256": "5b9400c2c28279c038a3feada0f4cc7d340fef33928bda3dc4e9a4f94b47c1dd",
-      "characters": 4798
+      "bytes": 5190,
+      "sha256": "a7782e99309da6a4e6d13898653c7367103065b4b229e6ae02f2689798b7b557",
+      "characters": 5190
     },
     {
       "path": "setup/ar_events.py",
-      "bytes": 9725,
-      "sha256": "fb56621b89982b277ac42b33987e90398df19e8c2f91ff8261d8f5d3d979d3f7",
-      "characters": 9725
+      "bytes": 9983,
+      "sha256": "192bfbd34f9045c701b22b69a33097c1d52bd22e8426d8f6a05a466d8fe1b370",
+      "characters": 9983
+    },
+    {
+      "path": "setup/ar_group_views.py",
+      "bytes": 6538,
+      "sha256": "6c44ed952c1ef00ea85938f213ae852757624e5a58601af4fbed89a52403fd6f",
+      "characters": 6538
+    },
+    {
+      "path": "setup/ar_groups.py",
+      "bytes": 6679,
+      "sha256": "9ad4148a7a7144c7ebb7f6ddfc5e256c0b82f5b4b00f1173f944983afcba1b7a",
+      "characters": 6679
     },
     {
       "path": "setup/ar_journal.py",
@@ -850,9 +874,9 @@
     },
     {
       "path": "setup/ar_remittances.py",
-      "bytes": 11478,
-      "sha256": "447d434e002f4663e1d9203394394f296b4c6460935498415fc1f44f157218a1",
-      "characters": 11470
+      "bytes": 12375,
+      "sha256": "e786c0329381c5c900d2f0ef891d7de1f70ea3482f150991c239e536ad23ed65",
+      "characters": 12367
     },
     {
       "path": "setup/ar_views.py",

@@ -1,0 +1,35 @@
+{
+  "schema_version": 2,
+  "source": "April group fixture",
+  "date": "2026-04-09",
+  "groups": [
+    {
+      "id": "GROUP-75",
+      "reference": "SUMMARY-57",
+      "customer": "Juniper Fixture",
+      "currency": "USD",
+      "amount": "75",
+      "members": [
+        {
+          "id": "first",
+          "received": "2026-04-01",
+          "amount": "60",
+          "receipt_hint": "R-101",
+          "invoices": [
+            "I-102"
+          ]
+        },
+        {
+          "id": "second",
+          "received": "2026-04-05",
+          "amount": "15",
+          "receipt_hint": "R-102",
+          "invoices": [
+            "I-101",
+            "I-102"
+          ]
+        }
+      ]
+    }
+  ]
+}

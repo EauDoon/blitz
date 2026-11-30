@@ -13,6 +13,8 @@ SAMPLES = ROOT / "Blitz/examples/company"
 SCENARIO = json.loads((SAMPLES / "ar-operations.json").read_bytes())
 ADVICE = json.loads((SAMPLES / "remittance-advice.json").read_bytes())
 DECISIONS = json.loads((SAMPLES / "remittance-decisions.json").read_bytes())
+GROUP = json.loads((SAMPLES / "remittance-group.json").read_bytes())
+GROUP_DECISIONS = json.loads((SAMPLES / "remittance-group-decisions.json").read_bytes())
 
 
 class RemittanceWorkflow(unittest.TestCase):
@@ -164,3 +166,155 @@ class RemittanceWorkflow(unittest.TestCase):
         missing = dict(ADVICE["lines"][2], currency="USD", received="2026-04-05", amount="15")
         self.book("intake", dict(ADVICE, lines=[missing]), 4)
         self.assertEqual(self.review()["lines"][2]["reason"], "no_unlinked_matching_cash")
+
+    def grouped(self, when="2026-04-11", group="GROUP-75"):
+        return self.review(when, "--group", group)["groups"][0]
+
+    def test_group_partial_acceptance_mixed_link_and_pinned_restore(self):
+        baseline = self.balances()
+        self.book("intake", GROUP, 1)
+        self.assertEqual(self.book("intake", GROUP, 1)["result"], "replayed")
+        self.assertEqual(self.review("2026-04-08", "--groups")["groups"], [])
+        self.assertEqual(self.balances(), baseline)
+        group = self.grouped()
+        self.assertEqual(group["coverage"]["outstanding_advice_amount"], "75")
+        self.assertEqual([m["id"] for m in group["members"]], ["first", "second"])
+        old, decisions = GROUP_DECISIONS
+        first, second = decisions["decisions"]
+        self.book("post", [old, dict(decisions, decisions=[first])], 2)
+        part = self.grouped()
+        self.assertEqual(part["status"], "partially_accepted")
+        self.assertEqual(part["coverage"]["by_status"]["accepted"]["advice_amount"], "60")
+        self.assertEqual(part["coverage"]["outstanding_advice_amount"], "15")
+        self.assertEqual(self.balances()["USD"]["open"], "55")
+        self.book("post", [dict(decisions, decisions=[second], date="2026-04-11")], 3)
+        self.assertEqual(self.grouped()["status"], "accepted")
+        self.assertEqual(self.grouped("2026-04-10")["status"], "partially_accepted")
+        self.assertEqual(self.grouped()["coverage"]["outstanding_advice_amount"], "0")
+        self.assertEqual(self.balances()["USD"]["open"], "55")
+        self.assertEqual(self.balances()["EUR"], baseline["EUR"])
+        reversal = dict(SCENARIO[13], date="2026-04-12", application="A-101")
+        rec = self.book("post", [reversal], 4)
+        changed = self.grouped("2026-04-12")
+        self.assertEqual(changed["status"], "needs_correction")
+        self.assertEqual(changed["members"][0]["unresolved_reversals"], ["A-101"])
+        self.assertEqual(changed["members"][1]["status"], "accepted")
+        self.assertEqual(changed["coverage"]["outstanding_advice_amount"], "60")
+        self.assertEqual(self.balances("2026-04-12")["USD"]["unapplied_cash"], "20")
+        backup, restored = self.root / "group-backup", self.root / "replayed"
+        self.call("backup", self.w, backup, "--expect-head", rec["head"])
+        self.call("restore", backup, restored, "--expect-head", rec["head"])
+        recovered = self.call("remittances", restored, "--as-of", "2026-04-12", "--group", "GROUP-75")
+        self.assertEqual(recovered["groups"][0], changed)
+        correction = dict(first, action="correct", allocations=[{"id":"fixed-predecessor","invoice":"I-101","amount":"20"}])
+        self.book("post", [dict(decisions, date="2026-04-13", decisions=[correction])], 5)
+        self.assertEqual(self.grouped("2026-04-13")["status"], "accepted")
+        self.assertEqual(self.grouped("2026-04-12"), changed)
+
+    def test_group_invalid_member_rolls_back_other_members_and_previous_event(self):
+        self.book("intake", GROUP, 1)
+        old, event = GROUP_DECISIONS
+        first, second = event["decisions"]
+        before = self.balances()
+        head = self.call("verify", self.w)["head"]
+        malformed = [dict(second, settlement="R-101"), dict(second, applications=["A-101"]),
+                     dict(second, member="unknown"), dict(second, member="first"), dict(second, date="2026-03-01")]
+        for bad in malformed:
+            self.book("post", [old, dict(event, decisions=[first,bad])], 2, good=False)
+            self.assertEqual(self.call("verify", self.w)["head"], head)
+            self.assertEqual(self.balances(), before)
+        self.assertEqual(self.grouped()["status"], "pending")
+        self.book("post", GROUP_DECISIONS, 2)
+        self.assertEqual(self.grouped()["status"], "accepted")
+
+    def test_group_shared_receipt_ownership_across_groups_and_single_advice(self):
+        group2 = dict(GROUP["groups"][0], id="G2", reference="other-reference")
+        self.book("intake", dict(GROUP, groups=[*GROUP["groups"], group2]), 1)
+        self.book("intake", ADVICE, 2)
+        self.assertEqual(self.grouped()["members"][0]["reason"], "multiple_advice_lines_reference_same_cash")
+        self.assertEqual(self.review()["lines"][0]["reason"], "multiple_advice_lines_reference_same_cash")
+        self.book("post", GROUP_DECISIONS, 3)
+        old, event = GROUP_DECISIONS
+        first = event["decisions"][0]
+        self.book("post", [dict(event, group="G2", decisions=[first])], 4, good=False)
+        self.book("post", [DECISIONS[0]], 4, good=False)
+        self.assertEqual(self.grouped(group="G2")["members"][0]["receipt_candidates"], [])
+        self.assertEqual(self.review()["lines"][0]["receipt_candidates"], [])
+
+    def test_group_release_preserves_prior_entries_and_allows_reattachment(self):
+        self.book("intake", GROUP, 1)
+        self.book("post", GROUP_DECISIONS, 2)
+        event = GROUP_DECISIONS[1]
+        release = {"member":"first","action":"release","reason":"Incorrect receipt selected","settlement":"R-101"}
+        self.book("post", [dict(event, decisions=[release])], 3, good=False)
+        rev = dict(SCENARIO[13], date="2026-04-11", application="GROUP-NEW")
+        self.book("post", [rev,dict(event,date="2026-04-11",decisions=[release])], 3)
+        member = self.grouped()["members"][0]
+        self.assertEqual(member["status"], "pending")
+        self.assertEqual(member["last_action"]["applications"], ["A-101", "A-102", "GROUP-NEW"])
+        self.assertEqual(member["last_action"]["settlement"], "R-101")
+        self.assertEqual(self.balances()["USD"]["unapplied_cash"], "10")
+        self.assertEqual(self.grouped("2026-04-10")["status"], "accepted")
+        self.book("intake", dict(ADVICE,date="2026-04-11"), 4)
+        self.book("post", [dict(DECISIONS[0],date="2026-04-11")], 5)
+        self.assertEqual(self.review()["lines"][0]["status"], "accepted")
+        self.assertEqual(self.grouped()["members"][0]["receipt_candidates"], [])
+
+    def test_group_mismatched_hint_can_be_reviewed_without_rewriting_source(self):
+        source = GROUP["groups"][0]
+        members = [dict(source["members"][0], receipt_hint="R-102"),source["members"][1]]
+        doc = dict(GROUP,groups=[dict(source,members=members)])
+        rec = self.book("intake", doc, 1)
+        self.assertEqual(self.grouped()["members"][0]["reason"], "receipt_hint_unavailable_or_mismatched")
+        event = GROUP_DECISIONS[1]
+        self.book("post", [dict(event, decisions=[event["decisions"][0]])], 2, good=False)
+        fix = {"member":"first","action":"hint","receipt_hint":"R-101","reason":"Compared the original evidence"}
+        self.book("post", [dict(event, decisions=[fix])], 2)
+        member = self.grouped()["members"][0]
+        self.assertEqual(member["receipt_hint"], "R-101")
+        self.assertEqual(member["last_action"]["previous_hint"], "R-102")
+        self.assertEqual(self.call("audit", self.w, "--revision", 2)["batch"]["sha256"], rec["head"])
+
+    def test_group_source_rejection_leaves_preexisting_state_intact(self):
+        source = GROUP["groups"][0]
+        invalid = [dict(source,amount="75.01"),dict(source,members=source["members"][:1]),
+                   dict(source,members=source["members"] * 2),dict(source,amount=75),
+                   dict(source,members=[dict(source["members"][0], received="2026-04-10"),source["members"][1]])]
+        head = self.call("verify", self.w)["head"]
+        for bad in invalid:
+            self.book("intake", dict(GROUP, groups=[bad]), 1, good=False)
+        forged = dict(source,type="stage-remittance-group",source="other",date="2026-04-09",input_sha256="0"*64)
+        self.book("post", [forged], 1, good=False)
+        self.assertEqual(self.call("verify", self.w)["head"], head)
+        self.book("intake", GROUP, 1)
+        self.book("intake", dict(ADVICE,source=GROUP["source"],lines=[dict(ADVICE["lines"][0],reference=source["reference"])]), 2, good=False)
+
+    def test_legacy_separate_receipts_cannot_jointly_recommend_more_than_invoice_balance(self):
+        when = "2026-04-09"
+        docs = [dict(SCENARIO[0],id="I-small",date=when,due=when,amount="50")]
+        rows = []
+        for i, value in enumerate(("40", "35")):
+            docs.append(dict(SCENARIO[3],id=f"cash-{i}",date=when,amount=value))
+            rows.append(dict(ADVICE["lines"][0],id=f"line-{i}",reference=f"ref-{i}",received=when,
+                             amount=value,invoices=["I-small"]))
+        self.book("post", docs, 1)
+        self.book("intake", dict(ADVICE,lines=rows), 2)
+        for line in self.review()["lines"]:
+            self.assertEqual((line["reason"],line["conflicting_invoices"],line["suggestion"]),
+                             ("shared_capacity_requires_review",["I-small"],[]))
+        # An operator can still decide which advice to defer or dismiss.
+        event = dict(DECISIONS[2],line="line-0",action="dismiss")
+        self.book("post", [event], 3)
+        self.assertEqual(self.review()["lines"][1]["suggestion"], [{"invoice":"I-small","amount":"35"}])
+
+    def test_round_two_single_advice_retains_its_original_head_and_restore(self):
+        self.book("intake", ADVICE, 1)
+        self.book("post", DECISIONS, 2)
+        # Generated independently by merged round-two main ae115cb.
+        pin = "23eaced279a2df4614cd3f380b90c43d413ce1c1354f69ae298258cb3ee9fadd"
+        self.assertEqual(self.call("verify", self.w, "--expect-head", pin)["events"], 23)
+        backup, restored = self.root / "single-backup", self.root / "single-restored"
+        self.call("backup", self.w, backup, "--expect-head", pin)
+        self.call("restore", backup, restored, "--expect-head", pin)
+        self.assertEqual(self.review(), self.call("remittances", restored, "--as-of", "2026-04-11"))
+        self.assertEqual(self.call("remittances", restored, "--groups", "--as-of", "2026-04-11")["groups"], [])
