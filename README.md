@@ -11,7 +11,7 @@ Autoscale and quickly launch a minimum viable company or department that can sta
 
 [Verification workflow](https://github.com/EauDoon/blitz/actions/workflows/verify.yml)
 
-Version **v2.1OAI-r1** · Python **3.12+** · Editable records and local tools
+Tagged kit **v2.1OAI-r1** · Source AR workspace **v2** · Python **3.12+** · Editable records and local tools
 
 The `main` branch includes later explainer updates, unreleased [customer-discovery and price-testing guidance](Blitz/profiles/customer-discovery.md), [cash scenarios](Blitz/setup/cash-scenarios.md), and [delivery-capacity assessment](Blitz/setup/delivery-capacity.md). The tagged release and its downloadable assets remain the original published snapshot; use a current source checkout for these later tools.
 
@@ -61,6 +61,10 @@ The [skills guide](Blitz/setup/skills-guide.md#from-outcome-to-method) maps thes
 | Scoped handoff | Use the CSV scope or item-export tools | Share selected material with provenance and a clear authority boundary |
 
 The starter creates drafts with company-oriented fields. You adapt them, supply evidence, adopt decisions and approve commitments. It does not allocate a department's budget or staff. Each skill also needs the inputs and tools specified in its guide.
+
+## Run local accounts receivable
+
+Use the [AR workspace V2 guide](Blitz/setup/ar-operations.md) to register invoices and unapplied receipts, allocate them on later dates, handle disputes and promises, reconcile a period close, and recover a pinned journal. The synthetic walkthrough includes two customers and an allocation corrected after close. Use a current source checkout for this workflow.
 
 ## Reconcile unpaid invoices without treating them as cash
 Use the local [receivables ledger](Blitz/setup/receivables.md) to inspect partial payments, credit notes, unapplied receipts, overdue balances and upcoming contractual due dates. It reports by currency without FX conversion and sends no collection messages.

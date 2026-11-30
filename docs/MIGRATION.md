@@ -1,5 +1,9 @@
 # Migrate from v2OAI
 
+## Local AR workspace V2 on main
+
+To move a supplied V1 receivables file into a durable workspace, create an empty destination with `company.py ar init`, then run `company.py ar migrate`. Compare a historical cutoff before posting new events. Migration records the source digest and preserves the original file. Operating limits, date ordering, controls, and pinned restore instructions are in the [AR guide](../Blitz/setup/ar-operations.md). The V2 identifier applies to the source workspace format. Existing tagged downloads retain their original kit version.
+
 v2.1OAI is a separately commissioned successor. The original v2OAI archive and manifest identities remain in Blitz/manifest.json; they identify the source, not this new release. The repository begins with sanitized v2.1 files. No original archive, private source history, personal profile or live company case is committed.
 
 ## Existing company or item

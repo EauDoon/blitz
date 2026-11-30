@@ -1,0 +1,19 @@
+[
+  {"type":"invoice","date":"2026-04-01","id":"I-101","customer":"Juniper Fixture","currency":"USD","amount":"80","due":"2026-04-02"},
+  {"type":"invoice","date":"2026-04-01","id":"I-102","customer":"Juniper Fixture","currency":"USD","amount":"50","due":"2026-04-02"},
+  {"type":"invoice","date":"2026-04-01","id":"I-201","customer":"Alder Fixture","currency":"EUR","amount":"90","due":"2026-04-05"},
+  {"type":"receipt","date":"2026-04-01","id":"R-101","kind":"payment","customer":"Juniper Fixture","currency":"USD","amount":"60"},
+  {"type":"apply","date":"2026-04-02","id":"A-101","settlement":"R-101","invoice":"I-101","amount":"20"},
+  {"type":"apply","date":"2026-04-02","id":"A-102","settlement":"R-101","invoice":"I-102","amount":"30"},
+  {"type":"dispute","date":"2026-04-03","id":"D-201","invoice":"I-201","owner":"reviewer","reason":"Fixture delivery units differ"},
+  {"type":"task","date":"2026-04-03","id":"T-201","invoice":"I-201","owner":"reviewer","due":"2026-04-05","note":"Compare two local fixture records"},
+  {"type":"promise","date":"2026-04-03","id":"P-101","invoice":"I-101","owner":"operator","due":"2026-04-06","amount":"15"},
+  {"type":"receipt","date":"2026-04-05","id":"R-102","kind":"payment","customer":"Juniper Fixture","currency":"USD","amount":"15"},
+  {"type":"apply","date":"2026-04-05","id":"A-103","settlement":"R-102","invoice":"I-101","amount":"15"},
+  {"type":"promise-outcome","date":"2026-04-05","promise":"P-101","outcome":"kept","application":"A-103"},
+  {"type":"close","date":"2026-04-06","id":"APR-06","controls":{"USD":{"open":"65","unapplied_cash":"10","unapplied_credit":"0"},"EUR":{"open":"90","unapplied_cash":"0","unapplied_credit":"0"}}},
+  {"type":"reverse","date":"2026-04-07","application":"A-103","reason":"Incorrect remittance reference in fixture"},
+  {"type":"resolve","date":"2026-04-07","dispute":"D-201","resolution":"Fixture quantities matched"},
+  {"type":"complete","date":"2026-04-07","task":"T-201","outcome":"Filed the local comparison"},
+  {"type":"review-promise","date":"2026-04-08","promise":"P-101","outcome":"Verified old allocation error; invoice returned to queue"}
+]

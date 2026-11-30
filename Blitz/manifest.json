@@ -322,9 +322,9 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 7258,
-      "sha256": "810716238c1de9f6d82c8c9ffd50f5cf1a1806b4b3d7c8966787f5533cfba009",
-      "characters": 7254
+      "bytes": 7833,
+      "sha256": "87b6f618f2a8a202aa4b48d5d1d987b7770c59c3b21604158fa83a9026d2c8b6",
+      "characters": 7829
     },
     {
       "path": "ENTRYPOINT.md",
@@ -675,6 +675,12 @@
       "characters": 866
     },
     {
+      "path": "examples/company/ar-operations.json",
+      "bytes": 2149,
+      "sha256": "eaced77c6681aec9e3902ab87a2650ce9a4a16a0def84fa8e94d7adb0ec08272",
+      "characters": 2149
+    },
+    {
       "path": "examples/company/cash-scenarios.json",
       "bytes": 319,
       "sha256": "c2f319663f2e5b3cb96f30f412158de7be2521cfbb977e81a89d106602ea0171",
@@ -807,6 +813,36 @@
       "characters": 2494
     },
     {
+      "path": "setup/ar-operations.md",
+      "bytes": 8585,
+      "sha256": "d605827bc95dd5e49ce1b0c337f5653bf4718221efed3eb1b3aefa54452a7cc0",
+      "characters": 8581
+    },
+    {
+      "path": "setup/ar_cli.py",
+      "bytes": 3998,
+      "sha256": "6bdc471d2963c047d88a3399ce898ed9dafecee304deca43a284a85f40676f8c",
+      "characters": 3998
+    },
+    {
+      "path": "setup/ar_events.py",
+      "bytes": 8477,
+      "sha256": "cff6d8eeca4967e2b35abb7ae94aec178f9bc2937e3aa2c3b485e7055c61d2fa",
+      "characters": 8477
+    },
+    {
+      "path": "setup/ar_journal.py",
+      "bytes": 9019,
+      "sha256": "dc438d80770722e0c1914ba3d5a2ac6ac899f34e903eef3ad2ef845083b129f7",
+      "characters": 9019
+    },
+    {
+      "path": "setup/ar_views.py",
+      "bytes": 8504,
+      "sha256": "cd8a7dc8268b27693a24322a83f95be8ae0c31c7a505774321d2a34ca38c9a91",
+      "characters": 8504
+    },
+    {
       "path": "setup/build_context.py",
       "bytes": 24736,
       "sha256": "698848052d3071145be8222f57ae376ebd5f96c4e5d1ad8ea0b03405209b7db2",
@@ -850,9 +886,9 @@
     },
     {
       "path": "setup/company.py",
-      "bytes": 22255,
-      "sha256": "02345d401b329f6cb5b7b29bdd58680f6cd2e1e03e1ac5af8e8e3342649b3932",
-      "characters": 22255
+      "bytes": 22398,
+      "sha256": "1109edc28d64c0599c8fe42f42cd78ec815ae93c8a3a9f803871e8ee3899d662",
+      "characters": 22398
     },
     {
       "path": "setup/delivery-capacity.md",

@@ -1,0 +1,70 @@
+"""Operator entry points for the local AR workspace."""
+from ar_journal import (FORMAT, copy_workspace, decode, digest, journal, legacy, post,
+                        publish_copy, status, workspace)
+from ar_views import report, statement, work_queue
+from company import read_local
+from verify_archive import require
+
+
+def add_parser(commands):
+    parser = commands.add_parser("ar", help="operate a local accounts-receivable journal")
+    actions = parser.add_subparsers(dest="ar_action", required=True)
+    init = actions.add_parser("init", help="create an empty workspace in a new directory")
+    init.add_argument("workspace")
+    for name, help_text in (("post", "post an atomic JSON event batch"),
+                            ("migrate", "adopt a supplied v1 ledger into an empty workspace")):
+        action = actions.add_parser(name, help=help_text)
+        action.add_argument("workspace")
+        action.add_argument("input")
+        action.add_argument("--revision", type=int, required=True)
+        action.add_argument("--request", required=True, help="unique operation key; reuse for an identical retry")
+        action.add_argument("--actor", required=True)
+        action.add_argument("--evidence", required=True, help="local evidence reference")
+    for name in ("report", "queue", "statement"):
+        action = actions.add_parser(name)
+        action.add_argument("workspace")
+        action.add_argument("--as-of", required=True)
+        if name == "statement":
+            action.add_argument("--customer", required=True)
+    for name in ("backup", "restore"):
+        action = actions.add_parser(name, help="verify and copy a pinned snapshot to a new directory")
+        action.add_argument("workspace")
+        action.add_argument("out")
+        action.add_argument("--expect-head", required=True)
+    verify = actions.add_parser("verify", help="validate all documents and replay every revision")
+    verify.add_argument("workspace")
+    verify.add_argument("--expect-head", help="independently retained journal head")
+    audit = actions.add_parser("audit", help="inspect the durable journal and close records")
+    audit.add_argument("workspace")
+    audit.add_argument("--revision", type=int, help="return one committed batch")
+
+
+def run(args):
+    name = args.ar_action
+    if name == "init":
+        return publish_copy(args.workspace, [])
+    if name in ("backup", "restore"):
+        return copy_workspace(args.workspace, args.out, args.expect_head)
+    if name in ("post", "migrate"):
+        raw = read_local(args.input)
+        events = legacy(raw) if name == "migrate" else decode(raw)
+        return post(args.workspace, args.revision, args.request, args.actor, args.evidence,
+                    events, digest(raw) if name == "migrate" else None)
+    data = journal(workspace(args.workspace), getattr(args, "as_of", None))
+    meta = {"format": FORMAT, **status(data)}
+    if name == "verify":
+        require(args.expect_head is None or args.expect_head == data["head"], "trusted head mismatch")
+        return {"result": "complete", **meta}
+    if name == "audit":
+        if args.revision is not None:
+            require(1 <= args.revision <= data["revision"], "unknown audit revision")
+            return {"result": "complete", **meta, "batch": data["history"][args.revision - 1]}
+        keys = ("revision", "sha256", "request", "actor", "evidence", "source_sha256")
+        batches = [{**{k: row[k] for k in keys}, "count": len(row["events"])} for row in data["history"]]
+        return {"result": "complete", **meta, "batches": batches, "closes": data["view"]["closes"]}
+    if name == "statement":
+        # Head metadata identifies the whole journal; keep the customer artifact scoped.
+        return {"format": FORMAT, **statement(data["view"], args.as_of, args.customer)}
+    if name == "queue":
+        return {**meta, **work_queue(data["view"], args.as_of)}
+    return {**meta, **report(data["view"], args.as_of), "closes": data["view"]["closes"]}
