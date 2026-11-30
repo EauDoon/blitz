@@ -1,5 +1,9 @@
 # Migrate from v2OAI
 
+## Local clearing-statement reviews
+
+No conversion is required for previous AR workspaces. The optional `record-bank-review` and `withdraw-bank-review` events add a statement review to the same versioned journal. Upgrade readers and writers together before recording these events and retain the existing trusted head. Completed reviews embed the supplied evidence files. Use the single-account, single-currency scope and privacy boundaries described in the [statement guide](../Blitz/setup/ar-bank.md).
+
 ## Grouped remittance advice
 
 Single-receipt files keep advice schema version 1. Use advice schema version 2 for a notice that identifies multiple booked receipts. The underlying AR workspace remains `blitz-ar-workspace.v2`. Upgrade readers and writers together before posting group events. Existing single-receipt journal hashes remain verifiable without conversion. A retained round-two fixture verifies its original head after backup and restore with the grouped reader. Older readers reject unknown grouped events. See the [group input and review examples](../Blitz/setup/ar-operations.md#review-one-advice-covering-several-receipts).

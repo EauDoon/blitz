@@ -35,6 +35,24 @@ def add_parser(commands):
             action.add_argument("--limit", type=int, default=50)
         if name == "statement":
             action.add_argument("--customer", required=True)
+    for name in ("bank-preview", "bank-record"):
+        action = actions.add_parser(name, help="compare a local clearing statement with booked cash")
+        action.add_argument("workspace")
+        action.add_argument("statement_csv")
+        action.add_argument("--decisions", required=name == "bank-record")
+        if name == "bank-record":
+            action.add_argument("--id", required=True)
+            action.add_argument("--reviewed-on", required=True)
+            action.add_argument("--revision", type=int, required=True)
+            action.add_argument("--request", required=True)
+            action.add_argument("--actor", required=True)
+            action.add_argument("--evidence", required=True)
+            action.add_argument("--supersedes")
+            action.add_argument("--reason")
+    bank_history = actions.add_parser("bank-history", help="inspect current, stale and superseded local bank reviews")
+    bank_history.add_argument("workspace")
+    bank_history.add_argument("--as-of", required=True)
+    bank_history.add_argument("--id")
     for name in ("backup", "restore"):
         action = actions.add_parser(name, help="verify and copy a pinned snapshot to a new directory")
         action.add_argument("workspace")
@@ -54,18 +72,34 @@ def run(args):
         return publish_copy(args.workspace, [])
     if name in ("backup", "restore"):
         return copy_workspace(args.workspace, args.out, args.expect_head)
+    if name in ("bank-preview", "bank-record"):
+        from ar_bank import assess
+        source = read_local(args.statement_csv)
+        decisions = read_local(args.decisions) if args.decisions else None
+        if name == "bank-preview":
+            saved = journal(workspace(args.workspace))
+            return {**status(saved), **assess(saved["view"], source, decisions)}
+        event = {"type": "record-bank-review", "id": args.id, "date": args.reviewed_on,
+                 "statement_csv": source.decode("utf-8"), "decision_json": decisions.decode("utf-8"),
+                 "supersedes": args.supersedes, "reason": args.reason}
+        return post(args.workspace, args.revision, args.request, args.actor, args.evidence, [event])
     if name in ("post", "migrate", "intake"):
         raw = read_local(args.input)
         events = legacy(raw) if name == "migrate" else decode(raw)
         if name == "intake":
             events = intake(events, digest(raw))
         elif name == "post" and isinstance(events, list):
+            require(not any(isinstance(e, dict) and e.get("type") == "record-bank-review" for e in events),
+                    "use bank-record to retain the supplied statement and decision bytes")
             require(not any(isinstance(e, dict) and e.get("type") in ("stage-remittance", "stage-remittance-group") for e in events),
                     "stage remittance through intake to bind the supplied file digest")
         return post(args.workspace, args.revision, args.request, args.actor, args.evidence,
                     events, digest(raw) if name == "migrate" else None)
     data = journal(workspace(args.workspace), getattr(args, "as_of", None))
     meta = {"format": FORMAT, **status(data)}
+    if name == "bank-history":
+        from ar_bank import history
+        return {"result": "complete", **meta, "as_of": args.as_of, "reviews": history(data["view"], args.id)}
     if name == "verify":
         require(args.expect_head is None or args.expect_head == data["head"], "trusted head mismatch")
         return {"result": "complete", **meta}
