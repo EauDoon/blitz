@@ -814,9 +814,9 @@
     },
     {
       "path": "setup/ar-operations.md",
-      "bytes": 8585,
-      "sha256": "d605827bc95dd5e49ce1b0c337f5653bf4718221efed3eb1b3aefa54452a7cc0",
-      "characters": 8581
+      "bytes": 8592,
+      "sha256": "aa3eade603cb5b2a5650467d40763373beb6dd700e3bb7aa8436543559d9236f",
+      "characters": 8588
     },
     {
       "path": "setup/ar_cli.py",
