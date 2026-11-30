@@ -49,10 +49,16 @@ LIMITS = (
 
 def read_local(raw):
     path = guard_local_path(raw)
-    require(path.is_file() and stat.S_ISREG(path.stat().st_mode), "input is not a regular file")
-    require(path.stat().st_size <= MAX_INPUT_BYTES, "input exceeds 2 MiB")
-    with path.open("rb") as stream:
-        data = stream.read(MAX_INPUT_BYTES + 1)
+    flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+    fd = os.open(path, flags)
+    try:
+        info = os.fstat(fd)
+        require(stat.S_ISREG(info.st_mode), "input is not a regular file")
+        require(info.st_size <= MAX_INPUT_BYTES, "input exceeds 2 MiB")
+        with os.fdopen(fd, "rb", closefd=False) as stream:
+            data = stream.read(MAX_INPUT_BYTES + 1)
+    finally:
+        os.close(fd)
     require(len(data) <= MAX_INPUT_BYTES, "input exceeds 2 MiB")
     return data
 
@@ -368,10 +374,16 @@ def main(argv=None):
     stress.add_argument("--scenarios", required=True, help="scenario JSON; see cash-scenarios.md")
     capacity = commands.add_parser("capacity", help="assess a supplied delivery resource plan")
     capacity.add_argument("input", help="plan JSON; see delivery-capacity.md")
+    ar = commands.add_parser("receivables", help="reconcile a supplied local invoice ledger by currency")
+    ar.add_argument("input", help="ledger JSON; see receivables.md")
+    ar.add_argument("--as-of", required=True, help="inclusive YYYY-MM-DD cutoff")
     args = parser.parse_args(argv)
     try:
         if args.command == "init":
             result = initialize(args.out, args.name, args.owner)
+        elif args.command == "receivables":
+            from receivables import assess
+            result = assess(args.input, args.as_of)
         elif args.command == "stress":
             from cash_scenarios import compare
             result = compare(args.input, args.scenarios)
