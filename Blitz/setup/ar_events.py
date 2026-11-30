@@ -8,9 +8,13 @@ from receivables import amount, day, fields
 from verify_archive import require
 
 
+MAX_PROMISE_APPLICATIONS = 100
+
+
 def empty():
     return {name: {} for name in ("invoices", "receipts", "applications", "disputes",
-                                  "promises", "tasks", "closes", "ids", "active", "promise_basis")}
+                                  "promises", "tasks", "closes", "ids", "active", "promise_basis",
+                                  "remittances", "advice_keys", "matched_receipts")}
 
 
 def get(scope, collection, ident):
@@ -60,6 +64,7 @@ def apply_receipt(scope, event):
     register(scope, "applications", event, amount=value, reversed=None)
     invoice["open"] -= value
     receipt["unapplied"] -= value
+    receipt.setdefault("applications", []).append(event["id"])
 
 
 def reverse(scope, event):
@@ -72,7 +77,11 @@ def reverse(scope, event):
     scope["invoices"][app["invoice"]]["open"] += app["amount"]
     promise_id = scope["promise_basis"].get(event["application"])
     if promise_id is not None:
-        scope["promises"][promise_id].update(outcome="evidence_reversed", evidence_reversed=event["date"])
+        promise = scope["promises"][promise_id]
+        promise.update(outcome="evidence_reversed", evidence_reversed=event["date"])
+        # A disposition covers only reversals known when the review was recorded.
+        promise.pop("reviewed", None)
+        promise.pop("review_outcome", None)
 
 
 def open_case(scope, event):
@@ -100,6 +109,29 @@ def open_case(scope, event):
         register(scope, "tasks", event, done=None)
 
 
+def confirm_promise(scope, case, event):
+    single = "application" in event
+    applications = [event["application"]] if single else event["applications"]
+    require(isinstance(applications, list) and 1 <= len(applications) <= MAX_PROMISE_APPLICATIONS,
+            f"cite 1 to {MAX_PROMISE_APPLICATIONS} distinct cash applications")
+    cited = set()
+    total = Decimal(0)
+    for application_id in applications:
+        app = get(scope, "applications", application_id)
+        receipt = scope["receipts"][app["settlement"]]
+        require(application_id not in cited, "duplicate promise application")
+        require(app["invoice"] == case["invoice"] and not app["reversed"] and receipt["kind"] == "payment"
+                and case["sequence"] < receipt["sequence"]
+                and case["date"] <= receipt["date"] <= app["date"] <= case["due"]
+                and application_id not in scope["promise_basis"],
+                "promise needs unused qualifying cash applications")
+        cited.add(application_id)
+        total += app["amount"]
+    require(total >= case["amount"], "cash applications cover less than the promise amount")
+    scope["promise_basis"].update(dict.fromkeys(applications, event["promise"]))
+    case["basis"] = applications[0] if single else list(applications)
+
+
 def finish_case(scope, event):
     kind = event["type"]
     if kind == "resolve":
@@ -117,19 +149,12 @@ def finish_case(scope, event):
         case.update(done=event["date"], outcome=event["outcome"])
     else:
         kept = event.get("outcome") == "kept"
-        fields(event, "type date promise outcome " + ("application" if kept else "reason"))
+        basis_field = "application" if "application" in event else "applications"
+        fields(event, "type date promise outcome " + (basis_field if kept else "reason"))
         case = get(scope, "promises", event["promise"])
         require(case["closed"] is None, "promise already closed")
         if kept:
-            app = get(scope, "applications", event["application"])
-            require(app["invoice"] == case["invoice"] and not app["reversed"]
-                    and scope["receipts"][app["settlement"]]["kind"] == "payment"
-                    and case["sequence"] < scope["receipts"][app["settlement"]]["sequence"]
-                    and case["date"] <= scope["receipts"][app["settlement"]]["date"] <= app["date"] <= case["due"]
-                    and app["amount"] >= case["amount"] and event["application"] not in scope["promise_basis"],
-                    "promise needs an unused qualifying cash application")
-            scope["promise_basis"][event["application"]] = event["promise"]
-            case["basis"] = event["application"]
+            confirm_promise(scope, case, event)
         else:
             require(event["outcome"] == "withdrawn", "invalid promise outcome")
             label(event, "reason")
@@ -169,10 +194,16 @@ def close_period(scope, event):
     scope["closed_through"] = event["date"]
 
 
+def handle_remittance(scope, event):
+    from ar_remittances import record
+    record(scope, event)
+
+
 OPERATIONS = {"invoice": post_document, "receipt": post_document, "apply": apply_receipt, "reverse": reverse,
               "dispute": open_case, "promise": open_case, "task": open_case, "resolve": finish_case,
               "complete": finish_case, "promise-outcome": finish_case, "close": close_period,
-              "review-promise": review_promise}
+              "review-promise": review_promise, "stage-remittance": handle_remittance,
+              "qualify-remittance": handle_remittance}
 
 
 def apply(scope, event):
