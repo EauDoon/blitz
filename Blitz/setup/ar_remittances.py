@@ -10,6 +10,9 @@ from verify_archive import require
 
 
 def intake(document, sha):
+    if isinstance(document, dict) and type(document.get("schema_version")) is int and document["schema_version"] == 2:
+        from ar_groups import intake_groups
+        return intake_groups(document, sha)
     fields(document, "schema_version source date lines")
     require(type(document["schema_version"]) is int and document["schema_version"] == 1, "unsupported advice schema")
     valid_label(document["source"], "source")
@@ -55,7 +58,7 @@ def payable(scope, line, event):
     require(receipt["kind"] == "payment" and receipt_key(receipt, "date") == receipt_key(line, "received"),
             "receipt must match advice customer, currency, original date and face amount")
     assigned = scope["matched_receipts"].get(event["settlement"])
-    require(assigned in (None, line["id"]), "receipt is linked to a different advice line")
+    require(assigned in (None, line.get("claim", line["id"])), "receipt is linked to a different advice line")
     return receipt
 
 
@@ -81,7 +84,7 @@ def approve(scope, line, event):
     line["applications"].extend(ident for ident in receipt["applications"]
                                 if ident not in known and not scope["applications"][ident]["reversed"])
     line.update(status="accepted", settlement=event["settlement"])
-    scope["matched_receipts"][event["settlement"]] = line["id"]
+    scope["matched_receipts"][event["settlement"]] = line.get("claim", line["id"])
 
 
 def link_existing(scope, line, event):
@@ -108,20 +111,24 @@ def link_existing(scope, line, event):
     known = set(line["applications"])
     line["applications"].extend(ref for ref in refs if ref not in known)
     line.update(status="accepted", settlement=event["settlement"], reviewed_reversals=reversed_ids(scope, line))
-    scope["matched_receipts"][event["settlement"]] = line["id"]
+    scope["matched_receipts"][event["settlement"]] = line.get("claim", line["id"])
 
 
 def record(scope, event):
     if event["type"] == "stage-remittance":
         staged(scope, event)
         return
+    line = get(scope, "remittances", event.get("line"))
+    decide(scope, line, event)
+
+
+def decide(scope, line, event):
     disposition = event.get("action")
     require(disposition in ("accept", "correct", "link", "defer", "dismiss", "reopen"), "invalid advice decision")
     applying = disposition in ("accept", "correct")
     extra = " settlement allocations" if applying else " settlement applications" if disposition == "link" else ""
     fields(event, "type date line action reason" + extra)
     label(event, "reason")
-    line = get(scope, "remittances", event["line"])
     if disposition == "link":
         link_existing(scope, line, event)
     elif disposition == "reopen":
@@ -191,7 +198,7 @@ def propose(scope, line, receipt, invoice_index):
     return "reference_balances_require_split", []
 
 
-def explain(scope, line, receipts, invoices, advice_counts):
+def explain(scope, line, receipts, invoices, advice_counts, overcommitted):
     status = line["status"]
     result = {k: line[k] for k in ("id", "source", "reference", "customer", "currency", "received", "amount",
                                     "invoices", "input_sha256", "settlement", "applications")}
@@ -210,20 +217,29 @@ def explain(scope, line, receipts, invoices, advice_counts):
     if advice_counts[receipt_key(line, "received")] > 1:
         return dict(result, reason="multiple_advice_lines_reference_same_cash")
     reason, targets = propose(scope, line, scope["receipts"][candidates[0]], invoices)
+    conflicts = sorted(t["invoice"] for t in targets if t["invoice"] in overcommitted)
+    if conflicts:
+        return dict(result, reason="shared_capacity_requires_review", conflicting_invoices=conflicts)
     return dict(result, reason=reason, suggestion=targets)
 
 
-def review(scope, cutoff, ident, after, limit):
+def review(scope, cutoff, ident, after, limit, groups=False):
+    from ar_group_views import indexes as all_indexes, explain as explain_group
     require(1 <= limit <= 100, "limit must be 1–100")
-    require(not (ident and after), "use a line or an after cursor")
-    receipts, invoices, advice_counts = indexes(scope)
+    require(ident is None or after is None, "use an item or an after cursor")
+    index = all_indexes(scope)
+    collection = "remittance_groups" if groups else "remittances"
     if ident is not None:
-        lines = [get(scope, "remittances", ident)]
+        lines = [get(scope, collection, ident)]
         more = False
     else:
-        keys = sorted(i for i in scope["remittances"] if after is None or i > after)
-        lines = [scope["remittances"][i] for i in keys[:limit]]
+        keys = sorted(i for i in scope[collection] if after is None or i > after)
+        lines = [scope[collection][i] for i in keys[:limit]]
         more = len(keys) > limit
-    return {"result": "complete", "as_of": cutoff,
-            "lines": [explain(scope, row, receipts, invoices, advice_counts) for row in lines],
+    if groups:
+        items = [explain_group(scope, row, index) for row in lines]
+    else:
+        items = [explain(scope, row, index["receipts"], index["invoices"], index["advice_counts"],
+                         index["overcommitted"]) for row in lines]
+    return {"result": "complete", "as_of": cutoff, ("groups" if groups else "lines"): items,
             "next_after": lines[-1]["id"] if more else None}

@@ -1,0 +1,39 @@
+[
+  {
+    "type": "apply",
+    "id": "GROUP-PRIOR",
+    "date": "2026-04-09",
+    "settlement": "R-102",
+    "invoice": "I-101",
+    "amount": "15"
+  },
+  {
+    "type": "qualify-remittance-group",
+    "date": "2026-04-10",
+    "group": "GROUP-75",
+    "decisions": [
+      {
+        "member": "first",
+        "action": "accept",
+        "reason": "Verified the invoice reference on the supplied advice.",
+        "settlement": "R-101",
+        "allocations": [
+          {
+            "id": "GROUP-NEW",
+            "invoice": "I-102",
+            "amount": "10"
+          }
+        ]
+      },
+      {
+        "member": "second",
+        "action": "link",
+        "reason": "Compared the supplied evidence to the fully applied receipt.",
+        "settlement": "R-102",
+        "applications": [
+          "GROUP-PRIOR"
+        ]
+      }
+    ]
+  }
+]

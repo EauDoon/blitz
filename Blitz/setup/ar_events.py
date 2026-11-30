@@ -14,7 +14,7 @@ MAX_PROMISE_APPLICATIONS = 100
 def empty():
     return {name: {} for name in ("invoices", "receipts", "applications", "disputes",
                                   "promises", "tasks", "closes", "ids", "active", "promise_basis",
-                                  "remittances", "advice_keys", "matched_receipts")}
+                                  "remittances", "advice_keys", "matched_receipts", "remittance_groups")}
 
 
 def get(scope, collection, ident):
@@ -195,7 +195,10 @@ def close_period(scope, event):
 
 
 def handle_remittance(scope, event):
-    from ar_remittances import record
+    if event["type"] in ("stage-remittance-group", "qualify-remittance-group"):
+        from ar_groups import record
+    else:
+        from ar_remittances import record
     record(scope, event)
 
 
@@ -203,7 +206,8 @@ OPERATIONS = {"invoice": post_document, "receipt": post_document, "apply": apply
               "dispute": open_case, "promise": open_case, "task": open_case, "resolve": finish_case,
               "complete": finish_case, "promise-outcome": finish_case, "close": close_period,
               "review-promise": review_promise, "stage-remittance": handle_remittance,
-              "qualify-remittance": handle_remittance}
+              "qualify-remittance": handle_remittance, "stage-remittance-group": handle_remittance,
+              "qualify-remittance-group": handle_remittance}
 
 
 def apply(scope, event):
