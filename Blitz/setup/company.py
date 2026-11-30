@@ -377,9 +377,13 @@ def main(argv=None):
     ar = commands.add_parser("receivables", help="reconcile a supplied local invoice ledger by currency")
     ar.add_argument("input", help="ledger JSON; see receivables.md")
     ar.add_argument("--as-of", required=True, help="inclusive YYYY-MM-DD cutoff")
+    from ar_cli import add_parser, run as run_ar
+    add_parser(commands)
     args = parser.parse_args(argv)
     try:
-        if args.command == "init":
+        if args.command == "ar":
+            result = run_ar(args)
+        elif args.command == "init":
             result = initialize(args.out, args.name, args.owner)
         elif args.command == "receivables":
             from receivables import assess
