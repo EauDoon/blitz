@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 
 from ar_events import register
+from ar_payouts import parse_payouts
 from ar_statement_csv import parse_statement
 from company import valid_label
 from receivables import day, fields, unique
@@ -17,7 +18,7 @@ def digest(raw):
     return sha256(raw).hexdigest()
 
 
-def read_decisions(raw, source_hash):
+def read_decisions(raw, source_hash, payout_hash=None):
     if raw is None:
         return {}
     require(len(raw) <= MAX_SOURCE, "decision source exceeds 128 KiB")
@@ -25,8 +26,11 @@ def read_decisions(raw, source_hash):
         source = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique)
     except RecursionError as exc:
         raise ValueError("decision source nesting too deep") from exc
-    fields(source, "schema_version statement_sha256 decisions")
-    require(type(source["schema_version"]) is int and source["schema_version"] == 1, "unknown bank decision schema")
+    fields(source, "schema_version statement_sha256 decisions" + (" payouts_sha256" if payout_hash is not None else ""))
+    version = 2 if payout_hash is not None else 1
+    require(type(source["schema_version"]) is int and source["schema_version"] == version, "wrong bank decision schema")
+    if payout_hash is not None:
+        require(source["payouts_sha256"] == payout_hash, "decisions refer to different payout register bytes")
     require(source["statement_sha256"] == source_hash, "decisions refer to different statement bytes")
     rows = source["decisions"]
     require(isinstance(rows, list) and len(rows) <= 500, "expected up to 500 bank decisions")
@@ -34,8 +38,8 @@ def read_decisions(raw, source_hash):
     for row in rows:
         require(isinstance(row, dict), "expected a bank decision object")
         action = row.get("action")
-        require(action in ("match", "non_ar_credit", "non_ar_debit"), "unknown bank-row decision")
-        fields(row, "reference action reason evidence" + (" receipt" if action == "match" else ""))
+        require(action in ("match", "non_ar_credit", "non_ar_debit") or (payout_hash is not None and action == "payout"), "unknown bank-row decision")
+        fields(row, "reference action reason evidence" + {"match": " receipt", "payout": " payout"}.get(action, ""))
         for key in row.keys() - {"action"}:
             valid_label(row[key], key)
         ref = row["reference"]
@@ -80,18 +84,49 @@ def continuity(scope, statement):
     return {"neighbors": neighbors, "issues": problems}
 
 
-def assess(scope, source, decision_raw):
+def payout_evidence(scope, statement, booked, batches):
+    movements = {row["reference"]: row for row in statement["rows"]}
+    indexed = {}
+    for ident, batch in batches.items():
+        ref = batch["bank_reference"]
+        movement = movements.get(ref)
+        issues = []
+        if movement is None:
+            issues.append("missing original bank reference")
+        elif (batch["settled"], batch["currency"], batch["net"]) != (
+                movement["date"], statement["currency"], movement["credit"]):
+            issues.append("settlement date, currency or net differs from bank credit")
+        if ref in scope["receipts"]:
+            issues.append("bank reference collides with a booked document")
+        for item in batch["items"]:
+            key = item["receipt"]
+            receipt = booked.get(key)
+            if not statement["start"] <= item["received"] <= statement["end"]:
+                issues.append("processor receipt date falls outside the statement period: " + key)
+            elif receipt is None or (receipt["date"], receipt["amount"]) != (item["received"], item["gross"]):
+                issues.append("missing or different booked payment: " + key)
+        indexed[ref] = {**batch, "issues": issues}
+    return indexed
+
+
+def assess(scope, source, decision_raw, payout_raw=None):
     with localcontext() as ctx:
         ctx.prec = max(32, ctx.prec)
-        return _assess(scope, source, decision_raw)
+        return _assess(scope, source, decision_raw, payout_raw)
 
 
-def _assess(scope, source, decision_raw):
+def _assess(scope, source, decision_raw, payout_raw):
     statement = parse_statement(source)
     source_hash = digest(source)
-    decisions = read_decisions(decision_raw, source_hash)
+    payout_hash = digest(payout_raw) if payout_raw is not None else None
+    batches = parse_payouts(payout_raw) if payout_raw is not None else {}
+    decisions = read_decisions(decision_raw, source_hash, payout_hash)
     booked = population(scope, statement)
     claimed = {d["receipt"] for d in decisions.values() if d["action"] == "match"}
+    payouts = payout_evidence(scope, statement, booked, batches)
+    processor_receipts = {item["receipt"] for batch in batches.values() for item in batch["items"]}
+    require(not (claimed & processor_receipts), "booked receipt claimed by both a direct decision and a payout register")
+    claimed.update(processor_receipts)
     by_value = defaultdict(list)
     for ident, row in sorted(booked.items()):
         if ident not in claimed:
@@ -99,6 +134,8 @@ def _assess(scope, source, decision_raw):
     seen, used, evidence_rows = set(), set(), []
     matched = shared = non_ar_credits = non_ar_debits = Decimal(0)
     unresolved_credits = unresolved_debits = Decimal(0)
+    processor_gross = fees = Decimal(0)
+    accepted_payouts = set()
     for movement in statement["rows"]:
         ref = movement["reference"]
         seen.add(ref)
@@ -108,11 +145,29 @@ def _assess(scope, source, decision_raw):
         if ref in scope["receipts"]:
             candidates = [ref] if ref in candidates else []
         detail = dict(movement, decision=decision)
+        batch = payouts.get(ref)
+        if batch is not None:
+            detail["processor_evidence"] = batch
+            candidates = []
+            require(decision is None or decision["action"] == "payout",
+                    "a registered payout credit cannot be reclassified as a direct or non-AR movement")
         if decision is None:
             unresolved_credits += credit
             unresolved_debits += debit
             detail.update(status="unresolved", candidate_count=len(candidates),
                           candidate_receipts=candidates[:20], shared_reference=ref if ref in candidates else None)
+        elif decision["action"] == "payout":
+            require(batch is not None and decision["payout"] == batch["payout"],
+                    "decision must identify the original payout and bank reference")
+            require(not batch["issues"], "inconsistent payout evidence: " + ", ".join(batch["issues"]))
+            ids = {item["receipt"] for item in batch["items"]}
+            require(not (ids & used), "receipt reused across bank movements")
+            used.update(ids)
+            accepted_payouts.add(batch["payout"])
+            matched += batch["gross"]
+            processor_gross += batch["gross"]
+            fees += batch["fees"]
+            detail["status"] = "processor_payout"
         elif decision["action"] == "match":
             ident = decision["receipt"]
             require(credit > 0 and ident in booked, "match needs an eligible booked payment and a statement credit")
@@ -142,11 +197,12 @@ def _assess(scope, source, decision_raw):
                  for ident in unmatched_ids]
     missing_value = sum((row["amount"] for row in unmatched), Decimal(0))
     book_total = sum((row["amount"] for row in booked.values()), Decimal(0))
-    require(matched + missing_value == book_total and matched + non_ar_credits + unresolved_credits == statement["credits"]
+    require(matched + missing_value == book_total and matched - fees + non_ar_credits + unresolved_credits == statement["credits"]
             and non_ar_debits + unresolved_debits == statement["debits"], "bank reconciliation control mismatch")
     boundary = continuity(scope, statement)
-    complete = not unmatched and len(decisions) == len(evidence_rows) and not boundary["issues"]
-    return {"result": "complete" if complete else "incomplete", "account": statement["account"],
+    unconfirmed = sorted(batches.keys() - accepted_payouts)
+    complete = not unmatched and not unconfirmed and len(decisions) == len(evidence_rows) and not boundary["issues"]
+    report = {"result": "complete" if complete else "incomplete", "account": statement["account"],
             "currency": statement["currency"], "start": statement["start"], "end": statement["end"],
             "source_sha256": source_hash, "decisions_sha256": digest(decision_raw) if decision_raw is not None else None,
             "opening": statement["opening"], "closing": statement["closing"], "movements": evidence_rows,
@@ -154,17 +210,26 @@ def _assess(scope, source, decision_raw):
             "identity_basis": "shared reference or explicit operator attribution on supplied local records",
             "unmatched_booked": unmatched, "continuity": boundary, "controls": {"booked_cash": book_total, "statement_credits": statement["credits"],
             "statement_debits": statement["debits"], "matched": matched, "shared_reference_matched": shared,
-            "operator_attributed": matched - shared, "explained_non_ar_credits": non_ar_credits,
+            "operator_attributed": matched - shared - processor_gross, "explained_non_ar_credits": non_ar_credits,
             "explained_non_ar_debits": non_ar_debits, "unresolved_credits": unresolved_credits,
             "unresolved_debits": unresolved_debits, "unmatched_booked_cash": missing_value}}
+    if payout_raw is not None:
+        report.update(payouts_sha256=payout_hash, unconfirmed_payouts=[payouts[batches[i]["bank_reference"]] for i in unconfirmed],
+                      identity_basis="shared reference, processor constituent references, or explicit operator attribution")
+        report["controls"].update(processor_gross=processor_gross, processor_fees=fees,
+                                  processor_net=processor_gross - fees, matched_bank_credits=matched - fees)
+    return report
 
 
 def record(scope, event):
-    fields(event, "type id date statement_csv decision_json supersedes reason")
+    with_payouts = event["type"] == "record-payout-review"
+    sources = ("statement_csv", "decision_json", "payout_csv") if with_payouts else ("statement_csv", "decision_json")
+    fields(event, "type id date supersedes reason " + " ".join(sources))
     valid_label(event["id"], "review ID")
-    for key in ("statement_csv", "decision_json"):
+    for key in sources:
         require(isinstance(event[key], str) and len(event[key]) <= MAX_SOURCE, "invalid embedded bank source")
-    report = assess(scope, event["statement_csv"].encode(), event["decision_json"].encode())
+    report = assess(scope, event["statement_csv"].encode(), event["decision_json"].encode(),
+                    event["payout_csv"].encode() if with_payouts else None)
     require(not report["continuity"]["issues"], "; ".join(report["continuity"]["issues"]))
     require(report["result"] == "complete", "statement has unresolved movements or unmatched booked cash")
     require(event["date"] >= report["end"], "review date precedes statement close")
@@ -180,9 +245,16 @@ def record(scope, event):
         require(event["reason"] is None, "supersession reason requires an earlier review")
     keys = ("account", "currency", "start", "end", "opening", "closing", "source_sha256", "decisions_sha256", "controls")
     summary = {k: report[k] for k in keys}
+    if with_payouts:
+        summary["payouts_sha256"] = report["payouts_sha256"]
+    matched_receipts = []
+    for row in report["movements"]:
+        if row["status"] == "processor_payout":
+            matched_receipts.extend(item["receipt"] for item in row["processor_evidence"]["items"])
+        elif row["decision"]["action"] == "match":
+            matched_receipts.append(row["decision"]["receipt"])
     register(scope, "bank_reviews", event, **summary, movements=report["movements"],
-             continuity_at_recording=report["continuity"], matched_receipts=[
-        row["decision"]["receipt"] for row in report["movements"] if row["decision"]["action"] == "match"])
+             continuity_at_recording=report["continuity"], matched_receipts=matched_receipts)
     scope["bank_periods"][currency, first, last] = event["id"]
 
 
@@ -216,6 +288,8 @@ def history(scope, ident=None):
             state = "stale" if extra else "current"
         visible = {k: row[k] for k in ("id", "date", "account", "currency", "start", "end", "source_sha256",
                                        "decisions_sha256", "opening", "closing", "controls", "supersedes", "reason")}
+        if "payouts_sha256" in row:
+            visible["payouts_sha256"] = row["payouts_sha256"]
         if ident is not None:
             visible.update(movements=row["movements"], continuity_at_recording=row["continuity_at_recording"])
         entries.append(dict(visible, status=state, active_review=None if scope["bank_reviews"][current].get("withdrawn") else current,

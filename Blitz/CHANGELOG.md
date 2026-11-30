@@ -1,5 +1,9 @@
 # Changelog
 
+## Local net processor payout reconciliation, 30-11-2026 (source)
+
+Period owners can account for a single bank deposit covering multiple booked payments less processor fees. A reviewed payout ties every original receipt ID, date and gross to one register, its net to the dated bank credit and both files to an explicit decision. Source corrections preserve prior fee breakdowns. [Fixture, controls and operating limits](setup/ar-payouts.md).
+
 ## Local collection-statement reconciliation, 30-11-2026 (source)
 
 Period owners can compare original statement movements to booked payment evidence, explain non-AR movements and retain a digest-bound review in the existing journal. Different references require explicit attribution, and inconsistent running balances, unresolved credits/receipts, overlapping periods or contradictory adjacent balances prevent recording. Historical source bytes, corrections and superseded reviews survive pinned restore. [Source format, fixtures, failure criteria and evidence](setup/ar-bank.md).
