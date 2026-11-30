@@ -1,5 +1,9 @@
 # Changelog
 
+## Local collection-statement reconciliation, 30-11-2026 (source)
+
+Period owners can compare original statement movements to booked payment evidence, explain non-AR movements and retain a digest-bound review in the existing journal. Different references require explicit attribution, and inconsistent running balances, unresolved credits/receipts, overlapping periods or contradictory adjacent balances prevent recording. Historical source bytes, corrections and superseded reviews survive pinned restore. [Source format, fixtures, failure criteria and evidence](setup/ar-bank.md).
+
 ## Grouped remittance advice and shared invoice checks, 30-11-2026 (source)
 
 Local advice schema 2 supports multiple booked payments on one customer notice. Review individual evidence, decide a subset or an atomic group, recover an incorrect receipt match, and replay partial or corrected coverage by date. Both advice formats now suppress individually plausible suggestions that together exceed a shared invoice's open balance. The previous reader suggested USD 75 against a USD 50 invoice in a two-receipt case. [Group workflow](setup/ar-operations.md#review-one-advice-covering-several-receipts).

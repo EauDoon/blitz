@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "statement_sha256": "e8a669851eacfdaa6e12a582f4aaf2818df6da29e012b303ee8aa64f711c1dcc",
+  "decisions": [
+    {
+      "reference": "R-101",
+      "action": "match",
+      "receipt": "R-101",
+      "reason": "The fixture uses the same deposit reference in both sources.",
+      "evidence": "statement line R-101 and booking R-101"
+    },
+    {
+      "reference": "Deposit Batch Five",
+      "action": "match",
+      "receipt": "R-102",
+      "reason": "The supplied synthetic deposit stub names the booking and statement reference.",
+      "evidence": "fixture-evidence.txt / Stub Five"
+    },
+    {
+      "reference": "Fixture Transfer",
+      "action": "non_ar_credit",
+      "reason": "The fixture memo identifies an internal test transfer.",
+      "evidence": "fixture-evidence.txt / Transfer"
+    },
+    {
+      "reference": "Fixture Service Fee",
+      "action": "non_ar_debit",
+      "reason": "The fixture memo identifies a service charge.",
+      "evidence": "fixture-evidence.txt / Fee"
+    }
+  ]
+}
