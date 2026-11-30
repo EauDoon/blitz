@@ -1,5 +1,9 @@
 # Changelog
 
+## Grouped remittance advice and shared invoice checks, 30-11-2026 (source)
+
+Local advice schema 2 supports multiple booked payments on one customer notice. Review individual evidence, decide a subset or an atomic group, recover an incorrect receipt match, and replay partial or corrected coverage by date. Both advice formats now suppress individually plausible suggestions that together exceed a shared invoice's open balance. The previous reader suggested USD 75 against a USD 50 invoice in a two-receipt case. [Group workflow](setup/ar-operations.md#review-one-advice-covering-several-receipts).
+
 ## AR remittance review and recovery fixes, 30-11-2026 (source)
 
 Operators can stage local advice with byte-level provenance, inspect matching reasons, defer ambiguous rows, and post an explicit split or link an existing allocation trail. Reversals reopen review for the whole matched receipt. Kept promises can cite multiple dated cash installments and reopen after subsequent evidence corrections. Initializing, backing up, or restoring into another AR workspace now fails before writing; older source could make the outer journal unreadable. [Operator guide](setup/ar-operations.md).

@@ -18,6 +18,33 @@ python -B Blitz/setup/company.py ar audit "$practice" --revision 1
 
 The example includes two customers. At the April 6 close, USD open is 65 and USD unapplied cash is 10. EUR open is 90. On April 7, correcting an allocation raises the USD figures to 80 and 25. The April 6 controls remain reproducible. The April 7 queue highlights the promise whose supporting payment application was reversed. The April 8 review records its disposition. The statement contains one customer's dated documents and their financial effects. It can be reviewed locally without disclosing other customer records or internal work notes.
 
+## Review one advice covering several receipts
+
+A local remittance notice can identify several payments for one customer and currency. Stage the notice once with advice schema version 2. Each member supplies its original receipt date, face amount, invoice references, and a receipt ID hint or `null`. Their amounts must sum exactly to the declared total. Use a separate group for each customer and currency.
+
+Start this walkthrough in a fresh workspace. The single-receipt walkthrough uses the same booked payments, and each payment can belong to only one active advice member or single-receipt line.
+
+```sh
+group_practice="${PWD}-group-practice"
+python -B Blitz/setup/company.py ar init "$group_practice"
+python -B Blitz/setup/company.py ar post "$group_practice" Blitz/examples/company/ar-operations.json --revision 0 --request book --actor operator --evidence fixture-01
+python -B Blitz/setup/company.py ar intake "$group_practice" Blitz/examples/company/remittance-group.json --revision 1 --request intake-group --actor operator --evidence summary-57
+python -B Blitz/setup/company.py ar remittances "$group_practice" --as-of 2026-04-09 --group GROUP-75
+python -B Blitz/setup/company.py ar post "$group_practice" Blitz/examples/company/remittance-group-decisions.json --revision 2 --request check-75 --actor operator --evidence summary-57-review
+python -B Blitz/setup/company.py ar remittances "$group_practice" --as-of 2026-04-10 --groups
+python -B Blitz/setup/company.py ar report "$group_practice" --as-of 2026-04-10
+```
+
+The [group notice](../examples/company/remittance-group.json) cites USD 60 and USD 15. USD 50 from the first payment has already been allocated. The [review fixture](../examples/company/remittance-group-decisions.json) first records a separate USD 15 allocation on April 9, then on April 10 accepts the first member's remaining USD 10 and links the fully applied second payment. Gross accepted advice is USD 75. Open invoices fall by USD 25, from 80 to 55. Only the new allocations affect invoice balances.
+
+Use `qualify-remittance-group` with a date, group ID, and `decisions` array. Each decision names a member and reason. Submit a subset to record partial progress. A rejected member invalidates the entire submitted batch, including earlier members and any other events in that request. Inspect the revision before retrying. Use `--groups --limit N --after ID` to page group notices. The default single-receipt list and its cursor continue to work independently.
+
+- `accept`, `link`, `correct`, `defer`, `dismiss`, and `reopen` use the fields from the single-receipt table below, with a member ID. A receipt hint constrains financial decisions to that receipt. Competing claims, conflicting invoice capacity, and ambiguous original cash stay visible for human review. Suggestions consider other unresolved pages and both advice formats.
+- Use `hint` with `receipt_hint` and a reason to amend an unresolved member's hint. The source digest, original hint, and dated amendment remain available for review.
+- A reversal on any supporting allocation flags its member for correction. Other members keep their own status. `coverage.by_status` describes the gross face amounts of supplied advice. A USD 20 reversal on a USD 60 receipt can place USD 60 of advice under review; the balance report separately shows USD 20 returned to unapplied cash.
+- To release an incorrect receipt association, reverse any active allocations created by this member, then post `release` with the current settlement ID and reason. Previously booked independent allocations keep their financial history. A release makes the receipt available to another eligible member. The old match can be inspected through the dated journal and earlier cutoffs.
+- One intake can contain 1 to 100 groups of 2 to 20 members each, with up to 25,000 group members across a workspace. Source-reference uniqueness applies across both advice formats. The operator must supply individual payment facts. The CLI neither infers a grouping from a bare total nor converts currencies.
+
 ## Review a remittance before allocating recorded cash
 
 Start from the practice cycle above. These fixtures stage three advice lines, including an explicit invoice reference, a split needing human confirmation, and cash that cannot be found in the supplied ledger.
