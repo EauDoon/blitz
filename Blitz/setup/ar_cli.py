@@ -39,6 +39,7 @@ def add_parser(commands):
         action = actions.add_parser(name, help="compare a local clearing statement with booked cash")
         action.add_argument("workspace")
         action.add_argument("statement_csv")
+        action.add_argument("--payouts", help="optional original processor payout CSV")
         action.add_argument("--decisions", required=name == "bank-record")
         if name == "bank-record":
             action.add_argument("--id", required=True)
@@ -76,12 +77,15 @@ def run(args):
         from ar_bank import assess
         source = read_local(args.statement_csv)
         decisions = read_local(args.decisions) if args.decisions else None
+        payouts = read_local(args.payouts) if args.payouts else None
         if name == "bank-preview":
             saved = journal(workspace(args.workspace))
-            return {**status(saved), **assess(saved["view"], source, decisions)}
+            return {**status(saved), **assess(saved["view"], source, decisions, payouts)}
         event = {"type": "record-bank-review", "id": args.id, "date": args.reviewed_on,
                  "statement_csv": source.decode("utf-8"), "decision_json": decisions.decode("utf-8"),
                  "supersedes": args.supersedes, "reason": args.reason}
+        if payouts is not None:
+            event.update(type="record-payout-review", payout_csv=payouts.decode("utf-8"))
         return post(args.workspace, args.revision, args.request, args.actor, args.evidence, [event])
     if name in ("post", "migrate", "intake"):
         raw = read_local(args.input)
@@ -89,8 +93,8 @@ def run(args):
         if name == "intake":
             events = intake(events, digest(raw))
         elif name == "post" and isinstance(events, list):
-            require(not any(isinstance(e, dict) and e.get("type") == "record-bank-review" for e in events),
-                    "use bank-record to retain the supplied statement and decision bytes")
+            require(not any(isinstance(e, dict) and e.get("type") in ("record-bank-review", "record-payout-review") for e in events),
+                    "use bank-record to retain the original reconciliation source bytes")
             require(not any(isinstance(e, dict) and e.get("type") in ("stage-remittance", "stage-remittance-group") for e in events),
                     "stage remittance through intake to bind the supplied file digest")
         return post(args.workspace, args.revision, args.request, args.actor, args.evidence,

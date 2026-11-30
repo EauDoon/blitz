@@ -217,7 +217,7 @@ OPERATIONS = {"invoice": post_document, "receipt": post_document, "apply": apply
               "review-promise": review_promise, "stage-remittance": handle_remittance,
               "qualify-remittance": handle_remittance, "stage-remittance-group": handle_remittance,
               "qualify-remittance-group": handle_remittance, "record-bank-review": handle_bank_review,
-              "withdraw-bank-review": handle_bank_review}
+              "withdraw-bank-review": handle_bank_review, "record-payout-review": handle_bank_review}
 
 
 def apply(scope, event):

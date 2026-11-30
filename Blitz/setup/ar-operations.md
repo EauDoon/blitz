@@ -20,7 +20,7 @@ The example includes two customers. At the April 6 close, USD open is 65 and USD
 
 ## Compare booked receipts to an independent statement
 
-Use the [local clearing-statement review](ar-bank.md) when a period owner has an original statement and needs to account for every credit, debit and booked receipt. It records shared-reference matches, operator-attributed receipts, supported non-AR movements and unresolved evidence separately. A dated review can be superseded or withdrawn while preserving its original inputs.
+Use the [local clearing-statement review](ar-bank.md) when a period owner has an original statement and needs to account for every credit, debit and booked receipt. It records shared-reference matches, operator-attributed receipts, supported non-AR movements and unresolved evidence separately. A dated review can be superseded or withdrawn while preserving its original inputs. For a net processor credit covering several payments, include the [processor payout register](ar-payouts.md) to verify the original items, fees and bank reference.
 
 ## Review one advice covering several receipts
 
