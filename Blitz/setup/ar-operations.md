@@ -18,6 +18,33 @@ python -B Blitz/setup/company.py ar audit "$practice" --revision 1
 
 The example includes two customers. At the April 6 close, USD open is 65 and USD unapplied cash is 10. EUR open is 90. On April 7, correcting an allocation raises the USD figures to 80 and 25. The April 6 controls remain reproducible. The April 7 queue highlights the promise whose supporting payment application was reversed. The April 8 review records its disposition. The statement contains one customer's dated documents and their financial effects. It can be reviewed locally without disclosing other customer records or internal work notes.
 
+## Review a remittance before allocating recorded cash
+
+Start from the practice cycle above. These fixtures stage three advice lines, including an explicit invoice reference, a split needing human confirmation, and cash that cannot be found in the supplied ledger.
+
+```sh
+python -B Blitz/setup/company.py ar intake "$practice" Blitz/examples/company/remittance-advice.json --revision 1 --request april-advice --actor operator --evidence april-file
+python -B Blitz/setup/company.py ar remittances "$practice" --as-of 2026-04-09
+python -B Blitz/setup/company.py ar post "$practice" Blitz/examples/company/remittance-decisions.json --revision 2 --request april-review --actor operator --evidence fixture-review
+python -B Blitz/setup/company.py ar remittances "$practice" --as-of 2026-04-10 --line ADV-102
+python -B Blitz/setup/company.py ar report "$practice" --as-of 2026-04-10
+```
+
+On April 9 the two identified receipts already exist. Staging leaves USD 80 open and USD 25 unapplied. The first line identifies invoice I-102 and USD 10 of unapplied cash on R-101. The second identifies two invoices and USD 15 on R-102; the operator records the supplied 8/7 split. The third remains deferred for missing evidence. After acceptance USD open is 55, unapplied USD cash is zero, and EUR open is still 90.
+
+Use the [advice fixture](../examples/company/remittance-advice.json) for the exact input schema. A file contains 1 to 500 lines. The source and reference together identify one source record across imports, and the CLI computes its file digest. One receipt may support one advice line. Eligible receipts match the original customer, currency, receipt date, and *face amount*. Each suggestion explains its basis. Multiple matching receipts, duplicate advice descriptions or ambiguous invoice balances require a human decision. Without explicit invoice references only one undisputed invoice with exactly the remaining open amount can be suggested. The operator can inspect 1 to 100 lines per page with `--limit` and continue after the returned `next_after` cursor using `--after`. Amount and currency matches alone never post allocations.
+
+Review events use `type: qualify-remittance`, a date, a line ID, an action and a reason. See the [review fixture](../examples/company/remittance-decisions.json). When applying a decision, use the revision from the review result. The receipt must already be booked with its original effective date. Review unmatched historical cash outside the workspace if recording it would violate the existing chronological or closed-period rules.
+
+| Action | Operator decision |
+|---|---|
+| `accept` | Name the matching settlement and 1 to 50 allocations with unique IDs, distinct invoices, and exact amounts. Their total must equal all remaining unapplied cash. Each invoice must have sufficient open balance and match the customer/currency. The line retains all active applications supporting the receipt, including earlier applications. |
+| `link` | For a fully applied receipt, name the settlement and its 1 to 50 distinct active application IDs. They must account for its full face amount. Linking records the evidence without creating more applications. |
+| `defer`, `dismiss`, `reopen` | Record an exception, close a line, or reopen a dismissed line for further review. These actions preserve the cash and invoice balances. |
+| `correct` | A reversal of any supporting application reopens review. Reconcile the remaining amount on the original receipt with replacement allocations, or use `link` after a separate manual reallocation. The prior entries remain available through the audit and historical views. |
+
+One kept promise may cite `applications` containing 1 to 100 distinct cash application IDs. The payments may be installments from different receipts. Each must support the same invoice, follow promise registration, and be applied by the due date. Their combined amount must cover the promise. Once cited, an application cannot support another promise. A later reversal returns the case to the queue for review, even if another reversal was reviewed earlier. For installment evidence the queue shows the remaining supported amount and the dated reversed applications.
+
 ## Record the next operation
 
 Put one or more events in a JSON array, in effective-date order. Use the last accepted revision from `ar verify`. Give each intended batch a durable request key, an operator label, and a local evidence reference. A command posts the complete batch or leaves the journal intact. If a response is lost, repeat the identical request. An altered request with a reused key fails. When another writer wins the same revision, read the new journal before preparing the next batch.
@@ -32,7 +59,7 @@ All events require `type` and an inclusive ISO calendar `date`. The table lists 
 | `reverse` | application, reason | Restore that application’s full amount to both sides and retain the original entry. To correct part, reverse once and post a corrected application. |
 | `dispute` / `resolve` | id, invoice, owner, reason / dispute, resolution | Place a review hold on an invoice, then document its resolution. Balances remain payable as recorded. |
 | `promise` | id, invoice, owner, due, amount | Record one active promise against an open invoice, with an amount capped at the balance. |
-| `promise-outcome` | promise, outcome, application or reason | A `kept` promise requires one unused cash application covering its amount, backed by a receipt entered after the promise and applied by the due date. For `withdrawn`, supply a reason. Split receipts can be reviewed manually. |
+| `promise-outcome` | promise, outcome, application or applications or reason | For `kept`, provide a single application or a list of eligible installment applications. For `withdrawn`, supply a reason. |
 | `review-promise` | promise, outcome | Record a disposition once a previously kept promise’s payment evidence was reversed. |
 | `task` / `complete` | id, invoice, owner, due, note / task, outcome | Assign a local follow-up or record its completion. Held work stays visible. |
 | `close` | id, controls | Supply a map for every currency in the ledger. Each currency must have exact decimal strings for `open`, `unapplied_cash`, and `unapplied_credit`. On a match, freeze dates through the cutoff. |

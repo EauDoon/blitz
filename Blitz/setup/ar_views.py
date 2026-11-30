@@ -115,7 +115,15 @@ def work_queue(scope, cutoff):
                 status = "upcoming"
             details = {"promised": case["amount"]} if kind == "promise" else {"note": case["note"]}
             if reversed_evidence:
-                details["basis"] = case.get("basis")
+                basis = case["basis"]
+                details["basis"] = basis
+                if isinstance(basis, list):
+                    support = [(key, scope["applications"][key]) for key in basis]
+                    details["remaining_evidence_amount"] = sum(
+                        (app["amount"] for _, app in support if not app["reversed"]), Decimal(0))
+                    details["reversed_applications"] = [
+                        {"application": key, "settlement": app["settlement"], "date": app["reversed"],
+                         "amount": app["amount"]} for key, app in support if app["reversed"]]
             add(kind, case_id, invoice_id, case["owner"], due, status, **details)
 
     for invoice_id, invoice in scope["invoices"].items():

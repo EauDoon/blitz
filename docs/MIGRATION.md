@@ -1,5 +1,11 @@
 # Migrate from v2OAI
 
+## Remittance review and installment evidence
+
+The updated source replays existing V2 journals without rewriting entries or changing their digests. Upgrade every reader and writer before recording an intake, remittance decision or installment promise. Older readers recognize only their original event types and fields. Preserve a pinned backup before adopting the new events.
+
+Older source allowed a workspace to be created inside another workspace. The outer workspace then reports an unexpected member. Verify the inner workspace against its independently retained head, export it to a fresh sibling directory, and verify the copy. Relocate the original child intact outside the outer workspace with the operator’s approval. Verify the outer workspace against its own retained head. Current init, backup and restore reject such nested destinations before writing.
+
 ## Local AR workspace V2 on main
 
 To move a supplied V1 receivables file into a durable workspace, create an empty destination with `company.py ar init`, then run `company.py ar migrate`. Compare a historical cutoff before posting new events. Migration records the source digest and preserves the original file. Operating limits, date ordering, controls, and pinned restore instructions are in the [AR guide](../Blitz/setup/ar-operations.md). The V2 identifier applies to the source workspace format. Existing tagged downloads retain their original kit version.
