@@ -64,7 +64,7 @@ The starter creates drafts with company-oriented fields. You adapt them, supply 
 
 ## Run local accounts receivable
 
-Use the [AR workspace V2 guide](Blitz/setup/ar-operations.md) to register invoices and unapplied receipts, allocate them on later dates, handle disputes and promises, reconcile a period close, and recover a pinned journal. The synthetic walkthrough includes two customers and an allocation corrected after close. Use a current source checkout for this workflow.
+Use the [AR workspace V2 guide](Blitz/setup/ar-operations.md) to register invoices and unapplied receipts, allocate them on later dates, handle disputes and promises, reconcile a period close, and recover a pinned journal. The [remittance walkthrough](Blitz/setup/ar-operations.md#review-a-remittance-before-allocating-recorded-cash) stages local advice, explains possible matches, and records a human-approved split. The practice cycle includes two customers and a correction after close. Promises can be verified against multiple cash installments. Use a current source checkout for this workflow.
 
 ## Reconcile unpaid invoices without treating them as cash
 Use the local [receivables ledger](Blitz/setup/receivables.md) to inspect partial payments, credit notes, unapplied receipts, overdue balances and upcoming contractual due dates. It reports by currency without FX conversion and sends no collection messages.
