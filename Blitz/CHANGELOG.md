@@ -1,5 +1,10 @@
 # Changelog
 
+## AR remittance review and recovery fixes, 30-11-2026 (source)
+
+Operators can stage local advice with byte-level provenance, inspect matching reasons, defer ambiguous rows, and post an explicit split or link an existing allocation trail. Reversals reopen review for the whole matched receipt. Kept promises can cite multiple dated cash installments and reopen after subsequent evidence corrections. Initializing, backing up, or restoring into another AR workspace now fails before writing; older source could make the outer journal unreadable. [Operator guide](setup/ar-operations.md).
+
+
 ## AR operations workspace V2, 30-11-2026 (source)
 
 The new local AR journal records invoice and receipt intake, delayed allocations, corrections, dispute holds, payment promises and operator tasks. A checked period close preserves the historical cutoffs, and a pinned backup can be replayed in a fresh directory. Operators can migrate a V1 ledger, inspect source evidence and produce a customer-scoped statement. The workspace format is `blitz-ar-workspace.v2`. The original V1 calculator remains available. [Workflow, acceptance cases and limits](setup/ar-operations.md).

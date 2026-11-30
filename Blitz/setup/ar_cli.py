@@ -1,6 +1,7 @@
 """Operator entry points for the local AR workspace."""
 from ar_journal import (FORMAT, copy_workspace, decode, digest, journal, legacy, post,
                         publish_copy, status, workspace)
+from ar_remittances import intake, review
 from ar_views import report, statement, work_queue
 from company import read_local
 from verify_archive import require
@@ -12,7 +13,8 @@ def add_parser(commands):
     init = actions.add_parser("init", help="create an empty workspace in a new directory")
     init.add_argument("workspace")
     for name, help_text in (("post", "post an atomic JSON event batch"),
-                            ("migrate", "adopt a supplied v1 ledger into an empty workspace")):
+                            ("migrate", "adopt a supplied v1 ledger into an empty workspace"),
+                            ("intake", "stage an advice file for local matching and review")):
         action = actions.add_parser(name, help=help_text)
         action.add_argument("workspace")
         action.add_argument("input")
@@ -20,10 +22,14 @@ def add_parser(commands):
         action.add_argument("--request", required=True, help="unique operation key; reuse for an identical retry")
         action.add_argument("--actor", required=True)
         action.add_argument("--evidence", required=True, help="local evidence reference")
-    for name in ("report", "queue", "statement"):
+    for name in ("report", "queue", "statement", "remittances"):
         action = actions.add_parser(name)
         action.add_argument("workspace")
         action.add_argument("--as-of", required=True)
+        if name == "remittances":
+            action.add_argument("--line")
+            action.add_argument("--after")
+            action.add_argument("--limit", type=int, default=50)
         if name == "statement":
             action.add_argument("--customer", required=True)
     for name in ("backup", "restore"):
@@ -45,9 +51,14 @@ def run(args):
         return publish_copy(args.workspace, [])
     if name in ("backup", "restore"):
         return copy_workspace(args.workspace, args.out, args.expect_head)
-    if name in ("post", "migrate"):
+    if name in ("post", "migrate", "intake"):
         raw = read_local(args.input)
         events = legacy(raw) if name == "migrate" else decode(raw)
+        if name == "intake":
+            events = intake(events, digest(raw))
+        elif name == "post" and isinstance(events, list):
+            require(not any(isinstance(e, dict) and e.get("type") == "stage-remittance" for e in events),
+                    "stage remittance through intake to bind the supplied file digest")
         return post(args.workspace, args.revision, args.request, args.actor, args.evidence,
                     events, digest(raw) if name == "migrate" else None)
     data = journal(workspace(args.workspace), getattr(args, "as_of", None))
@@ -65,6 +76,8 @@ def run(args):
     if name == "statement":
         # Head metadata identifies the whole journal; keep the customer artifact scoped.
         return {"format": FORMAT, **statement(data["view"], args.as_of, args.customer)}
+    if name == "remittances":
+        return {**meta, **review(data["view"], args.as_of, args.line, args.after, args.limit)}
     if name == "queue":
         return {**meta, **work_queue(data["view"], args.as_of)}
     return {**meta, **report(data["view"], args.as_of), "closes": data["view"]["closes"]}
