@@ -1,0 +1,4 @@
+type,date,reference,currency,credit,debit,balance
+opening,2026-04-01,Fixture Collections,USD,,,100
+entry,2026-04-07,Processor Deposit April Seven,USD,72.75,,172.75
+closing,2026-04-08,Fixture Collections,USD,,,172.75

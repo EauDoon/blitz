@@ -1,5 +1,9 @@
 # Migrate from v2OAI
 
+## Processor payout reviews
+
+Existing statement-only decisions use version 1 and replay under the current reader without conversion. When supplying a payout register, use version 2 decisions with both source digests. The new `record-payout-review` event embeds the statement, register and decision bytes. Pin the current workspace head and update each reader and writer before recording this event. Original records and workspace format stay intact. [Source contract and recovery](../Blitz/setup/ar-payouts.md).
+
 ## Local clearing-statement reviews
 
 No conversion is required for previous AR workspaces. The optional `record-bank-review` and `withdraw-bank-review` events add a statement review to the same versioned journal. Upgrade readers and writers together before recording these events and retain the existing trusted head. Completed reviews embed the supplied evidence files. Use the single-account, single-currency scope and privacy boundaries described in the [statement guide](../Blitz/setup/ar-bank.md).

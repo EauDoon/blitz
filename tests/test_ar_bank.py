@@ -190,3 +190,99 @@ class BankReviewTest(unittest.TestCase):
         forged={"type":"record-bank-review","id":"forged","date":"2026-01-02","statement_csv":"fake"}
         self.assertIn("use bank-record",str(self.post([forged],2,code=1)))
         self.assertEqual(self.call("verify",self.w)["head"],head)
+
+    def payout_files(self, source=None, register=None, decisions=None):
+        src = self.root / "fixture-statement.csv"
+        csv = self.root / "fixture-register.csv"
+        mapping = self.root / "fixture-decisions.json"
+        src.write_bytes(source if source is not None else (FIX / "payout-statement.csv").read_bytes())
+        csv.write_bytes(register if register is not None else (FIX / "processor-payouts.csv").read_bytes())
+        controls = json.loads((FIX / "payout-decisions.json").read_bytes())
+        controls.update(statement_sha256=hashlib.sha256(src.read_bytes()).hexdigest(),
+                        payouts_sha256=hashlib.sha256(csv.read_bytes()).hexdigest())
+        if decisions is not None:
+            controls["decisions"] = decisions
+        mapping.write_text(json.dumps(controls))
+        return src, csv, mapping
+
+    def test_payout_keeps_three_source_hashes_and_old_fee_attribution_after_reissue_and_restore(self):
+        self.post(json.loads((FIX / "ar-operations.json").read_bytes()), 0)
+        source = FIX / "payout-statement.csv"
+        register = FIX / "processor-payouts.csv"
+        choices = FIX / "payout-decisions.json"
+        head = self.call("verify", self.w)["head"]
+        prior = self.preview(source, code=2)
+        self.assertEqual(prior["controls"]["unmatched_booked_cash"], "75")
+        open_review = self.call("bank-preview",self.w,source,"--payouts",register,code=2)
+        self.assertEqual(open_review["unconfirmed_payouts"][0]["net"],"72.75")
+        full = self.call("bank-preview",self.w,source,"--payouts",register,"--decisions",choices)
+        c = full["controls"]
+        self.assertEqual((c["matched"], c["processor_gross"], c["processor_fees"], c["matched_bank_credits"]),
+                         ("75","75","2.25","72.75"))
+        self.assertEqual(full["unmatched_booked"], [])
+        self.assertEqual(self.call("verify",self.w)["head"],head)
+        first = self.record(source,choices,"P1","2026-04-09",1,"--payouts",register)
+        replay = self.record(source,choices,"P1","2026-04-09",1,"--payouts",register)
+        self.assertEqual((replay["result"],replay["head"]),("replayed",first["head"]))
+        # Reissued fees differ by constituent; aggregate bank net is unchanged.
+        changed = register.read_bytes().replace(b"1.80",b"1.70").replace(b"0.45",b"0.55")
+        s2, p2, d2 = self.payout_files(register=changed)
+        self.assertIn("different payout register",str(self.call("bank-preview",self.w,s2,"--payouts",p2,
+                                                               "--decisions",choices,code=1)))
+        new = self.record(s2,d2,"P2","2026-04-10",2,"--payouts",p2,"--supersedes","P1","--reason","Reissued breakdown")
+        self.assertEqual(self.history("2026-04-09","P1")[0]["status"],"current")
+        self.assertEqual(self.history("2026-04-10","P1")[0]["status"],"superseded")
+        bak, out = self.root / "backup", self.root / "reopened"
+        self.call("backup",self.w,bak,"--expect-head",new["head"])
+        self.call("restore",bak,out,"--expect-head",new["head"])
+        saved = self.call("bank-history",out,"--as-of","2026-04-10","--id","P2")["reviews"][0]
+        self.assertEqual((saved["status"],saved["additional_booked_receipts"]),("current",[]))
+        self.assertEqual(saved["payouts_sha256"],hashlib.sha256(changed).hexdigest())
+        audit = self.call("audit",out,"--revision",3)["batch"]["events"][0]
+        self.assertEqual((audit["payout_csv"].encode(),audit["statement_csv"].encode(),audit["decision_json"].encode()),
+                         (changed,s2.read_bytes(),d2.read_bytes()))
+
+    def test_falsifiers_reject_net_preserving_wrong_id_and_changed_fee_without_moving_head(self):
+        self.post(json.loads((FIX / "ar-operations.json").read_bytes()),0)
+        head = self.call("verify",self.w)["head"]
+        original = (FIX/"processor-payouts.csv").read_bytes()
+        for altered in (original.replace(b"R-102",b"Different-ID"),original.replace(b"0.45",b"0.46"),
+                        original.replace(b",2026-04-01,60",b",2026-04-02,60"),
+                        original.replace(b",2026-04-01,60",b",2026-03-31,60"),
+                        original.replace(b",USD,",b",EUR,")):
+            with self.subTest(register=altered):
+                source,register,choices = self.payout_files(register=altered)
+                preview = self.call("bank-preview",self.w,source,"--payouts",register,code=2)
+                self.assertTrue(preview["unconfirmed_payouts"][0]["issues"])
+                self.record(source,choices,"invalid","2026-04-09",1,"--payouts",register,code=1)
+        self.assertEqual(self.call("verify",self.w)["head"],head)
+
+    def test_processor_evidence_cannot_be_bypassed_or_attached_to_unrelated_cash(self):
+        self.post(json.loads((FIX / "ar-operations.json").read_bytes()),0)
+        data = json.loads((FIX/"payout-decisions.json").read_bytes())
+        decision_row = data["decisions"][0]
+        for row in (dict(decision_row,payout="Other Batch"),
+                    {"reference":decision_row["reference"],"action":"non_ar_credit","reason":"Example","evidence":"fixture"},
+                    decision(decision_row["reference"],"R-102")):
+            source,register,choices = self.payout_files(decisions=[row])
+            self.call("bank-preview",self.w,source,"--payouts",register,"--decisions",choices,code=1)
+        unused = (FIX/"processor-payouts.csv").read_bytes().replace(b"Processor Deposit April Seven",b"Unrelated Deposit")
+        source,register,choices = self.payout_files(register=unused,decisions=[])
+        preview = self.call("bank-preview",self.w,source,"--payouts",register,"--decisions",choices,code=2)
+        self.assertIn("missing original bank reference",preview["unconfirmed_payouts"][0]["issues"])
+        self.record(source,choices,"orphan","2026-04-09",1,"--payouts",register,code=1)
+
+    def test_direct_and_payout_receipts_cross_foot_separately_and_cannot_share_identity(self):
+        events = json.loads((FIX/"ar-operations.json").read_bytes())
+        self.post(events + [self.payment("R3","2026-04-08")],0)
+        source_bytes = (FIX/"payout-statement.csv").read_bytes().replace(
+            b"closing,2026-04-08,Fixture Collections,USD,,,172.75",
+            b"entry,2026-04-08,R3,USD,40,,212.75\nclosing,2026-04-08,Fixture Collections,USD,,,212.75")
+        decisions = json.loads((FIX/"payout-decisions.json").read_bytes())["decisions"]
+        s,r,d = self.payout_files(source=source_bytes,decisions=decisions+[decision("R3","R3")])
+        c = self.call("bank-preview",self.w,s,"--payouts",r,"--decisions",d)["controls"]
+        self.assertEqual((c["booked_cash"], c["shared_reference_matched"], c["processor_gross"],
+                          c["operator_attributed"], c["matched_bank_credits"]),("115","40","75","0","112.75"))
+        s,r,d = self.payout_files(source=source_bytes,decisions=decisions+[decision("R3","R-101")])
+        self.assertIn("both a direct decision and a payout",str(self.call("bank-preview",self.w,s,"--payouts",r,
+                                                                         "--decisions",d,code=1)))
