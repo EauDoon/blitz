@@ -687,6 +687,12 @@
       "characters": 1442
     },
     {
+      "path": "examples/company/receivables.json",
+      "bytes": 833,
+      "sha256": "16cafe231e602e3b23f371ab0ac0c055f5879dbd64b768120510dd6c8290381c",
+      "characters": 833
+    },
+    {
       "path": "examples/company/regulated-hold.md",
       "bytes": 4600,
       "sha256": "89fcc7e65c162eb344ce072e1f27fd7205fdc84eca025eb5e7fb4e4b3e3a0466",
@@ -844,9 +850,9 @@
     },
     {
       "path": "setup/company.py",
-      "bytes": 21641,
-      "sha256": "09e43cb2994de69d0c7c7100a1756b117716c8e58e46ee47ad28951dcc0ab643",
-      "characters": 21641
+      "bytes": 22255,
+      "sha256": "02345d401b329f6cb5b7b29bdd58680f6cd2e1e03e1ac5af8e8e3342649b3932",
+      "characters": 22255
     },
     {
       "path": "setup/delivery-capacity.md",
@@ -919,6 +925,18 @@
       "bytes": 5802,
       "sha256": "7ff9ab19c345c008ad1f0efc2ff851c03ef1fc43921dd08175fbdbeaf3756e74",
       "characters": 5802
+    },
+    {
+      "path": "setup/receivables.md",
+      "bytes": 2004,
+      "sha256": "1d0db8829a4e2cf659b9f59ef50bfb3f92dae2587192904bf266a33e6bafaad3",
+      "characters": 2004
+    },
+    {
+      "path": "setup/receivables.py",
+      "bytes": 7968,
+      "sha256": "8e40c19c73f3f520ad2cbd9c42ee5cc98a67888aa0cec14c4059ca8480bca300",
+      "characters": 7968
     },
     {
       "path": "setup/release-guide.md",
