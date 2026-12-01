@@ -72,6 +72,8 @@ Compare independent opening and closing open-invoice extracts with the local boo
 
 The [partial dispute walkthrough](Blitz/setup/ar-dispute-claims.md) records a customer notice against one invoice, shows the overdue amount outside the claim, and flags claims that exceed the remaining open balance.
 
+The [invoice cash-vintage walkthrough](Blitz/setup/ar-cash-vintages.md) compares applied cash at equal invoice ages across issue months. Each cohort shows mature and immature invoice face, cash and credit applications, reversals and remaining balances.
+
 ## Reconcile unpaid invoices without treating them as cash
 Use the local [receivables ledger](Blitz/setup/receivables.md) to inspect partial payments, credit notes, unapplied receipts, overdue balances and upcoming contractual due dates. It reports by currency without FX conversion and sends no collection messages.
 
