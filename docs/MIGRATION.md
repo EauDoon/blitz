@@ -1,5 +1,9 @@
 # Migrate from v2OAI
 
+## Amount-specific disputes
+
+Existing journals replay without conversion. Legacy disputes retain full-invoice scope. Before documenting a quantified dispute, pin a backup and upgrade every reader and writer to support `record-dispute-claim`, `amend-dispute-claim` and the evidence field on its resolution. The workspace format stays at V2. [Source schema, comparison and recovery](../Blitz/setup/ar-dispute-claims.md).
+
 ## Processor payout reviews
 
 Existing statement-only decisions use version 1 and replay under the current reader without conversion. When supplying a payout register, use version 2 decisions with both source digests. The new `record-payout-review` event embeds the statement, register and decision bytes. Pin the current workspace head and update each reader and writer before recording this event. Original records and workspace format stay intact. [Source contract and recovery](../Blitz/setup/ar-payouts.md).

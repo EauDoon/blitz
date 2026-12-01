@@ -15,7 +15,7 @@ def empty():
     return {name: {} for name in ("invoices", "receipts", "applications", "disputes",
                                   "promises", "tasks", "closes", "ids", "active", "promise_basis",
                                   "remittances", "advice_keys", "matched_receipts", "remittance_groups",
-                                  "bank_reviews", "bank_periods")}
+                                  "bank_reviews", "bank_periods", "claim_references")}
 
 
 def get(scope, collection, ident):
@@ -137,10 +137,14 @@ def confirm_promise(scope, case, event):
 def finish_case(scope, event):
     kind = event["type"]
     if kind == "resolve":
-        fields(event, "type date dispute resolution")
+        case = get(scope, "disputes", event.get("dispute"))
+        quantified = "claim_amount" in case
+        fields(event, "type date dispute resolution" + (" evidence" if quantified else ""))
         label(event, "resolution")
-        case = get(scope, "disputes", event["dispute"])
         require(case["resolved"] is None, "dispute already resolved")
+        if quantified:
+            label(event, "evidence")
+            case["resolution_evidence"] = event["evidence"]
         case.update(resolved=event["date"], resolution=event["resolution"])
         del scope["active"][("dispute", case["invoice"])]
     elif kind == "complete":
@@ -196,6 +200,14 @@ def close_period(scope, event):
     scope["closed_through"] = event["date"]
 
 
+def handle_claim(scope, event):
+    from ar_claims import amend, record
+    if event["type"] == "record-dispute-claim":
+        record(scope, event)
+    else:
+        amend(scope, event)
+
+
 def handle_bank_review(scope, event):
     from ar_bank import record, withdraw
     if event["type"] == "withdraw-bank-review":
@@ -213,6 +225,7 @@ def handle_remittance(scope, event):
 
 
 OPERATIONS = {"invoice": post_document, "receipt": post_document, "apply": apply_receipt, "reverse": reverse,
+              "record-dispute-claim": handle_claim, "amend-dispute-claim": handle_claim,
               "dispute": open_case, "promise": open_case, "task": open_case, "resolve": finish_case,
               "complete": finish_case, "promise-outcome": finish_case, "close": close_period,
               "review-promise": review_promise, "stage-remittance": handle_remittance,

@@ -322,9 +322,9 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 10490,
-      "sha256": "39b3c8af184945a32082bed08e2f82354743139148ba05e2a6b9f207889d588e",
-      "characters": 10486
+      "bytes": 10903,
+      "sha256": "ee91cbcaef2040671f912e14c14f188b1bcf850cc7bc835802bc1dd35df46940",
+      "characters": 10899
     },
     {
       "path": "ENTRYPOINT.md",
@@ -687,6 +687,18 @@
       "characters": 319
     },
     {
+      "path": "examples/company/claim-books.json",
+      "bytes": 537,
+      "sha256": "1f0a2fcb66cffe2530835e0f4b8070e0a825bcba4e926ef1733f4338b97dd30c",
+      "characters": 537
+    },
+    {
+      "path": "examples/company/claim-followup.json",
+      "bytes": 822,
+      "sha256": "71d62fe3917e64af3e452c4f23e8e4998bce6d1f0a333efecd6beae45141d5ce",
+      "characters": 822
+    },
+    {
       "path": "examples/company/clearing-decisions.json",
       "bytes": 1034,
       "sha256": "cbe769e627d4b8b7b9c36b0ddc28513056218542c7aab17e5b55d97df428cdb0",
@@ -721,6 +733,12 @@
       "bytes": 412,
       "sha256": "3f0baf12699a02b9a1a411209e77a4987b18b1957e011839ee9b71873cfa8a8d",
       "characters": 412
+    },
+    {
+      "path": "examples/company/partial-dispute.json",
+      "bytes": 261,
+      "sha256": "e6ac22a231e832952c700ba2566bda33aaca12e7b25a8f2ad297fb3f5e3f8ef5",
+      "characters": 261
     },
     {
       "path": "examples/company/payout-decisions.json",
@@ -891,6 +909,12 @@
       "characters": 7557
     },
     {
+      "path": "setup/ar-dispute-claims.md",
+      "bytes": 6221,
+      "sha256": "cd00d634ce7ade52f54a80b24c758b3c86a6ea56916d3dd2afbbf8dc571379dd",
+      "characters": 6221
+    },
+    {
       "path": "setup/ar-open-items.md",
       "bytes": 5784,
       "sha256": "bbeac2517424c55e2ad658de85f124274e2712cf0c0512ff7d3dd3aae2425914",
@@ -898,9 +922,9 @@
     },
     {
       "path": "setup/ar-operations.md",
-      "bytes": 17590,
-      "sha256": "02571caea5e9e8be02d42b97ab50152e66290b1af00b2ded524a0147fa644ee7",
-      "characters": 17586
+      "bytes": 17766,
+      "sha256": "e1c6634ce501ede591a6a778e307d7b3432c545dc33b201753eabacab0c3b765",
+      "characters": 17762
     },
     {
       "path": "setup/ar-payouts.md",
@@ -921,16 +945,28 @@
       "characters": 5284
     },
     {
+      "path": "setup/ar_claim_views.py",
+      "bytes": 3693,
+      "sha256": "96df7741f06c1cdbd71604b96ba0d65d2a9acc0ab36eef739d34b6c050ee055d",
+      "characters": 3693
+    },
+    {
+      "path": "setup/ar_claims.py",
+      "bytes": 3414,
+      "sha256": "3460248ccf3b1f7aee5022ebe18f4e0a6a3fe7a9c787abb83be952f36da79120",
+      "characters": 3414
+    },
+    {
       "path": "setup/ar_cli.py",
-      "bytes": 8233,
-      "sha256": "8990da4f90f7395b7969d843e48fc44d916c97bf8b8b0bf34eaae92853789ab7",
-      "characters": 8233
+      "bytes": 9228,
+      "sha256": "dbf529afbea3f41a3a9587dfbf1c0362577f3292d20020204b32f571d33ff243",
+      "characters": 9228
     },
     {
       "path": "setup/ar_events.py",
-      "bytes": 10455,
-      "sha256": "a6de95c2f399c7981eb78339b9fd52b3705e4571a48d80b60454d59f4f51cb72",
-      "characters": 10455
+      "bytes": 10959,
+      "sha256": "1103fd74938ca644dd253be3fe9b8c5354d9659542f8f0055e714ac13057998b",
+      "characters": 10959
     },
     {
       "path": "setup/ar_group_views.py",
@@ -976,9 +1012,9 @@
     },
     {
       "path": "setup/ar_views.py",
-      "bytes": 9073,
-      "sha256": "0dc9000708ad161ab5a267678d9fb7c351a5fb95eb021619a8d7c23ace0ab321",
-      "characters": 9073
+      "bytes": 9695,
+      "sha256": "c30705e55dc545ac9f58063e7029a5c4e3980f5e2280a3b2079f1ce6325e9e00",
+      "characters": 9695
     },
     {
       "path": "setup/build_context.py",

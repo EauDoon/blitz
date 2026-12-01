@@ -1,5 +1,9 @@
 # Changelog
 
+## Amount-specific invoice disputes, 01-12-2026 (source)
+
+A local claim notice can establish a partial dispute against a named invoice. The operator register shows its held, residual and excess amounts through cash applications, reversals, amendments and resolution. Historical claim evidence and the previous whole-invoice dispute schema remain readable. [Walkthrough and fixtures](setup/ar-dispute-claims.md).
+
 ## Open-invoice period comparison, 01-12-2026 (source)
 
 Compare two independent open-item extracts to the books at their stated cutoffs and trace the movement between them to issued invoices, cash and credit applications and reversals. Equal currency totals still require matching invoice identities, customers, due dates and balances. Existing workspace files work without migration. [Operator guide and fixtures](setup/ar-open-items.md).

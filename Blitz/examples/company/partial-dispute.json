@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "D-100",
+  "reference": "NOTICE-07",
+  "date": "2026-06-03",
+  "invoice": "B-100",
+  "customer": "Sage Fixture",
+  "currency": "USD",
+  "amount": "30",
+  "owner": "Local reviewer",
+  "reason": "Three synthetic items disputed"
+}
