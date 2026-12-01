@@ -1,5 +1,9 @@
 # Migrate from v2OAI
 
+## Document-supported close
+
+Existing V2 journals and aggregate close events replay without conversion. A document-supported freeze adds a `record-subledger-close` event carrying its reviewed head and local source bytes. Retain an independent head and backup, and upgrade each reader and writer before recording one. Historical aggregate closes remain visibly labeled `close`. [Source contract and recovery](../Blitz/setup/ar-subledger-close.md).
+
 ## Amount-specific disputes
 
 Existing journals replay without conversion. Legacy disputes retain full-invoice scope. Before documenting a quantified dispute, pin a backup and upgrade every reader and writer to support `record-dispute-claim`, `amend-dispute-claim` and the evidence field on its resolution. The workspace format stays at V2. [Source schema, comparison and recovery](../Blitz/setup/ar-dispute-claims.md).
