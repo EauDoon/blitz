@@ -88,6 +88,7 @@ def journal(folder, cutoff=None):
         require(isinstance(entry["events"], list) and (entry["events"] or source is not None), "empty or malformed batch")
         events += len(entry["events"])
         require(events <= MAX_EVENTS, "workspace event limit")
+        state["batch_basis"] = view["batch_basis"] = (head, len(entry["events"]))
         for event in entry["events"]:
             apply(state, event)
             if cutoff is not None and event["date"] <= cutoff:
@@ -97,7 +98,8 @@ def journal(folder, cutoff=None):
         history.append(entry)
         requests[entry["request"]] = entry
     return {"revision": len(history), "head": head, "events": events, "bytes": size,
-            "view": view, "requests": requests, "history": history}
+            "view": view, "requests": requests, "history": history,
+            "latest_date": state.get("last_date", ""), "closed_through": state.get("closed_through", "")}
 
 
 def status(data):
@@ -164,6 +166,7 @@ def post(raw_folder, expected, request, actor, evidence, operations, source=None
         require(expected == old["revision"], "revision changed; review current state before retry")
         require(source is None or expected == 0, "migration requires an empty workspace")
         require(expected < MAX_BATCHES and old["events"] + len(operations) <= MAX_EVENTS, "workspace capacity reached")
+        old["view"]["batch_basis"] = (old["head"], len(operations))
         for event in operations:
             apply(old["view"], event)
         entry = dict(content, format=FORMAT, revision=expected + 1, previous=old["head"])

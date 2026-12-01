@@ -1,5 +1,9 @@
 # Changelog
 
+## Document-supported AR period close, 01-12-2026 (source)
+
+The period owner can compare all outstanding invoices, unapplied payments and unapplied credit notes with an independent local extract, then freeze the period against the exact source and journal digests. Reports distinguish this close from the previous totals-only record. [Operator guide and practice files](setup/ar-subledger-close.md).
+
 ## Invoice-age cash application cohorts, 01-12-2026 (source)
 
 Compare monthly invoice cohorts at fixed calendar ages. The report separates mature and immature face, cash and credit applications, allocation reversals and open balances. Paged invoice evidence preserves the full cohort denominator. Existing journals require no migration. [Fixture, controls and operator guide](setup/ar-cash-vintages.md).

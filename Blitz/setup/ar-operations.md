@@ -24,6 +24,8 @@ Use the [partial invoice dispute guide](ar-dispute-claims.md) to record an amoun
 
 Use the [cash-vintage comparison](ar-cash-vintages.md) to measure actual cash applications at fixed invoice ages, with separate credit and reversal histories.
 
+When the period owner has a full closing extract, use the [document-supported close](ar-subledger-close.md) to compare the remaining documents and freeze the reviewed journal revision.
+
 ## Compare booked receipts to an independent statement
 
 Use the [local clearing-statement review](ar-bank.md) when a period owner has an original statement and needs to account for every credit, debit and booked receipt. It records shared-reference matches, operator-attributed receipts, supported non-AR movements and unresolved evidence separately. A dated review can be superseded or withdrawn while preserving its original inputs. For a net processor credit covering several payments, include the [processor payout register](ar-payouts.md) to verify the original items, fees and bank reference.
