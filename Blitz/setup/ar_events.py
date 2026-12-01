@@ -200,6 +200,11 @@ def close_period(scope, event):
     scope["closed_through"] = event["date"]
 
 
+def handle_subledger_close(scope, event):
+    from ar_close import record
+    record(scope, event)
+
+
 def handle_claim(scope, event):
     from ar_claims import amend, record
     if event["type"] == "record-dispute-claim":
@@ -228,6 +233,7 @@ OPERATIONS = {"invoice": post_document, "receipt": post_document, "apply": apply
               "record-dispute-claim": handle_claim, "amend-dispute-claim": handle_claim,
               "dispute": open_case, "promise": open_case, "task": open_case, "resolve": finish_case,
               "complete": finish_case, "promise-outcome": finish_case, "close": close_period,
+              "record-subledger-close": handle_subledger_close,
               "review-promise": review_promise, "stage-remittance": handle_remittance,
               "qualify-remittance": handle_remittance, "stage-remittance-group": handle_remittance,
               "qualify-remittance-group": handle_remittance, "record-bank-review": handle_bank_review,
