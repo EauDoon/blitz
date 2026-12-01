@@ -36,6 +36,18 @@ def add_parser(commands):
             action.add_argument("--limit", type=int, default=50)
         if name == "statement":
             action.add_argument("--customer", required=True)
+    for name in ("close-preview", "close-record"):
+        close = actions.add_parser(name, help="compare the complete period-close source with the local books")
+        close.add_argument("workspace")
+        close.add_argument("source")
+        if name == "close-record":
+            close.add_argument("--id", required=True)
+            close.add_argument("--expect-source", required=True, help="SHA-256 of the reviewed source bytes")
+            close.add_argument("--expect-head", required=True, help="journal digest returned by the same preview")
+            close.add_argument("--revision", required=True, type=int)
+            close.add_argument("--request", required=True)
+            close.add_argument("--actor", required=True)
+            close.add_argument("--evidence", required=True)
     vint = actions.add_parser("cash-vintages", help="measure applied cash at fixed invoice ages")
     vint.add_argument("workspace")
     vint.add_argument("--issued-from", required=True)
@@ -94,6 +106,13 @@ def run(args):
         return publish_copy(args.workspace, [])
     if name in ("backup", "restore"):
         return copy_workspace(args.workspace, args.out, args.expect_head)
+    if name in ("close-preview", "close-record"):
+        from ar_close import close_event, preview
+        raw = read_local(args.source)
+        if name == "close-preview":
+            return preview(args.workspace, raw)
+        event = close_event(raw, args.id, args.expect_source, args.expect_head)
+        return post(args.workspace, args.revision, args.request, args.actor, args.evidence, [event])
     if name == "open-item-bridge":
         from ar_bridge import compare
         return compare(args.workspace, args.opening, args.closing, args.expect_head)
@@ -121,6 +140,8 @@ def run(args):
         if name == "intake":
             events = intake(events, digest(raw))
         elif name == "post" and isinstance(events, list):
+            require(not any(isinstance(e, dict) and e.get("type") == "record-subledger-close" for e in events),
+                    "use close-record to pin the reviewed source bytes")
             require(not any(isinstance(e, dict) and e.get("type") == "record-dispute-claim" for e in events),
                     "use claim-intake to bind the original claim bytes")
             require(not any(isinstance(e, dict) and e.get("type") in ("record-bank-review", "record-payout-review") for e in events),
