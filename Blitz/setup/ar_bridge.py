@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from ar_journal import FORMAT, digest, journal, status, workspace
 from ar_open_items import parse_snapshot
+from ar_views import application_movements
 from company import read_local
 from verify_archive import require
 
@@ -52,22 +53,11 @@ def interval(scope, opening_day, currency):
             books[key]["activity"].append({"kind": "issued", "date": invoice["issued"],
                                           "id": key, "sequence": invoice["sequence"], "change": invoice["amount"]})
 
-    for key, application in scope["applications"].items():
-        row = books.get(application["invoice"])
-        if row is None:
-            continue
-        settlement = application["settlement"]
-        kind = "cash" if scope["receipts"][settlement]["kind"] == "payment" else "credit"
-        face = application["amount"]
-        effects = [(application["date"], "_applied", -face, application["sequence"])]
-        if application["reversed"]:
-            effects.append((application["reversed"], "_reversed", face, application["reversal_sequence"]))
-        for date, suffix, delta, sequence in effects:
-            if date <= opening_day:
-                row["opening"] += delta
-            else:
-                row["activity"].append({"kind": kind + suffix, "date": date, "id": key,
-                                        "settlement": settlement, "sequence": sequence, "change": delta})
+    for key, movement in application_movements(scope, books):
+        if movement["date"] <= opening_day:
+            books[key]["opening"] += movement["change"]
+        else:
+            books[key]["activity"].append(movement)
 
     totals = dict.fromkeys(ACTIVITY, ZERO)
     for key, row in books.items():

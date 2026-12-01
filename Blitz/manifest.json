@@ -322,9 +322,9 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 10903,
-      "sha256": "ee91cbcaef2040671f912e14c14f188b1bcf850cc7bc835802bc1dd35df46940",
-      "characters": 10899
+      "bytes": 11308,
+      "sha256": "3ce06498e1a3025ea42c7d0e585e402af98eb400f4332f54603d3a080858fad6",
+      "characters": 11304
     },
     {
       "path": "ENTRYPOINT.md",
@@ -723,6 +723,12 @@
       "characters": 540
     },
     {
+      "path": "examples/company/invoice-vintages.json",
+      "bytes": 2615,
+      "sha256": "44d2cff5b6c22cce5a68bf671038a002cf7cfae03ebc90efc27e32c099674dd2",
+      "characters": 2615
+    },
+    {
       "path": "examples/company/open-items-closing.json",
       "bytes": 412,
       "sha256": "f18291dfc5686cbfaa463c7c19bca663c13365d4ebd4ed7a2bd30e24d20aee0b",
@@ -909,6 +915,12 @@
       "characters": 7557
     },
     {
+      "path": "setup/ar-cash-vintages.md",
+      "bytes": 5754,
+      "sha256": "d895759e2bbd9e9aa77dc0029231a8ec11ab899087e2abbc656a76169d4bfec2",
+      "characters": 5754
+    },
+    {
       "path": "setup/ar-dispute-claims.md",
       "bytes": 6221,
       "sha256": "cd00d634ce7ade52f54a80b24c758b3c86a6ea56916d3dd2afbbf8dc571379dd",
@@ -922,9 +934,9 @@
     },
     {
       "path": "setup/ar-operations.md",
-      "bytes": 17766,
-      "sha256": "e1c6634ce501ede591a6a778e307d7b3432c545dc33b201753eabacab0c3b765",
-      "characters": 17762
+      "bytes": 17926,
+      "sha256": "f69df4e3c7f4b8a4795f5a8727d332373d29da2def10ff0bafe0450ebb3a248c",
+      "characters": 17922
     },
     {
       "path": "setup/ar-payouts.md",
@@ -940,9 +952,9 @@
     },
     {
       "path": "setup/ar_bridge.py",
-      "bytes": 5284,
-      "sha256": "117e93dbc5c9a9486c766d3361de98b0b079adb7753dd79147855207551e14a1",
-      "characters": 5284
+      "bytes": 4658,
+      "sha256": "f8ef40f59f76df84ee86b9040733fb69f214a27953bc44610be36bb7c5a6d751",
+      "characters": 4658
     },
     {
       "path": "setup/ar_claim_views.py",
@@ -958,9 +970,9 @@
     },
     {
       "path": "setup/ar_cli.py",
-      "bytes": 9228,
-      "sha256": "dbf529afbea3f41a3a9587dfbf1c0362577f3292d20020204b32f571d33ff243",
-      "characters": 9228
+      "bytes": 10425,
+      "sha256": "a7ba1459488da032705a9d33b5d06b07c23e26506109199ca9af232da382da0e",
+      "characters": 10425
     },
     {
       "path": "setup/ar_events.py",
@@ -1012,9 +1024,15 @@
     },
     {
       "path": "setup/ar_views.py",
-      "bytes": 9695,
-      "sha256": "c30705e55dc545ac9f58063e7029a5c4e3980f5e2280a3b2079f1ce6325e9e00",
-      "characters": 9695
+      "bytes": 10556,
+      "sha256": "cd6f46764dbd1b5490d641e0ccbb9e471eb3d6a24f95d043c4a215932a76b13d",
+      "characters": 10556
+    },
+    {
+      "path": "setup/ar_vintages.py",
+      "bytes": 6547,
+      "sha256": "ed4102be13bee74dc2ef081aad9aded699a26f696715291a720ca38a9500cd3d",
+      "characters": 6547
     },
     {
       "path": "setup/build_context.py",

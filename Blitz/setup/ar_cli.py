@@ -36,6 +36,17 @@ def add_parser(commands):
             action.add_argument("--limit", type=int, default=50)
         if name == "statement":
             action.add_argument("--customer", required=True)
+    vint = actions.add_parser("cash-vintages", help="measure applied cash at fixed invoice ages")
+    vint.add_argument("workspace")
+    vint.add_argument("--issued-from", required=True)
+    vint.add_argument("--issued-through", required=True)
+    vint.add_argument("--as-of", required=True)
+    vint.add_argument("--days", type=int, nargs="+", default=[30, 60, 90], help="distinct ages in calendar days")
+    vint.add_argument("--customer")
+    vint.add_argument("--details", action="store_true", help="include per-invoice observations and movement evidence")
+    vint.add_argument("--after-invoice", help="continue invoice evidence after this ID")
+    vint.add_argument("--limit", type=int, help="evidence rows per page, 1 to 500")
+    vint.add_argument("--expect-head")
     claims = actions.add_parser("dispute-register", help="review the disputed and remaining invoice balances")
     claims.add_argument("workspace")
     claims.add_argument("--as-of", required=True)
@@ -120,6 +131,12 @@ def run(args):
                     events, digest(raw) if name == "migrate" else None)
     data = journal(workspace(args.workspace), getattr(args, "as_of", None))
     meta = {"format": FORMAT, **status(data)}
+    if name == "cash-vintages":
+        from ar_vintages import vintages
+        require(args.expect_head is None or args.expect_head == data["head"], "trusted head mismatch")
+        return {"format": FORMAT, "head": data["head"],
+                **vintages(data["view"], args.issued_from, args.issued_through, args.as_of, args.days,
+                           args.customer, args.details, args.after_invoice, args.limit)}
     if name == "dispute-register":
         from ar_claim_views import register_view
         visible = {"format": FORMAT} if args.customer is not None else meta
