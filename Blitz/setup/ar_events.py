@@ -15,7 +15,8 @@ def empty():
     return {name: {} for name in ("invoices", "receipts", "applications", "disputes",
                                   "promises", "tasks", "closes", "ids", "active", "promise_basis",
                                   "remittances", "advice_keys", "matched_receipts", "remittance_groups",
-                                  "bank_reviews", "bank_periods", "claim_references")}
+                                  "bank_reviews", "bank_periods", "claim_references", "credit_decisions",
+                                  "current_credit", "customer_open")}
 
 
 def get(scope, collection, ident):
@@ -47,8 +48,13 @@ def post_document(scope, event):
     require(isinstance(event["currency"], str) and re.fullmatch("[A-Z]{3}", event["currency"]), "invalid currency")
     value = amount(event["amount"])
     if invoice:
+        from ar_credit import check_invoice
         due_after(event)
+        key = (event["customer"], event["currency"])
+        proposed_open = scope["customer_open"].get(key, Decimal(0)) + value
+        check_invoice(scope, key, proposed_open)
         register(scope, "invoices", event, issued=event["date"], amount=value, open=value)
+        scope["customer_open"][key] = proposed_open
     else:
         require(event["kind"] in ("payment", "credit_note"), "unknown settlement kind")
         register(scope, "receipts", event, amount=value, unapplied=value)
@@ -64,6 +70,7 @@ def apply_receipt(scope, event):
     require(value <= invoice["open"] and value <= receipt["unapplied"], "allocation exceeds available balance")
     register(scope, "applications", event, amount=value, reversed=None)
     invoice["open"] -= value
+    scope["customer_open"][(invoice["customer"], invoice["currency"])] -= value
     receipt["unapplied"] -= value
     receipt.setdefault("applications", []).append(event["id"])
 
@@ -76,7 +83,9 @@ def reverse(scope, event):
     app.update(reversed=event["date"], reversal_reason=event["reason"],
                reversal_sequence=scope.get("sequence", 0) + 1)
     scope["receipts"][app["settlement"]]["unapplied"] += app["amount"]
-    scope["invoices"][app["invoice"]]["open"] += app["amount"]
+    invoice = scope["invoices"][app["invoice"]]
+    invoice["open"] += app["amount"]
+    scope["customer_open"][(invoice["customer"], invoice["currency"])] += app["amount"]
     promise_id = scope["promise_basis"].get(event["application"])
     if promise_id is not None:
         promise = scope["promises"][promise_id]
@@ -205,6 +214,11 @@ def handle_subledger_close(scope, event):
     record(scope, event)
 
 
+def handle_credit_decision(scope, event):
+    from ar_credit import record
+    record(scope, event)
+
+
 def handle_claim(scope, event):
     from ar_claims import amend, record
     if event["type"] == "record-dispute-claim":
@@ -233,7 +247,7 @@ OPERATIONS = {"invoice": post_document, "receipt": post_document, "apply": apply
               "record-dispute-claim": handle_claim, "amend-dispute-claim": handle_claim,
               "dispute": open_case, "promise": open_case, "task": open_case, "resolve": finish_case,
               "complete": finish_case, "promise-outcome": finish_case, "close": close_period,
-              "record-subledger-close": handle_subledger_close,
+              "record-subledger-close": handle_subledger_close, "record-credit-decision": handle_credit_decision,
               "review-promise": review_promise, "stage-remittance": handle_remittance,
               "qualify-remittance": handle_remittance, "stage-remittance-group": handle_remittance,
               "qualify-remittance-group": handle_remittance, "record-bank-review": handle_bank_review,

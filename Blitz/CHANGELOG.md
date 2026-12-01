@@ -1,5 +1,9 @@
 # Changelog
 
+## Customer and currency invoice ceilings, 01-12-2026 (source)
+
+A dated local decision can set, replace or release a ceiling on new invoices. The account register retains its source history, available amount and any overage caused by a correction. [Operator guide and practice file](setup/ar-credit-ceilings.md).
+
 ## Document-supported AR period close, 01-12-2026 (source)
 
 The period owner can compare all outstanding invoices, unapplied payments and unapplied credit notes with an independent local extract, then freeze the period against the exact source and journal digests. Reports distinguish this close from the previous totals-only record. [Operator guide and practice files](setup/ar-subledger-close.md).
