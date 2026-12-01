@@ -73,7 +73,8 @@ def reverse(scope, event):
     label(event, "reason")
     app = get(scope, "applications", event["application"])
     require(app["reversed"] is None, "application already reversed")
-    app.update(reversed=event["date"], reversal_reason=event["reason"])
+    app.update(reversed=event["date"], reversal_reason=event["reason"],
+               reversal_sequence=scope.get("sequence", 0) + 1)
     scope["receipts"][app["settlement"]]["unapplied"] += app["amount"]
     scope["invoices"][app["invoice"]]["open"] += app["amount"]
     promise_id = scope["promise_basis"].get(event["application"])

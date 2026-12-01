@@ -18,6 +18,8 @@ python -B Blitz/setup/company.py ar audit "$practice" --revision 1
 
 The example includes two customers. At the April 6 close, USD open is 65 and USD unapplied cash is 10. EUR open is 90. On April 7, correcting an allocation raises the USD figures to 80 and 25. The April 6 controls remain reproducible. The April 7 queue highlights the promise whose supporting payment application was reversed. The April 8 review records its disposition. The statement contains one customer's dated documents and their financial effects. It can be reviewed locally without disclosing other customer records or internal work notes.
 
+Use the [open-item comparison](ar-open-items.md) to reconcile two dated invoice extracts, inspect individual balance and identity differences, and trace changes to the journal entries between the cutoffs.
+
 ## Compare booked receipts to an independent statement
 
 Use the [local clearing-statement review](ar-bank.md) when a period owner has an original statement and needs to account for every credit, debit and booked receipt. It records shared-reference matches, operator-attributed receipts, supported non-AR movements and unresolved evidence separately. A dated review can be superseded or withdrawn while preserving its original inputs. For a net processor credit covering several payments, include the [processor payout register](ar-payouts.md) to verify the original items, fees and bank reference.

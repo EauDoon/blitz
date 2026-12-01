@@ -1,5 +1,9 @@
 # Changelog
 
+## Open-invoice period comparison, 01-12-2026 (source)
+
+Compare two independent open-item extracts to the books at their stated cutoffs and trace the movement between them to issued invoices, cash and credit applications and reversals. Equal currency totals still require matching invoice identities, customers, due dates and balances. Existing workspace files work without migration. [Operator guide and fixtures](setup/ar-open-items.md).
+
 ## Local net processor payout reconciliation, 30-11-2026 (source)
 
 Period owners can account for a single bank deposit covering multiple booked payments less processor fees. A reviewed payout ties every original receipt ID, date and gross to one register, its net to the dated bank credit and both files to an explicit decision. Source corrections preserve prior fee breakdowns. [Fixture, controls and operating limits](setup/ar-payouts.md).
