@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "source": "Fixture billing system",
+  "as_of": "2026-04-02",
+  "currency": "USD",
+  "item_count": 2,
+  "open_total": "80",
+  "items": [
+    {
+      "invoice": "I-101",
+      "customer": "Juniper Fixture",
+      "due": "2026-04-02",
+      "open": "60"
+    },
+    {
+      "invoice": "I-102",
+      "customer": "Juniper Fixture",
+      "due": "2026-04-02",
+      "open": "20"
+    }
+  ]
+}

@@ -68,6 +68,8 @@ Use the [AR workspace V2 guide](Blitz/setup/ar-operations.md) to register invoic
 
 The [clearing-statement walkthrough](Blitz/setup/ar-bank.md) compares booked receipts with an independently supplied local CSV and supporting evidence. It identifies equal-net discrepancies, records operator attribution, and tests statement continuity and recovery. Compare net processor deposits to their original gross booked receipts and withheld fees using the [payout register walkthrough](Blitz/setup/ar-payouts.md).
 
+Compare independent opening and closing open-invoice extracts with the local books. The [open-item comparison](Blitz/setup/ar-open-items.md) explains each invoice's gross movement and identifies offsetting differences that leave the currency total unchanged.
+
 ## Reconcile unpaid invoices without treating them as cash
 Use the local [receivables ledger](Blitz/setup/receivables.md) to inspect partial payments, credit notes, unapplied receipts, overdue balances and upcoming contractual due dates. It reports by currency without FX conversion and sends no collection messages.
 
