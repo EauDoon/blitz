@@ -1,0 +1,100 @@
+"""Compare independent open-item extracts and explain the interval in local book entries."""
+from decimal import Decimal
+
+from ar_journal import FORMAT, digest, journal, status, workspace
+from ar_open_items import parse_snapshot
+from company import read_local
+from verify_archive import require
+
+
+ACTIVITY = ("issued", "cash_applied", "credit_applied", "cash_reversed", "credit_reversed")
+ZERO = Decimal(0)
+
+
+def compare_endpoint(snapshot, books, balance_field, raw):
+    items = snapshot["items"]
+    open_books = {key: row for key, row in books.items() if row[balance_field] > 0}
+    differences = []
+    for key in sorted(items.keys() | open_books.keys()):
+        supplied = items.get(key)
+        ledger = open_books.get(key)
+        expected = None
+        if ledger:
+            expected = {"invoice": key, "customer": ledger["customer"], "due": ledger["due"],
+                        "open": ledger[balance_field]}
+        if supplied == expected:
+            continue
+        if expected is None:
+            issues = ["only_in_extract"]
+        elif supplied is None:
+            issues = ["only_in_books"]
+        else:
+            issues = [field for field in ("customer", "due", "open") if expected[field] != supplied[field]]
+        differences.append({"invoice": key, "fields": issues, "books": expected, "extract": supplied})
+
+    books_total = sum((row[balance_field] for row in open_books.values()), ZERO)
+    extract_total = sum((row["open"] for row in items.values()), ZERO)
+    return {"as_of": snapshot["as_of"], "sha256": digest(raw), "book_count": len(open_books),
+            "extract_count": len(items), "book_total": books_total, "extract_total": extract_total,
+            "extract_minus_books": extract_total - books_total, "differences": differences}
+
+
+def interval(scope, opening_day, currency):
+    books = {}
+    for key, invoice in scope["invoices"].items():
+        if invoice["currency"] != currency:
+            continue
+        before = invoice["issued"] <= opening_day
+        books[key] = {"invoice": key, "customer": invoice["customer"], "due": invoice["due"],
+                      "opening": invoice["amount"] if before else ZERO, "closing": invoice["open"],
+                      "activity": []}
+        if not before:
+            books[key]["activity"].append({"kind": "issued", "date": invoice["issued"],
+                                          "id": key, "sequence": invoice["sequence"], "change": invoice["amount"]})
+
+    for key, application in scope["applications"].items():
+        row = books.get(application["invoice"])
+        if row is None:
+            continue
+        settlement = application["settlement"]
+        kind = "cash" if scope["receipts"][settlement]["kind"] == "payment" else "credit"
+        face = application["amount"]
+        effects = [(application["date"], "_applied", -face, application["sequence"])]
+        if application["reversed"]:
+            effects.append((application["reversed"], "_reversed", face, application["reversal_sequence"]))
+        for date, suffix, delta, sequence in effects:
+            if date <= opening_day:
+                row["opening"] += delta
+            else:
+                row["activity"].append({"kind": kind + suffix, "date": date, "id": key,
+                                        "settlement": settlement, "sequence": sequence, "change": delta})
+
+    totals = dict.fromkeys(ACTIVITY, ZERO)
+    for key, row in books.items():
+        require(row["opening"] >= 0, "negative opening balance for " + key)
+        activity = row["activity"]
+        activity.sort(key=lambda item: item["sequence"])
+        net = sum((item["change"] for item in activity), ZERO)
+        require(row["opening"] + net == row["closing"], "interval does not reconcile for " + key)
+        for item in activity:
+            totals[item["kind"]] += item["change"]
+    return books, totals
+
+
+def compare(raw_workspace, opening_path, closing_path, expected_head):
+    opening_raw, closing_raw = read_local(opening_path), read_local(closing_path)
+    opening, closing = parse_snapshot(opening_raw), parse_snapshot(closing_raw)
+    require(opening["as_of"] < closing["as_of"], "opening cutoff must precede closing cutoff")
+    require((opening["currency"], opening["source"]) == (closing["currency"], closing["source"]),
+            "snapshots must name the same currency and source population")
+    saved = journal(workspace(raw_workspace), closing["as_of"])
+    require(expected_head is None or expected_head == saved["head"], "trusted head mismatch")
+    books, totals = interval(saved["view"], opening["as_of"], opening["currency"])
+    first = compare_endpoint(opening, books, "opening", opening_raw)
+    last = compare_endpoint(closing, books, "closing", closing_raw)
+    verified = not first["differences"] and not last["differences"]
+    visible = [row for key, row in sorted(books.items()) if row["opening"] or row["closing"] or row["activity"]]
+    return {"format": FORMAT, **status(saved), "result": "complete" if verified else "incomplete",
+            "source": opening["source"], "currency": opening["currency"], "opening": first, "closing": last,
+            "activity_changes": totals, "books_net_change": last["book_total"] - first["book_total"],
+            "invoices": visible}

@@ -322,9 +322,9 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 10049,
-      "sha256": "b536bb8c028b105650d3ba65dd6ff354e238b4a26a8c49ca05e383be1e0ad394",
-      "characters": 10045
+      "bytes": 10490,
+      "sha256": "39b3c8af184945a32082bed08e2f82354743139148ba05e2a6b9f207889d588e",
+      "characters": 10486
     },
     {
       "path": "ENTRYPOINT.md",
@@ -711,6 +711,18 @@
       "characters": 540
     },
     {
+      "path": "examples/company/open-items-closing.json",
+      "bytes": 412,
+      "sha256": "f18291dfc5686cbfaa463c7c19bca663c13365d4ebd4ed7a2bd30e24d20aee0b",
+      "characters": 412
+    },
+    {
+      "path": "examples/company/open-items-opening.json",
+      "bytes": 412,
+      "sha256": "3f0baf12699a02b9a1a411209e77a4987b18b1957e011839ee9b71873cfa8a8d",
+      "characters": 412
+    },
+    {
       "path": "examples/company/payout-decisions.json",
       "bytes": 496,
       "sha256": "8477de5b77571fe765eca8b020141b58b090f72e1e20e4a32d5df9073217ea90",
@@ -879,10 +891,16 @@
       "characters": 7557
     },
     {
+      "path": "setup/ar-open-items.md",
+      "bytes": 5784,
+      "sha256": "bbeac2517424c55e2ad658de85f124274e2712cf0c0512ff7d3dd3aae2425914",
+      "characters": 5784
+    },
+    {
       "path": "setup/ar-operations.md",
-      "bytes": 17384,
-      "sha256": "d33d90f4f20c2e22b6dc7f64ea7a11730111ac06dd5b32c9d957ba6f9295cc71",
-      "characters": 17380
+      "bytes": 17590,
+      "sha256": "02571caea5e9e8be02d42b97ab50152e66290b1af00b2ded524a0147fa644ee7",
+      "characters": 17586
     },
     {
       "path": "setup/ar-payouts.md",
@@ -897,16 +915,22 @@
       "characters": 16776
     },
     {
+      "path": "setup/ar_bridge.py",
+      "bytes": 5284,
+      "sha256": "117e93dbc5c9a9486c766d3361de98b0b079adb7753dd79147855207551e14a1",
+      "characters": 5284
+    },
+    {
       "path": "setup/ar_cli.py",
-      "bytes": 7681,
-      "sha256": "0bf75c635cdac750361dd6d2dcd035dbd7bcbe3e10dc114eee5b627ba6a95f4c",
-      "characters": 7681
+      "bytes": 8233,
+      "sha256": "8990da4f90f7395b7969d843e48fc44d916c97bf8b8b0bf34eaae92853789ab7",
+      "characters": 8233
     },
     {
       "path": "setup/ar_events.py",
-      "bytes": 10392,
-      "sha256": "dd94a7a792ea2d9d1678b041dace4040c057a33cbec2381be3c120989504b91f",
-      "characters": 10392
+      "bytes": 10455,
+      "sha256": "a6de95c2f399c7981eb78339b9fd52b3705e4571a48d80b60454d59f4f51cb72",
+      "characters": 10455
     },
     {
       "path": "setup/ar_group_views.py",
@@ -925,6 +949,12 @@
       "bytes": 9439,
       "sha256": "293d374ddfec72020cf23102ebb22fa94a0035fc0ed4eb93ad22efec0b369872",
       "characters": 9439
+    },
+    {
+      "path": "setup/ar_open_items.py",
+      "bytes": 2576,
+      "sha256": "1690431137a67075fce0784d1b5efdfb9bc52579421271fbae36942dd9779be9",
+      "characters": 2576
     },
     {
       "path": "setup/ar_payouts.py",
