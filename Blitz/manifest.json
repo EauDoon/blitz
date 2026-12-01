@@ -322,9 +322,9 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 11709,
-      "sha256": "a5d61a704401b81fc7747141c8387201efd05d89a94b172126d6214ae713994b",
-      "characters": 11705
+      "bytes": 12023,
+      "sha256": "3a9bbba9d9484de26d6b4d94c17a531abac1430dc129e58880a14f040e827368",
+      "characters": 12019
     },
     {
       "path": "ENTRYPOINT.md",
@@ -675,6 +675,12 @@
       "characters": 866
     },
     {
+      "path": "examples/company/account-ceiling.json",
+      "bytes": 302,
+      "sha256": "8958f88f8b2333414c3b2af3a674d0a22a3d7d734ac0ef7e5e901de5eec563df",
+      "characters": 302
+    },
+    {
       "path": "examples/company/ar-operations.json",
       "bytes": 2149,
       "sha256": "eaced77c6681aec9e3902ab87a2650ce9a4a16a0def84fa8e94d7adb0ec08272",
@@ -927,6 +933,12 @@
       "characters": 5754
     },
     {
+      "path": "setup/ar-credit-ceilings.md",
+      "bytes": 5353,
+      "sha256": "a6c0a705f85d87effd05b2d27945ffcfb4775ef5a5891c12407b8951023bec14",
+      "characters": 5353
+    },
+    {
       "path": "setup/ar-dispute-claims.md",
       "bytes": 6221,
       "sha256": "cd00d634ce7ade52f54a80b24c758b3c86a6ea56916d3dd2afbbf8dc571379dd",
@@ -940,9 +952,9 @@
     },
     {
       "path": "setup/ar-operations.md",
-      "bytes": 18112,
-      "sha256": "77a483ea1f4a3ecf7d2502b904aed27503533d13a990affe40646e7af1c4a396",
-      "characters": 18108
+      "bytes": 18234,
+      "sha256": "c76177d3960edf6b3124bec03fc97708617edac713bbf9ceb0177584d7251932",
+      "characters": 18230
     },
     {
       "path": "setup/ar-payouts.md",
@@ -982,9 +994,9 @@
     },
     {
       "path": "setup/ar_cli.py",
-      "bytes": 11812,
-      "sha256": "05cc6d8dc82cd14325b5e9f6d95594dcf96ddb5c3090c51b3243fa1b283a7113",
-      "characters": 11812
+      "bytes": 12795,
+      "sha256": "4b3bfdc29214aa18c0b196c84ebbddbd65c4dd4dbe4666fcce674fdddf1de605",
+      "characters": 12795
     },
     {
       "path": "setup/ar_close.py",
@@ -999,10 +1011,22 @@
       "characters": 3416
     },
     {
+      "path": "setup/ar_credit.py",
+      "bytes": 1791,
+      "sha256": "506b79d702087b01a2c81b4644d795bb89a123c3a48a8fb4c78b3ed97c342a17",
+      "characters": 1791
+    },
+    {
+      "path": "setup/ar_credit_source.py",
+      "bytes": 4016,
+      "sha256": "64111f4fee9d7532a4d33c8d399a546887003e6f782d9c59cee272d753231ef1",
+      "characters": 4016
+    },
+    {
       "path": "setup/ar_events.py",
-      "bytes": 11124,
-      "sha256": "cce967a572874eda45d46f93a0c862607bc5ae4707a862ccfac769da93b131a7",
-      "characters": 11124
+      "bytes": 11829,
+      "sha256": "d89e98d35a4337e1e3e831a7e3d62b6d4aadf816a4a7dbe3f4f727eb7c2507e7",
+      "characters": 11829
     },
     {
       "path": "setup/ar_group_views.py",
