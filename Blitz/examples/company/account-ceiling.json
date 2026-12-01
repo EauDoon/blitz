@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "HAW-USD-1",
+  "date": "2024-03-10",
+  "customer": "Hawthorn Fixture",
+  "currency": "USD",
+  "action": "set",
+  "limit": "75",
+  "supersedes": null,
+  "source": "Synthetic account register, line 7",
+  "reason": "Fixture owner assigned a USD ceiling to new invoices"
+}

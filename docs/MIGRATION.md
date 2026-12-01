@@ -1,5 +1,9 @@
 # Migrate from v2OAI
 
+## Local invoice ceilings
+
+Older V2 journals keep their original digests and initially have no ceilings. Upgrade readers and writers together before recording the first `record-credit-decision` event. A pinned backup restores the original sources and enforcement from journal history. [Source contract and operator guide](../Blitz/setup/ar-credit-ceilings.md).
+
 ## Document-supported close
 
 Existing V2 journals and aggregate close events replay without conversion. A document-supported freeze adds a `record-subledger-close` event carrying its reviewed head and local source bytes. Retain an independent head and backup, and upgrade each reader and writer before recording one. Historical aggregate closes remain visibly labeled `close`. [Source contract and recovery](../Blitz/setup/ar-subledger-close.md).

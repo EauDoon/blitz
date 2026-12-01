@@ -15,6 +15,7 @@ def add_parser(commands):
     for name, help_text in (("post", "post an atomic JSON event batch"),
                             ("migrate", "adopt a supplied v1 ledger into an empty workspace"),
                             ("intake", "stage an advice file for local matching and review"),
+                            ("credit-intake", "record a source-backed local invoice ceiling decision"),
                             ("claim-intake", "open a quantified invoice dispute from its local source")):
         action = actions.add_parser(name, help=help_text)
         action.add_argument("workspace")
@@ -59,6 +60,10 @@ def add_parser(commands):
     vint.add_argument("--after-invoice", help="continue invoice evidence after this ID")
     vint.add_argument("--limit", type=int, help="evidence rows per page, 1 to 500")
     vint.add_argument("--expect-head")
+    limits = actions.add_parser("credit-register", help="inspect dated local ceilings, exposure and decision history")
+    limits.add_argument("workspace")
+    limits.add_argument("--as-of", required=True)
+    limits.add_argument("--customer")
     claims = actions.add_parser("dispute-register", help="review the disputed and remaining invoice balances")
     claims.add_argument("workspace")
     claims.add_argument("--as-of", required=True)
@@ -130,6 +135,10 @@ def run(args):
         if payouts is not None:
             event.update(type="record-payout-review", payout_csv=payouts.decode("utf-8"))
         return post(args.workspace, args.revision, args.request, args.actor, args.evidence, [event])
+    if name == "credit-intake":
+        from ar_credit import intake_event
+        return post(args.workspace, args.revision, args.request, args.actor, args.evidence,
+                    [intake_event(read_local(args.input))])
     if name == "claim-intake":
         from ar_claims import intake_event
         return post(args.workspace, args.revision, args.request, args.actor, args.evidence,
@@ -140,6 +149,8 @@ def run(args):
         if name == "intake":
             events = intake(events, digest(raw))
         elif name == "post" and isinstance(events, list):
+            require(not any(isinstance(e, dict) and e.get("type") == "record-credit-decision" for e in events),
+                    "use credit-intake to retain the original policy source bytes")
             require(not any(isinstance(e, dict) and e.get("type") == "record-subledger-close" for e in events),
                     "use close-record to pin the reviewed source bytes")
             require(not any(isinstance(e, dict) and e.get("type") == "record-dispute-claim" for e in events),
@@ -158,6 +169,9 @@ def run(args):
         return {"format": FORMAT, "head": data["head"],
                 **vintages(data["view"], args.issued_from, args.issued_through, args.as_of, args.days,
                            args.customer, args.details, args.after_invoice, args.limit)}
+    if name == "credit-register":
+        from ar_credit_source import credit_register
+        return {"result": "complete", "format": FORMAT, "as_of": args.as_of, **credit_register(data["view"], args.customer)}
     if name == "dispute-register":
         from ar_claim_views import register_view
         visible = {"format": FORMAT} if args.customer is not None else meta
