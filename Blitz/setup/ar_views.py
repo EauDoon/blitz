@@ -12,6 +12,22 @@ def customer_records(records, customer):
             if customer is None or row["customer"] == customer}
 
 
+def application_movements(scope, invoice_ids):
+    """Yield signed changes to open face from original allocations and their dated reversals."""
+    for key, app in scope["applications"].items():
+        ident = app["invoice"]
+        if ident not in invoice_ids:
+            continue
+        settlement = app["settlement"]
+        basis = "cash" if scope["receipts"][settlement]["kind"] == "payment" else "credit"
+        yield ident, {"kind": basis + "_applied", "date": app["date"], "sequence": app["sequence"],
+                      "id": key, "settlement": settlement, "change": -app["amount"]}
+        if app["reversed"]:
+            yield ident, {"kind": basis + "_reversed", "date": app["reversed"],
+                          "sequence": app["reversal_sequence"], "id": key,
+                          "settlement": settlement, "change": app["amount"]}
+
+
 def report(scope, cutoff, customer=None):
     """Reconcile active allocations with both sides of the ledger at the cutoff."""
     as_of = day(cutoff)
