@@ -20,6 +20,8 @@ The example includes two customers. At the April 6 close, USD open is 65 and USD
 
 Use the [open-item comparison](ar-open-items.md) to reconcile two dated invoice extracts, inspect individual balance and identity differences, and trace changes to the journal entries between the cutoffs.
 
+Use the [partial invoice dispute guide](ar-dispute-claims.md) to record an amount-specific claim and monitor its exposure through payments, evidence revisions and resolution.
+
 ## Compare booked receipts to an independent statement
 
 Use the [local clearing-statement review](ar-bank.md) when a period owner has an original statement and needs to account for every credit, debit and booked receipt. It records shared-reference matches, operator-attributed receipts, supported non-AR movements and unresolved evidence separately. A dated review can be superseded or withdrawn while preserving its original inputs. For a net processor credit covering several payments, include the [processor payout register](ar-payouts.md) to verify the original items, fees and bank reference.

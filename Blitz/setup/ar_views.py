@@ -2,6 +2,7 @@
 from collections import defaultdict
 from decimal import Decimal
 
+from ar_claim_views import exposure
 from receivables import BUCKETS, age_bucket, day
 from verify_archive import require
 
@@ -82,15 +83,22 @@ def work_queue(scope, cutoff):
         items.append({"kind": kind, "case": case_id, "invoice": invoice_id,
                       "customer": invoice["customer"], "owner": owner, "currency": invoice["currency"],
                       "open": invoice["open"], "due": due, "status": status,
-                      "blocking_disputes": sorted(holds[invoice_id]) if kind != "dispute" else [],
+                      "blocking_disputes": sorted(holds[invoice_id]) if kind not in ("dispute", "claim_residual") else [],
                       **details})
         covered.add(invoice_id)
 
     for case_id, case in scope["disputes"].items():
         if not case.get("resolved"):
-            holds[case["invoice"]].append(case_id)
-            add("dispute", case_id, case["invoice"], case["owner"], case["date"],
-                "resolve_dispute", reason=case["reason"])
+            invoice_id = case["invoice"]
+            holds[invoice_id].append(case_id)
+            invoice = scope["invoices"][invoice_id]
+            amounts = exposure(invoice["open"], case) if "claim_amount" in case else {}
+            status = "review_claim_excess" if amounts.get("excess_claim") else "resolve_dispute"
+            add("dispute", case_id, invoice_id, case["owner"], case["date"], status,
+                reason=case["reason"], **amounts)
+            if amounts.get("outside_claim") and invoice["due"] < cutoff:
+                add("claim_residual", case_id, invoice_id, None, invoice["due"], "review_outside_claim",
+                    work_amount=amounts["outside_claim"], **amounts)
 
     for collection, kind, closed_field in (("promises", "promise", "closed"), ("tasks", "task", "done")):
         for case_id, case in scope[collection].items():
@@ -130,7 +138,7 @@ def work_queue(scope, cutoff):
         if invoice_id not in covered and invoice["open"] and invoice["due"] < cutoff:
             add("invoice", invoice_id, invoice_id, None, invoice["due"], "needs_assignment")
 
-    priority = ("resolve_dispute", "review_reversed_evidence", "unconfirmed_past_due", "overdue", "needs_assignment",
+    priority = ("review_claim_excess", "resolve_dispute", "review_outside_claim", "review_reversed_evidence", "unconfirmed_past_due", "overdue", "needs_assignment",
                 "due_today", "reconcile_closed_balance", "on_hold", "upcoming")
     items.sort(key=lambda row: (priority.index(row["status"]), row["due"], row["invoice"],
                                 row["kind"], row["case"]))

@@ -70,6 +70,8 @@ The [clearing-statement walkthrough](Blitz/setup/ar-bank.md) compares booked rec
 
 Compare independent opening and closing open-invoice extracts with the local books. The [open-item comparison](Blitz/setup/ar-open-items.md) explains each invoice's gross movement and identifies offsetting differences that leave the currency total unchanged.
 
+The [partial dispute walkthrough](Blitz/setup/ar-dispute-claims.md) records a customer notice against one invoice, shows the overdue amount outside the claim, and flags claims that exceed the remaining open balance.
+
 ## Reconcile unpaid invoices without treating them as cash
 Use the local [receivables ledger](Blitz/setup/receivables.md) to inspect partial payments, credit notes, unapplied receipts, overdue balances and upcoming contractual due dates. It reports by currency without FX conversion and sends no collection messages.
 
