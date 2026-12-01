@@ -1,5 +1,9 @@
 # Changelog
 
+## Invoice-age cash application cohorts, 01-12-2026 (source)
+
+Compare monthly invoice cohorts at fixed calendar ages. The report separates mature and immature face, cash and credit applications, allocation reversals and open balances. Paged invoice evidence preserves the full cohort denominator. Existing journals require no migration. [Fixture, controls and operator guide](setup/ar-cash-vintages.md).
+
 ## Amount-specific invoice disputes, 01-12-2026 (source)
 
 A local claim notice can establish a partial dispute against a named invoice. The operator register shows its held, residual and excess amounts through cash applications, reversals, amendments and resolution. Historical claim evidence and the previous whole-invoice dispute schema remain readable. [Walkthrough and fixtures](setup/ar-dispute-claims.md).
