@@ -14,7 +14,8 @@ def add_parser(commands):
     init.add_argument("workspace")
     for name, help_text in (("post", "post an atomic JSON event batch"),
                             ("migrate", "adopt a supplied v1 ledger into an empty workspace"),
-                            ("intake", "stage an advice file for local matching and review")):
+                            ("intake", "stage an advice file for local matching and review"),
+                            ("claim-intake", "open a quantified invoice dispute from its local source")):
         action = actions.add_parser(name, help=help_text)
         action.add_argument("workspace")
         action.add_argument("input")
@@ -35,6 +36,10 @@ def add_parser(commands):
             action.add_argument("--limit", type=int, default=50)
         if name == "statement":
             action.add_argument("--customer", required=True)
+    claims = actions.add_parser("dispute-register", help="review the disputed and remaining invoice balances")
+    claims.add_argument("workspace")
+    claims.add_argument("--as-of", required=True)
+    claims.add_argument("--customer")
     bridge = actions.add_parser("open-item-bridge", help="explain changes between two local open-invoice extracts")
     bridge.add_argument("workspace")
     bridge.add_argument("opening", help="independent opening open-item JSON")
@@ -95,12 +100,18 @@ def run(args):
         if payouts is not None:
             event.update(type="record-payout-review", payout_csv=payouts.decode("utf-8"))
         return post(args.workspace, args.revision, args.request, args.actor, args.evidence, [event])
+    if name == "claim-intake":
+        from ar_claims import intake_event
+        return post(args.workspace, args.revision, args.request, args.actor, args.evidence,
+                    [intake_event(read_local(args.input))])
     if name in ("post", "migrate", "intake"):
         raw = read_local(args.input)
         events = legacy(raw) if name == "migrate" else decode(raw)
         if name == "intake":
             events = intake(events, digest(raw))
         elif name == "post" and isinstance(events, list):
+            require(not any(isinstance(e, dict) and e.get("type") == "record-dispute-claim" for e in events),
+                    "use claim-intake to bind the original claim bytes")
             require(not any(isinstance(e, dict) and e.get("type") in ("record-bank-review", "record-payout-review") for e in events),
                     "use bank-record to retain the original reconciliation source bytes")
             require(not any(isinstance(e, dict) and e.get("type") in ("stage-remittance", "stage-remittance-group") for e in events),
@@ -109,6 +120,10 @@ def run(args):
                     events, digest(raw) if name == "migrate" else None)
     data = journal(workspace(args.workspace), getattr(args, "as_of", None))
     meta = {"format": FORMAT, **status(data)}
+    if name == "dispute-register":
+        from ar_claim_views import register_view
+        visible = {"format": FORMAT} if args.customer is not None else meta
+        return {**visible, **register_view(data["view"], args.as_of, args.customer)}
     if name == "bank-history":
         from ar_bank import history
         return {"result": "complete", **meta, "as_of": args.as_of, "reviews": history(data["view"], args.id)}

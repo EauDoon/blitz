@@ -1,0 +1,39 @@
+[
+  {
+    "type": "apply",
+    "date": "2026-06-04",
+    "id": "SAGE-80",
+    "settlement": "SAGE-CASH",
+    "invoice": "B-100",
+    "amount": "80"
+  },
+  {
+    "type": "apply",
+    "date": "2026-06-05",
+    "id": "SAGE-20",
+    "settlement": "SAGE-CASH",
+    "invoice": "B-100",
+    "amount": "20"
+  },
+  {
+    "type": "reverse",
+    "date": "2026-06-06",
+    "application": "SAGE-80",
+    "reason": "Synthetic allocation correction"
+  },
+  {
+    "type": "amend-dispute-claim",
+    "date": "2026-06-07",
+    "dispute": "D-100",
+    "amount": "12",
+    "reason": "One fixture line still challenged",
+    "evidence": "Revised fixture notice 08"
+  },
+  {
+    "type": "resolve",
+    "date": "2026-06-08",
+    "dispute": "D-100",
+    "resolution": "Fixture line accepted",
+    "evidence": "Fixture resolution record 09"
+  }
+]
