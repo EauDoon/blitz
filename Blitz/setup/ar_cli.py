@@ -35,6 +35,11 @@ def add_parser(commands):
             action.add_argument("--limit", type=int, default=50)
         if name == "statement":
             action.add_argument("--customer", required=True)
+    bridge = actions.add_parser("open-item-bridge", help="explain changes between two local open-invoice extracts")
+    bridge.add_argument("workspace")
+    bridge.add_argument("opening", help="independent opening open-item JSON")
+    bridge.add_argument("closing", help="independent closing open-item JSON")
+    bridge.add_argument("--expect-head", help="independently retained journal head")
     for name in ("bank-preview", "bank-record"):
         action = actions.add_parser(name, help="compare a local clearing statement with booked cash")
         action.add_argument("workspace")
@@ -73,6 +78,9 @@ def run(args):
         return publish_copy(args.workspace, [])
     if name in ("backup", "restore"):
         return copy_workspace(args.workspace, args.out, args.expect_head)
+    if name == "open-item-bridge":
+        from ar_bridge import compare
+        return compare(args.workspace, args.opening, args.closing, args.expect_head)
     if name in ("bank-preview", "bank-record"):
         from ar_bank import assess
         source = read_local(args.statement_csv)
