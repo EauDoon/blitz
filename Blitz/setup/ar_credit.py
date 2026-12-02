@@ -27,10 +27,16 @@ def record(scope, event):
         require(previous is not None and scope["credit_decisions"][previous]["action"] == "set",
                 "release requires an active ceiling")
     register(scope, "credit_decisions", policy, source_sha256=sha256(raw).hexdigest())
+    if previous is not None:
+        scope["credit_decisions"][previous]["superseded_by"] = policy["id"]
     scope["current_credit"][key] = policy["id"]
 
 
-def check_invoice(scope, key, proposed_open):
+def check_invoice(scope, event, proposed_open):
+    if "credit_exception" in event:
+        from ar_credit_exceptions import authorize_invoice
+        return authorize_invoice(scope, event, proposed_open)
+    key = (event["customer"], event["currency"])
     current = scope["current_credit"].get(key)
     if current is None:
         return

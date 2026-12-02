@@ -16,7 +16,8 @@ def empty():
                                   "promises", "tasks", "closes", "ids", "active", "promise_basis",
                                   "remittances", "advice_keys", "matched_receipts", "remittance_groups",
                                   "bank_reviews", "bank_periods", "claim_references", "credit_decisions",
-                                  "current_credit", "customer_open")}
+                                  "current_credit", "customer_open", "credit_exceptions",
+                                  "exception_revocations", "exception_targets")}
 
 
 def get(scope, collection, ident):
@@ -43,7 +44,10 @@ def due_after(event):
 
 def post_document(scope, event):
     invoice = event["type"] == "invoice"
-    fields(event, "type id customer currency date amount " + ("due" if invoice else "kind"))
+    document_fields = "due" if invoice else "kind"
+    if invoice and "credit_exception" in event:
+        document_fields += " credit_exception"
+    fields(event, "type id customer currency date amount " + document_fields)
     label(event, "customer")
     require(isinstance(event["currency"], str) and re.fullmatch("[A-Z]{3}", event["currency"]), "invalid currency")
     value = amount(event["amount"])
@@ -52,9 +56,11 @@ def post_document(scope, event):
         due_after(event)
         key = (event["customer"], event["currency"])
         proposed_open = scope["customer_open"].get(key, Decimal(0)) + value
-        check_invoice(scope, key, proposed_open)
+        authorization = check_invoice(scope, event, proposed_open)
         register(scope, "invoices", event, issued=event["date"], amount=value, open=value)
         scope["customer_open"][key] = proposed_open
+        if authorization is not None:
+            authorization["used"] = {"date": event["date"], "invoice": event["id"], "resulting_open": proposed_open}
     else:
         require(event["kind"] in ("payment", "credit_note"), "unknown settlement kind")
         register(scope, "receipts", event, amount=value, unapplied=value)
@@ -214,6 +220,11 @@ def handle_subledger_close(scope, event):
     record(scope, event)
 
 
+def handle_credit_exception(scope, event):
+    from ar_credit_exceptions import record
+    record(scope, event)
+
+
 def handle_credit_decision(scope, event):
     from ar_credit import record
     record(scope, event)
@@ -248,6 +259,7 @@ OPERATIONS = {"invoice": post_document, "receipt": post_document, "apply": apply
               "dispute": open_case, "promise": open_case, "task": open_case, "resolve": finish_case,
               "complete": finish_case, "promise-outcome": finish_case, "close": close_period,
               "record-subledger-close": handle_subledger_close, "record-credit-decision": handle_credit_decision,
+              "record-credit-exception": handle_credit_exception,
               "review-promise": review_promise, "stage-remittance": handle_remittance,
               "qualify-remittance": handle_remittance, "stage-remittance-group": handle_remittance,
               "qualify-remittance-group": handle_remittance, "record-bank-review": handle_bank_review,

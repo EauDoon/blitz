@@ -29,6 +29,8 @@ ar credit-register "$workspace" --as-of 2024-03-10 --customer 'Hawthorn Fixture'
 
 The result is USD 75 open, zero available and zero over the ceiling. A further invoice for even 0.000001 USD with a fresh ID fails. A group of invoices whose first item fits and second item fails leaves the head, open invoices and unused IDs unchanged.
 
+When a supplied approval covers only one over-limit invoice, use the [single-invoice exception workflow](ar-invoice-exceptions.md).
+
 ## Enter or replace a decision
 
 The UTF-8 [example decision](../examples/company/account-ceiling.json) contains all ten required fields. Source size is limited to 256 KiB. Use a globally unique record ID, a journal-ordered ISO effective date, exact case-sensitive customer label, uppercase three-letter currency, and local source and reason labels. Use additional decisions to retain the history.

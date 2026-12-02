@@ -23,13 +23,17 @@ def limit_string(value):
     return integer + "." + fraction if fraction else integer
 
 
-def decision(raw: bytes):
-    require(isinstance(raw, bytes) and 0 < len(raw) <= MAX_BYTES, "credit decision requires 1 byte to 256 KiB of UTF-8")
+def source_document(raw):
+    require(isinstance(raw, bytes) and 0 < len(raw) <= MAX_BYTES, "credit source requires 1 byte to 256 KiB of UTF-8")
     try:
-        source = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique,
+        return json.loads(raw.decode("utf-8-sig"), object_pairs_hook=unique,
                             parse_float=reject_number, parse_constant=reject_number)
     except RecursionError as exc:
         raise ValueError("credit decision JSON nesting is too deep") from exc
+
+
+def decision(raw: bytes):
+    source = source_document(raw)
     fields(source, "schema_version id date customer currency action limit supersedes source reason")
     require(type(source["schema_version"]) is int and source["schema_version"] == 1, "unsupported credit decision schema")
     for key in ("id", "customer", "source", "reason"):
