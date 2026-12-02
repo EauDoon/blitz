@@ -1,5 +1,9 @@
 # Migrate from v2OAI
 
+## Invoice-specific approvals
+
+Existing invoice, ceiling and close records replay with their original digests. Upgrade all readers and writers before recording `record-credit-exception` events or posting an invoice that cites `credit_exception`. Save a pinned backup to reproduce the approval, revocation and posting history. [Source contract and recovery](../Blitz/setup/ar-invoice-exceptions.md).
+
 ## Local invoice ceilings
 
 Older V2 journals keep their original digests and initially have no ceilings. Upgrade readers and writers together before recording the first `record-credit-decision` event. A pinned backup restores the original sources and enforcement from journal history. [Source contract and operator guide](../Blitz/setup/ar-credit-ceilings.md).
