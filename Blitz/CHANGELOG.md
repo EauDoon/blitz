@@ -1,5 +1,9 @@
 # Changelog
 
+## Single-invoice ceiling exceptions, 02-12-2026 (source)
+
+Operators can retain, revoke and explicitly use an approval for one invoice above a standing ceiling. The register traces the original source and the use or expiry of each approval. [Operator practice](setup/ar-invoice-exceptions.md).
+
 ## Customer and currency invoice ceilings, 01-12-2026 (source)
 
 A dated local decision can set, replace or release a ceiling on new invoices. The account register retains its source history, available amount and any overage caused by a correction. [Operator guide and practice file](setup/ar-credit-ceilings.md).
