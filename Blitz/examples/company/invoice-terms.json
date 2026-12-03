@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "TERM-17-APR",
+  "date": "2024-04-15",
+  "invoice": "TRAINING-17",
+  "customer": "Hawthorn Fixture",
+  "currency": "USD",
+  "supersedes": "TRAINING-17",
+  "previous_due": "2024-04-13",
+  "new_due": "2024-04-30",
+  "source": "Synthetic revised invoice terms sheet 17",
+  "reason": "Fixture documents a later due date for this invoice"
+}

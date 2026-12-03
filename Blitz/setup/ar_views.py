@@ -170,8 +170,11 @@ def statement(scope, cutoff, customer):
     summary = report(scope, cutoff, customer)
     trail = []
     for key, row in invoices.items():
-        trail.append({"date": row["issued"], "kind": "invoice", "id": key, "due": row["due"],
+        trail.append({"date": row["issued"], "kind": "invoice", "id": key, "due": row.get("original_due", row["due"]),
                       "currency": row["currency"], "amount": row["amount"]})
+        for change in row.get("terms_changes", []):
+            trail.append({"kind": "terms_amendment", "invoice": key, "currency": row["currency"],
+                          **{k: change[k] for k in ("id", "date", "sequence", "previous_due", "new_due")}})
     for key, row in receipts.items():
         trail.append({"date": row["date"], "kind": row["kind"], "id": key,
                       "currency": row["currency"], "amount": row["amount"]})
@@ -184,6 +187,6 @@ def statement(scope, cutoff, customer):
         if app.get("reversed"):
             trail.append({"date": app["reversed"], "kind": "reversal", **detail})
     # A replay date has no time of day. Group document types consistently within each date.
-    order = ("invoice", "payment", "credit_note", "application", "reversal")
-    trail.sort(key=lambda row: (row["date"], order.index(row["kind"]), row["id"]))
+    order = ("invoice", "payment", "credit_note", "application", "reversal", "terms_amendment")
+    trail.sort(key=lambda row: (row["date"], order.index(row["kind"]), row.get("sequence", 0), row["id"]))
     return {**summary, "customer": customer, "document_trail": trail}
