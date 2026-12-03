@@ -1,5 +1,9 @@
 # Changelog
 
+## Revised invoice due dates, 03-12-2026 (source)
+
+Operators can record a revised due date for an open invoice. Statements preserve original terms, aging and queues pick up changes on their effective dates, and open-item comparisons distinguish the due date at each cutoff. [Operator guide](setup/ar-invoice-terms.md).
+
 ## Single-invoice ceiling exceptions, 02-12-2026 (source)
 
 Operators can retain, revoke and explicitly use an approval for one invoice above a standing ceiling. The register traces the original source and the use or expiry of each approval. [Operator practice](setup/ar-invoice-exceptions.md).
