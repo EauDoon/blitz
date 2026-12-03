@@ -24,6 +24,8 @@ Use the [partial invoice dispute guide](ar-dispute-claims.md) to record an amoun
 
 Use the [cash-vintage comparison](ar-cash-vintages.md) to measure actual cash applications at fixed invoice ages, with separate credit and reversal histories.
 
+Record [revised invoice terms](ar-invoice-terms.md) to apply a documented due-date change to aging and collection work.
+
 To enforce a supplied account policy on new invoices, record the [customer and currency ceiling](ar-credit-ceilings.md).
 
 When the period owner has a full closing extract, use the [document-supported close](ar-subledger-close.md) to compare the remaining documents and freeze the reviewed journal revision.

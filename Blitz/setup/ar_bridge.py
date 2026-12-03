@@ -21,7 +21,7 @@ def compare_endpoint(snapshot, books, balance_field, raw):
         ledger = open_books.get(key)
         expected = None
         if ledger:
-            expected = {"invoice": key, "customer": ledger["customer"], "due": ledger["due"],
+            expected = {"invoice": key, "customer": ledger["customer"], "due": ledger[balance_field + "_due"],
                         "open": ledger[balance_field]}
         if supplied == expected:
             continue
@@ -46,7 +46,12 @@ def interval(scope, opening_day, currency):
         if invoice["currency"] != currency:
             continue
         before = invoice["issued"] <= opening_day
+        term_changes = [{k: change[k] for k in ("id", "date", "sequence", "previous_due", "new_due")}
+                        for change in invoice.get("terms_changes", []) if change["date"] > opening_day]
+        opening_due = term_changes[0]["previous_due"] if term_changes else invoice["due"]
         books[key] = {"invoice": key, "customer": invoice["customer"], "due": invoice["due"],
+                      "opening_due": opening_due if before else None, "closing_due": invoice["due"],
+                      "terms_changes": term_changes,
                       "opening": invoice["amount"] if before else ZERO, "closing": invoice["open"],
                       "activity": []}
         if not before:
