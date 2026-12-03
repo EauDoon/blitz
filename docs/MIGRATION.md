@@ -1,5 +1,9 @@
 # Migrate from v2OAI
 
+## Invoice due-date amendments
+
+Existing journals replay with their original hashes. Upgrade every reader and writer before recording a `record-invoice-terms` event. A pinned restore reproduces original and amended deadlines and their corresponding aging. The bridge retains the previous `due` field as the closing date. [Source and recovery](../Blitz/setup/ar-invoice-terms.md).
+
 ## Invoice-specific approvals
 
 Existing invoice, ceiling and close records replay with their original digests. Upgrade all readers and writers before recording `record-credit-exception` events or posting an invoice that cites `credit_exception`. Save a pinned backup to reproduce the approval, revocation and posting history. [Source contract and recovery](../Blitz/setup/ar-invoice-exceptions.md).

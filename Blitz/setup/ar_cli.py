@@ -15,6 +15,7 @@ def add_parser(commands):
     for name, help_text in (("post", "post an atomic JSON event batch"),
                             ("migrate", "adopt a supplied v1 ledger into an empty workspace"),
                             ("intake", "stage an advice file for local matching and review"),
+                            ("terms-intake", "record a supplied change to an invoice due date"),
                             ("exception-intake", "authorize or revoke a single local invoice exception"),
                             ("credit-intake", "record a source-backed local invoice ceiling decision"),
                             ("claim-intake", "open a quantified invoice dispute from its local source")):
@@ -38,6 +39,10 @@ def add_parser(commands):
             action.add_argument("--limit", type=int, default=50)
         if name == "statement":
             action.add_argument("--customer", required=True)
+    terms = actions.add_parser("terms-history", help="inspect the dated invoice due-date history")
+    terms.add_argument("workspace")
+    terms.add_argument("--invoice", required=True)
+    terms.add_argument("--as-of", required=True)
     for name in ("close-preview", "close-record"):
         close = actions.add_parser(name, help="compare the complete period-close source with the local books")
         close.add_argument("workspace")
@@ -138,6 +143,10 @@ def run(args):
         if payouts is not None:
             event.update(type="record-payout-review", payout_csv=payouts.decode("utf-8"))
         return post(args.workspace, args.revision, args.request, args.actor, args.evidence, [event])
+    if name == "terms-intake":
+        from ar_terms import intake_event
+        return post(args.workspace, args.revision, args.request, args.actor, args.evidence,
+                    [intake_event(read_local(args.input))])
     if name == "exception-intake":
         from ar_credit_exceptions import intake_event
         return post(args.workspace, args.revision, args.request, args.actor, args.evidence,
@@ -156,6 +165,8 @@ def run(args):
         if name == "intake":
             events = intake(events, digest(raw))
         elif name == "post" and isinstance(events, list):
+            require(not any(isinstance(e, dict) and e.get("type") == "record-invoice-terms" for e in events),
+                    "use terms-intake to retain the original terms source bytes")
             require(not any(isinstance(e, dict) and e.get("type") == "record-credit-exception" for e in events),
                     "use exception-intake to retain the original exception source bytes")
             require(not any(isinstance(e, dict) and e.get("type") == "record-credit-decision" for e in events),
@@ -178,6 +189,9 @@ def run(args):
         return {"format": FORMAT, "head": data["head"],
                 **vintages(data["view"], args.issued_from, args.issued_through, args.as_of, args.days,
                            args.customer, args.details, args.after_invoice, args.limit)}
+    if name == "terms-history":
+        from ar_terms import history
+        return {"format": FORMAT, **history(data["view"], args.invoice, args.as_of)}
     if name == "exception-register":
         from ar_credit_exceptions import register_view
         return {"result": "complete", "format": FORMAT, "as_of": args.as_of,

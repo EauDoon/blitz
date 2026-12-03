@@ -17,7 +17,7 @@ def empty():
                                   "remittances", "advice_keys", "matched_receipts", "remittance_groups",
                                   "bank_reviews", "bank_periods", "claim_references", "credit_decisions",
                                   "current_credit", "customer_open", "credit_exceptions",
-                                  "exception_revocations", "exception_targets")}
+                                  "exception_revocations", "exception_targets", "terms_amendments")}
 
 
 def get(scope, collection, ident):
@@ -220,6 +220,11 @@ def handle_subledger_close(scope, event):
     record(scope, event)
 
 
+def handle_invoice_terms(scope, event):
+    from ar_terms import record
+    record(scope, event)
+
+
 def handle_credit_exception(scope, event):
     from ar_credit_exceptions import record
     record(scope, event)
@@ -259,7 +264,7 @@ OPERATIONS = {"invoice": post_document, "receipt": post_document, "apply": apply
               "dispute": open_case, "promise": open_case, "task": open_case, "resolve": finish_case,
               "complete": finish_case, "promise-outcome": finish_case, "close": close_period,
               "record-subledger-close": handle_subledger_close, "record-credit-decision": handle_credit_decision,
-              "record-credit-exception": handle_credit_exception,
+              "record-credit-exception": handle_credit_exception, "record-invoice-terms": handle_invoice_terms,
               "review-promise": review_promise, "stage-remittance": handle_remittance,
               "qualify-remittance": handle_remittance, "stage-remittance-group": handle_remittance,
               "qualify-remittance-group": handle_remittance, "record-bank-review": handle_bank_review,

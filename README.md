@@ -74,6 +74,8 @@ The [partial dispute walkthrough](Blitz/setup/ar-dispute-claims.md) records a cu
 
 The [invoice cash-vintage walkthrough](Blitz/setup/ar-cash-vintages.md) compares applied cash at equal invoice ages across issue months. Each cohort shows mature and immature invoice face, cash and credit applications, reversals and remaining balances.
 
+Record [revised invoice due dates](Blitz/setup/ar-invoice-terms.md) from a dated local source. Aging, collection queues and open-item extracts use the terms effective on their own reporting dates.
+
 Use a [single-invoice exception](Blitz/setup/ar-invoice-exceptions.md) when a supplied approval covers one invoice above a standing ceiling. The local journal checks the exact invoice, approved maximum and expiry at posting.
 
 Apply a [local invoice ceiling](Blitz/setup/ar-credit-ceilings.md) to one customer and currency. The register shows the supplied decision, open invoices, remaining capacity and any excess after a correction.
