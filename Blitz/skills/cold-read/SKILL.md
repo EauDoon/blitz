@@ -146,7 +146,7 @@ first missing thing he would ask for ten minutes before sending. Run it on every
 FULL pass.
 
 **The evidence lens checks assertion status**, not just existence: each claim's
-stated certainty against the source's own status. Contested or settled, current
+stated certainty against the source's own status. Contested or settled, in force
 or superseded, agreed or proposed, hard date or target. A claim stated more
 settled than its source is a FAIL with both quotes. True facts at the wrong
 status are the finding class blind numeric checks miss.
@@ -274,4 +274,4 @@ matters to its author.
 
 ## Host and project prerequisites
 
-Recheck the selected review mode and current delegation capability. A static package check does not establish fresh-session routing or reviewer independence.
+Recheck the selected review mode and available delegation capability. A static package check does not establish fresh-session routing or reviewer independence.

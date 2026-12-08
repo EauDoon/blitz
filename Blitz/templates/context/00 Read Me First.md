@@ -46,7 +46,7 @@ Use only for consequential work that needs stage state. One line per real workst
 
 | File | Holds | Created |
 |---|---|---|
-| 00 Read Me First | Project profile, skill map, file map, useful current state, stage records, locations, allowlist | When durable setup or continuation needs it |
+| 00 Read Me First | Project profile, skill map, file map, useful state information, stage records, locations, allowlist | When durable setup or continuation needs it |
 | 01 Fact Base | Project facts with status labels | On first need |
 | 02 People And Counterparties | Who is who, roles, first contact | On first need |
 | 03 Position Of Record | The adopted baseline and its version; label an unadopted draft PROPOSED | When durable decisions need it |

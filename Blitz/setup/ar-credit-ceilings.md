@@ -16,7 +16,7 @@ ar credit-intake "$workspace" "$fixtures/account-ceiling.json" --revision 1 --re
 ar credit-register "$workspace" --as-of 2024-03-10 --customer 'Hawthorn Fixture'
 ```
 
-To test the boundary, save the following array as a local file alongside the workspace. Post it through the usual entry point with a new request key and the current revision.
+To test the boundary, save the following array as a local file alongside the workspace. Post it through the usual entry point with a new request key and the latest revision.
 
 ```json
 [{"type":"invoice","id":"HAW-PRACTICE","date":"2024-03-10","due":"2024-04-10","customer":"Hawthorn Fixture","currency":"USD","amount":"15"}]

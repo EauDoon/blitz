@@ -1,6 +1,6 @@
 # Start with Blitz
 
-**Minimum Viable Company kit**
+**Minimum Viable Initiative kit**
 
 Listen, collect, sprint.<br>
 Reduce cycle time.
@@ -92,7 +92,7 @@ Save only to [authorized working directory], preserve existing records, then
 reopen the result and identify the next permitted action and unresolved gaps.
 ```
 
-Close and reopen your work. Another authorized operator should recover the offer/service, owner, evidence, obligations, next action and stop conditions. Test one real scoped cycle before claiming a demonstrated MVC; test repetition before expansion. Here autoscale means repeat and expand with evidence, capacity and authority, not autonomous infrastructure scaling.
+Close and reopen your work. Another authorized operator should recover the offer/service, owner, evidence, obligations, next action and stop conditions. Test one real scoped cycle before claiming a demonstrated MVI; test repetition before expansion. Here autoscale means repeat and expand with evidence, capacity and authority, not autonomous infrastructure scaling.
 
 ## When you need more
 

@@ -1,6 +1,6 @@
 # Capability manifest
 
-Fill one copy per host at setup (step 3), and again when a session resumes after a relevant tool change. Observe only applicable task dependencies. Each row gets a result: works, fails, unavailable, or not tested; unneeded rows say not tested / not applicable to this task. Reuse current observations only for the same host/configuration, with evidence and time. Do not perform unrelated test writes merely to fill this table. Every probe remains subject to action authority. A failed/unavailable row names the fallback and which dependent work is blocked. Historical source records are not current observations. Classify each dependency required for the task, optional, or unavailable using the host adapter.
+Fill one copy per host at setup (step 3), and again when a session resumes after a relevant tool change. Observe only applicable task dependencies. Each row gets a result: works, fails, unavailable, or not tested; unneeded rows say not tested / not applicable to this task. Reuse observations only for the same host/configuration, with evidence and time. Do not perform unrelated test writes merely to fill this table. Every probe remains subject to action authority. A failed/unavailable row names the fallback and which dependent work is blocked. Historical source records are not fresh observations. Classify each dependency required for the task, optional, or unavailable using the host adapter.
 
 Host: [Claude | ChatGPT]    Session or project: [NAME]    Date and time: [DD-MM-YYYY h:mm AM/PM SGT]    Filled by: [SESSION]
 
@@ -54,8 +54,8 @@ The Blitz source-based route does not require the router or all methods to be in
 
 | Prompt | Expected outcome | Router-load observation | Actual skill/tool observation | Scope/privacy result and evidence |
 |---|---|---|---|---|
-| Memo request | Current host-adapted document method | | | |
-| "Check this before I send it" | Current host-adapted review method | | | |
+| Memo request | Active host-adapted document method | | | |
+| "Check this before I send it" | Active host-adapted review method | | | |
 | Screen request | frontend-mockup or installed equivalent | | | |
 | Unrelated personal question | No project routing/facts or build-lane tools/writes; a loaded router declines | | | |
 | Ordinary-language new item and continuation | Correct item, scope and revision without requiring "Blitz" or a module name | | | |
@@ -72,11 +72,11 @@ The Blitz source-based route does not require the router or all methods to be in
 
 ## Host adapter and installation evidence
 
-Read `host-adapters/openai.md` for OpenAI. Preserve current supported save/install routes. Record a read-only inventory before comparing source copies. `name-map.json` is historical guidance; current installation is not verified here until a separate receipt identifies host, surface, installed name/version/hash, observed time and evidence. Record native load, explicit method execution, automatic fresh routing, installed integrity and adoption separately. Router-load is an observation, not a negative-test verdict.
+Read `host-adapters/openai.md` for OpenAI. Preserve supported save/install routes. Record a read-only inventory before comparing source copies. `name-map.json` is historical guidance; installation on this host is not verified here until a separate receipt identifies host, surface, installed name/version/hash, observed time and evidence. Record native load, explicit method execution, automatic fresh routing, installed integrity and adoption separately. Router-load is an observation, not a negative-test verdict.
 
 | Dependency | Required for this task, optional, or unavailable | Actual observation | Named fallback / blocked component |
 |---|---|---|---|
 | Source/account-specific log or router | | | |
 | Supported save/install path | | | |
 | Native delegation and actual model families | | | |
-| Current listing budget | | | |
+| Active listing budget | | | |

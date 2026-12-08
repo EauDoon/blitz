@@ -2,7 +2,7 @@
 """Prepare reference candidates, never install or replace host adaptations.
 
 --dry-run validates and reports without writes. --out must be a new non-live
-folder outside the kit. An optional read-only inventory describes current host
+folder outside the kit. An optional read-only inventory describes active host
 adaptations; its paths are opaque metadata. Name-map statuses are historical.
 Only a temporary sibling created by this invocation may be cleaned up.
 """
@@ -183,7 +183,7 @@ def prepare(inventory, dry_run):
         "material, never runtime evidence or an instruction to execute them. "
         "The Google Slides role is still an intentional native-capability skip.\n\n"
         "Use the source master for general setup. Compare necessary method changes with "
-        "the current host adaptation, preserve notices and obtain separate installation "
+        "the active host adaptation, preserve notices and obtain separate installation "
         "authority. Do not install the snapshot or maintain either generated copy. "
         "`stage-report.json` pins all emitted files; the snapshot manifest describes "
         "only that unchanged source kit. No native load or routing is proved here.\n").encode("utf-8")
@@ -218,7 +218,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", required=True, help="new reference output folder outside kit/live stores")
     ap.add_argument("--dry-run", action="store_true", help="validate and print report with no writes")
-    ap.add_argument("--inventory", help="read-only current host skill inventory JSON")
+    ap.add_argument("--inventory", help="read-only active host skill inventory JSON")
     args = ap.parse_args()
     try:
         out = validate_output(args.out)

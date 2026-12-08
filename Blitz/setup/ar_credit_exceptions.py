@@ -74,7 +74,7 @@ def record(scope, event):
         grant["revocation"] = {k: doc[k] for k in ("id", "date", "source", "reason", "source_sha256")}
         return
     key = (doc["customer"], doc["currency"])
-    require(scope["current_credit"].get(key) == doc["policy"], "exception requires the current decision for this account")
+    require(scope["active_credit"].get(key) == doc["policy"], "exception requires the latest decision for this account")
     policy = scope["credit_decisions"][doc["policy"]]
     require(policy["action"] == "set" and Decimal(doc["max_open"]) > Decimal(policy["limit"]),
             "exception must extend an active ceiling")
@@ -105,10 +105,10 @@ def register_view(scope, when, customer=None):
         if customer is not None and grant["customer"] != customer:
             continue
         state = disposition(scope, grant, when)
-        current_open = scope["customer_open"].get((grant["customer"], grant["currency"]), Decimal(0))
+        open_amount = scope["customer_open"].get((grant["customer"], grant["currency"]), Decimal(0))
         check = None
         if state == "authorized":
-            proposed = current_open + Decimal(grant["amount"])
+            proposed = open_amount + Decimal(grant["amount"])
             if proposed <= Decimal(grant["policy_limit"]):
                 check = "ordinary_ceiling_sufficient"
             elif proposed > Decimal(grant["max_open"]):
@@ -116,5 +116,5 @@ def register_view(scope, when, customer=None):
             else:
                 check = "within_exception"
         row = {k: v for k, v in grant.items() if k not in ("sequence", "schema_version", "action")}
-        rows.append({**row, "open": current_open, "status": state, "posting_check": check})
+        rows.append({**row, "open": open_amount, "status": state, "posting_check": check})
     return rows

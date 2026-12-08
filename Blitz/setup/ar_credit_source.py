@@ -74,14 +74,14 @@ def credit_register(scope, customer=None):
                 entry = {k: row[k] for k in ("id", "date", "action", "supersedes", "source", "reason", "source_sha256")}
                 entry["limit"] = limit_string(row["limit"]) if row["limit"] is not None else None
                 history.append(entry)
-            current = history[-1]
-            active = current["action"] == "set"
+            decision = history[-1]
+            active = decision["action"] == "set"
             available = over_limit = None
             if active:
-                remaining = Decimal(current["limit"]) - balances[key]
+                remaining = Decimal(decision["limit"]) - balances[key]
                 available = max(ZERO, remaining)
                 over_limit = max(ZERO, -remaining)
             accounts.append({"customer": name, "currency": currency, "status": "active" if active else "released",
-                             "current_decision": current["id"], "limit": current["limit"], "open": balances[key],
+                             "current_decision": decision["id"], "limit": decision["limit"], "open": balances[key],
                              "available": available, "over_limit": over_limit, "history": history})
     return {"accounts": accounts}

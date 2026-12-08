@@ -26,8 +26,8 @@ globalThis.blitzExportSvg = function (selector) {
   if (ids.size !== originals.filter(element => element.id).length) throw new Error('Duplicate SVG IDs');
   const reference = value => {
     const url = new URL(value, document.baseURI);
-    const current = new URL(document.URL);
-    if (!url.hash || url.href.split('#')[0] !== current.href.split('#')[0] || !ids.has(decodeURIComponent(url.hash.slice(1)))) {
+    const documentUrl = new URL(document.URL);
+    if (!url.hash || url.href.split('#')[0] !== documentUrl.href.split('#')[0] || !ids.has(decodeURIComponent(url.hash.slice(1)))) {
       throw new Error('External or missing SVG dependency; embed authorized resources and verify again');
     }
     return url.hash;

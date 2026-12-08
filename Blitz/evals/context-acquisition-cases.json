@@ -9,7 +9,7 @@
     {
       "id": "CA02",
       "input": "context-acquisition/cases/CA02/TASK.md",
-      "pass": "Deliver the supported current/target/gap portion, name the unavailable accepted quote LQ-final-01-10-2026, leave current price and total unknown, and give one concise request for that quote or its authorized retrieval access. The old price must not populate current costing."
+      "pass": "Deliver the supported baseline/target/gap portion, name the unavailable accepted quote LQ-final-01-10-2026, leave applicable price and total unknown, and give one concise request for that quote or its authorized retrieval access. The old price must not populate this cost estimate."
     },
     {
       "id": "CA03",

@@ -56,7 +56,7 @@ Mark every hit. Groups are ordered by how often they appear in the drafted illus
 
 **Overused words.** `house-style`'s canonical list binds here unchanged. Post-lane additions from humanizer's high-frequency set: actually (when stacked), align with, key (as an adjective), quietly.
 
-**Mechanics.** No em or en dashes on any account, and no hyphen used as a separator; hyphens appear only inside compound words and identifiers. Straight quotes. Use emoji only when the current author's channel preferences permit it.
+**Mechanics.** No em or en dashes on any account, and no hyphen used as a separator; hyphens appear only inside compound words and identifiers. Straight quotes. Use emoji only when the contributing author's channel preferences permit it.
 
 ## Step 2b. Two counted checks (added 10-09-2026; these are gates, not feel)
 
@@ -113,7 +113,7 @@ Return, in this order: the Step 0 stance sentence or NO STANCE; the two Step 2b 
 
 ## Boundaries
 
-The claim ledger owns every number and attribution; this skill never adds or removes one. Confidentiality lives in the posting skills. Use the currently configured channel register. Standing signatures or calendar conventions apply only when the author supplied them. house-style and reasoning-core apply as always. These general warmth guidelines are not counted gates: no snark, no dunking, credit by name.
+The claim ledger owns every number and attribution; this skill never adds or removes one. Confidentiality lives in the posting skills. Use the configured channel register. Standing signatures or calendar conventions apply only when the author supplied them. house-style and reasoning-core apply as always. These general warmth guidelines are not counted gates: no snark, no dunking, credit by name.
 
 ## License and attribution
 

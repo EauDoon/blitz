@@ -121,11 +121,11 @@ class InvoiceExceptions(unittest.TestCase):
         self.assertEqual(self.view(after)[-1]["status"], "policy_changed")
         self.write("post", [invoice("I", "3.000001", when=after, credit_exception="next")], "stale", code=1)
         self.write("exception-intake", grant("bad", target="other", date=after), "old-policy", code=1)
-        self.write("exception-intake", grant("new", date=after, policy="SAME-AMOUNT-NEW-ID"), "current")
+        self.write("exception-intake", grant("new", date=after, policy="SAME-AMOUNT-NEW-ID"), "latest")
         self.write("post", [invoice("I", "3.000001", when=after, credit_exception="new")], "usable")
         self.assertEqual([r["status"] for r in self.view(after)], ["revoked", "expired", "policy_changed", "used"])
 
-    def test_current_exposure_and_ordinary_issuance_after_payment(self):
+    def test_outstanding_exposure_and_ordinary_issuance_after_payment(self):
         self.write("exception-intake", grant("A","I-A"), "a")
         self.write("exception-intake", grant("B","I-B"), "b")
         self.write("post", [invoice("I-A","3.000001",credit_exception="A")], "first")

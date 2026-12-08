@@ -1,33 +1,33 @@
 # Blitz v2.1OAI-r1 company and department profile
 
-Blitz is a **Minimum Viable Company kit**.
+Blitz is a **Minimum Viable Initiative kit**.
 
 Listen, collect, sprint.<br>Reduce cycle time.
 
-Autoscale and quickly launch a minimum viable company or department that can stand up in minimal time.
+Autoscale and quickly launch a minimum viable initiative or department that can stand up in minimal time.
 
-Use this profile to establish a minimum viable company (MVC), start an internal department, or improve an existing operating loop. Work directly with an editor and the records, or use an LLM with permitted sources and appropriate attached tools. The kit supplies methods, records and local helpers. The operator supplies the evidence, access and authority for the work.
+Use this profile to establish a minimum viable initiative (MVI), start an internal department, or improve an existing operating loop. Work directly with an editor and the records, or use an LLM with permitted sources and appropriate attached tools. The kit supplies methods, records and local helpers. The operator supplies the evidence, access and authority for the work.
 
 Target a demonstrated company or department cycle and a usable operating unit in one or two days. That depends on the offer, evidence, authority, capacity, and time needed for delivery, acceptance and any payment. Record the actual state when these conditions prevent the target. Here, autoscale means make a proven process repeatable and expand only with evidence, capacity and authority. The kit does not deploy autonomous infrastructure.
 
 This profile builds on the [operating contract](../setup/operating-contract.md), with the same evidence, authority, privacy, one-writer, recovery and export rules. A request for a memo, review, prototype or plan keeps its narrower scope. Selecting this profile authorizes no external action by itself.
 
-## What counts as a minimum viable company
+## What counts as a minimum viable initiative
 
-An MVC is a bounded business that has demonstrated one complete value-delivery cycle for an identified customer and payer. An accountable human owner must be able to run the next cycle. Evidence must cover a clear offer, accepted delivery, agreed exchange, support and failure handling, delivery capacity, cash obligations and applicable permissions. For a commercial offer, the exchange includes verified payment. A signed contract, invoice or expression of interest alone does not establish collection.
+For a commercial initiative, an MVI is a bounded operation that has demonstrated one complete value-delivery cycle for an identified customer and payer. An accountable human owner must be able to run the next cycle. Evidence must cover a clear offer, accepted delivery, agreed exchange, support and failure handling, delivery capacity, cash obligations and applicable permissions. For a commercial offer, the exchange includes verified payment. A signed contract, invoice or expression of interest alone does not establish collection.
 
 An internal department reaches its operating baseline through an observed delivery cycle for named internal users or stakeholders. The designated recipient and accountable sponsor must accept it against agreed criteria. The department also needs authorized resources, reconciled actual budget and capacity use, reconciled obligations, failure handling, and an owner able to continue. Report this as a demonstrated department operating cycle; it is not evidence of paid customer demand.
 
-An operating plan can be ready for an authorized test before an MVC is demonstrated. Use these distinct claims:
+An operating plan can be ready for an authorized test before an MVI is demonstrated. Use these distinct claims:
 
 | Claim | Evidence needed |
 |---|---|
 | Prepared for the next experiment | Bounded offer, named owner, evidence-based experiment, time/cash cap, acceptance and stop criteria, and authority for the next action. Material dependencies are named. |
-| MVC demonstrated for this offer and scope | At least one observed customer cycle reaches agreed acceptance and exchange; actual costs/cash are reconciled; a feasible next cycle has an owner, capacity and applicable permissions. State date, scope and limits. |
+| MVI demonstrated for this offer and scope | At least one observed customer cycle reaches agreed acceptance and exchange; actual costs/cash are reconciled; a feasible next cycle has an owner, capacity and applicable permissions. State date, scope and limits. |
 | Department operating cycle demonstrated for this scope | At least one observed internal delivery reaches agreed user/stakeholder and sponsor acceptance; actual budget and capacity use and outstanding obligations are reconciled; the next cycle has authorized resources, an owner and applicable permissions. State date, scope and limits. |
 | Repetition demonstrated | Further observed cycles support the specific repeatability claim under the relevant conditions. One successful cycle is insufficient. |
 
-These are operating claims. Incorporation, a polished pack, a working prototype and passing package tests do not establish them. Neither an MVC nor a department baseline guarantees ARR, repeat demand, profitability, product-market fit, scalable demand, legal clearance or investment readiness. A business or department with a longer delivery, acceptance or payment cycle remains at its observed state; do not redefine the cycle to meet the target. A deliberately free experiment may validate use or delivery, but it does not establish paid demand. Departments and other noncommercial programs use their commissioned outcome and funding evidence under the existing program or initiative route.
+These are operating claims. Incorporation, a polished pack, a working prototype and passing package tests do not establish them. Neither an MVI nor a department baseline guarantees ARR, repeat demand, profitability, product-market fit, scalable demand, legal clearance or investment readiness. A business or department with a longer delivery, acceptance or payment cycle remains at its observed state; do not redefine the cycle to meet the target. A deliberately free experiment may validate use or delivery, but it does not establish paid demand. Departments and other noncommercial programs use their commissioned outcome and funding evidence under the existing program or initiative route.
 
 ## Start with the smallest useful record
 
@@ -43,11 +43,11 @@ Recover existing evidence and decisions first. Use the questions below to define
 
 Listen to the intended users and collect permitted evidence. Choose the smallest useful offer and set acceptance and stop criteria before testing. Build only the delivery capability needed, perform the authorized cycle, then reconcile its outcome and resources. Save a short next-cycle procedure and name the decision owner so another authorized operator can continue. A document pack alone does not establish this operating baseline.
 
-When direct customer evidence is the next dependency, use the optional [customer-discovery and price-testing guide](customer-discovery.md), selected [call-card prompts](../templates/call-card.md#optional-customer-discovery-prompts) and [commercial experiment fields](../templates/experiment-card.md#optional-commercial-test-details). They make recent behavior, current alternatives, buying authority, exact offers and contrary evidence inspectable within Frame/Test. They add no universal interview quota, new gate or mandatory record; departments use the relevant internal-user and resource questions.
+When direct customer evidence is the next dependency, use the optional [customer-discovery and price-testing guide](customer-discovery.md), selected [call-card prompts](../templates/call-card.md#optional-customer-discovery-prompts) and [commercial experiment fields](../templates/experiment-card.md#optional-commercial-test-details). They make recent behavior, existing alternatives, buying authority, exact offers and contrary evidence inspectable within Frame/Test. They add no universal interview quota, new gate or mandatory record; departments use the relevant internal-user and resource questions.
 
 Minimum requirements say what must work for the promised outcome and how failure is detected; a full product specification is optional. Ask only about consequential gaps that cannot be resolved from authorized sources. Use a [company brief](../templates/company-brief.md) if these are scattered; existing sufficient records need no duplicate brief. For a department, explain the internal counterparts in its existing fields: sponsor/resource authority alongside the customer/user/payer field, internal service and acceptance in offer/requirements, and intake/adoption in the customer route. Mark commercial price, sales and collection questions not applicable only with a scoped basis; preserve the template and record names.
 
-Use 00 for locations, selected profile, owners and current work; 03 for the adopted position and decision rights; 09 for material unknowns and the evidence that would settle them; 10 for actual decisions, gate results and revisions. The brief links to those records where they already hold the answer. File 04 or a sufficient existing model holds economics or the department's budget, cost per outcome and capacity. File 05 is created only when a material jurisdiction or activity question needs a durable map. No deck, organizational chart, CRM, background routine or full context tree is mandatory.
+Use 00 for locations, selected profile, owners and work in progress; 03 for the adopted position and decision rights; 09 for material unknowns and the evidence that would settle them; 10 for actual decisions, gate results and revisions. The brief links to those records where they already hold the answer. File 04 or a sufficient existing model holds economics or the department's budget, cost per outcome and capacity. File 05 is created only when a material jurisdiction or activity question needs a durable map. No deck, organizational chart, CRM, background routine or full context tree is mandatory.
 
 Do not present a template as an operating company or department. In a reusable kit, blank inputs are appropriate. In commissioned work, retrieve available inputs, populate required content and identify the exact remaining blockers.
 
@@ -74,7 +74,7 @@ Failed tests should change the offer, method or decision. Keep the original crit
 |---|---|
 | Reversible internal exploration using permitted nonsensitive material | A bounded assumption and small time/cash budget may suffice. Label the output and avoid unsupported customer claims. |
 | Customer or internal delivery, spending, sensitive information or consequential claims | Verify load-bearing inputs, customer or user/sponsor acceptance, commercial terms or resource authority, data handling, recovery/refund/rework obligations and the human authority for the exact commitment. Use independent review when a material defect would harm the recipient or operating unit. |
-| Activity involving regulated services, customer funds, health/safety, material security exposure or difficult-to-reverse obligations | Identify activity, jurisdictions and parties. Obtain current primary-source evidence and qualified legal, tax, licensing, security or domain review where needed. Resolve material scope questions before the affected commitment. A mockup or sandbox test can proceed only within its own permitted scope. |
+| Activity involving regulated services, customer funds, health/safety, material security exposure or difficult-to-reverse obligations | Identify activity, jurisdictions and parties. Obtain up-to-date primary-source evidence and qualified legal, tax, licensing, security or domain review where needed. Resolve material scope questions before the affected commitment. A mockup or sandbox test can proceed only within its own permitted scope. |
 
 Industry labels do not decide the gate. The same company can have low-risk internal work and a high-consequence customer action. Neither a generic disclaimer nor a founder's or sponsor's assertion resolves a substantive constraint.
 
@@ -85,7 +85,7 @@ Industry labels do not decide the gate. The same company can have low-risk inter
 | Accountable founder, department sponsor or decision owner | Owns the offer or mandate, risk/resource budget and decisions; specifies the operating owner, delegation and reserved decisions; accepts or changes the position of record. |
 | Operator or builder | Produces and checks the authorized work, preserves evidence, and escalates a material exception with a concrete recommendation. An AI assistant can fill this role within granted authority. |
 | Reviewer or qualified adviser | Independently checks the consequential artifact or scoped domain question when required. A reviewed artifact is not an authorization to execute it. |
-| Canonical scribe | Maintains the one current position and necessary receipts; reconciles revision-bound DELTAs and interrupted actions. |
+| Canonical scribe | Maintains the one governing position and necessary receipts; reconciles revision-bound DELTAs and interrupted actions. |
 
 One human may fill several roles in a small company or department. Add people only for capacity, expertise or genuine independence. AI does not become a legal officer, account holder, signer, employer or licensed professional through a role label.
 
@@ -116,13 +116,13 @@ For ventures and departments, the optional [delivery-capacity command](../setup/
 
 For the proposed next activity, identify the relevant location of operation, customer, worker, entity and money/data flow. Consider formation/registration, tax and invoicing, contracts, employment/contractors, privacy/security, intellectual property, sector licenses and insurance only to the extent they can affect that activity. These are discovery prompts, not a complete legal checklist and not a claim that every company requires each item.
 
-Reuse existing verified advice or obtain current primary sources and qualified advice where the consequence warrants it. Record the issue, scope, source/date, owner, unresolved question, next commitment affected, and the event that requires refresh. A finding of not applicable needs a scoped basis; unknown stays unknown. Neither an unregulated industry label nor incorporation proves compliance. Filing, signing, opening accounts and paying charges remain separately authorized actions. The kit performs none automatically.
+Reuse existing verified advice or obtain up-to-date primary sources and qualified advice where the consequence warrants it. Record the issue, scope, source/date, owner, unresolved question, next commitment affected, and the event that requires refresh. A finding of not applicable needs a scoped basis; unknown stays unknown. Neither an unregulated industry label nor incorporation proves compliance. Filing, signing, opening accounts and paying charges remain separately authorized actions. The kit performs none automatically.
 
 ## Acceptance and continuation
 
 Deliver the commissioned artifact and an evidence-bound readiness statement: what has been demonstrated, for which offer/customer or department/user scope and date, the next permitted action, and any material blocker. Use the existing [acceptance record](../templates/acceptance-template.md) when a durable record is useful. Keep accepted decisions separate from factual verification.
 
-For a company or department pack, another authorized operator should be able to identify the offer or mandate, current evidence, obligations, accountable owner, next cycle and stop conditions using the saved records. Test that handoff proportionately. Export only the requested allowlisted content under the existing [handoff contract](../templates/handoff.md); customer records, credentials and private material are not reusable kit content.
+For a company or department pack, another authorized operator should be able to identify the offer or mandate, up-to-date evidence, obligations, accountable owner, next cycle and stop conditions using the saved records. Test that handoff proportionately. Export only the requested allowlisted content under the existing [handoff contract](../templates/handoff.md); customer records, credentials and private material are not reusable kit content.
 
 In the master kit, the [synthetic service example](../examples/company/service-example.md) shows the whole reasoning path. The [synthetic regulated hold](../examples/company/regulated-hold.md) shows why a prototype and money model may be complete while a live commitment remains blocked. Examples are training fixtures, deliberately excluded from runtime views, and are not required to execute this profile. They provide no real demand, transaction, legal or performance evidence.
 

@@ -2,7 +2,7 @@
 
 Blitz retains 25 method identities from the v2OAI package. They are available source packages, not installed capabilities or execution claims. Read the [skills guide](../setup/skills-guide.md) for each method's purpose, example use, expected output and host prerequisites.
 
-The founder workflow chooses only the methods needed for a task. Each selected method keeps its required references, scripts, assets and notices. Host-built-in tools such as document, spreadsheet and presentation engines are external prerequisites. Inspect current capabilities before use.
+The founder workflow chooses only the methods needed for a task. Each selected method keeps its required references, scripts, assets and notices. Host-built-in tools such as document, spreadsheet and presentation engines are external prerequisites. Inspect available capabilities before use.
 
 | Method | Entry point |
 |---|---|

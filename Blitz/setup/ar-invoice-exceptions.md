@@ -33,7 +33,7 @@ ar exception-register "$book" --as-of 2024-03-13 --customer 'Hawthorn Fixture'
 ar credit-register "$book" --as-of 2024-03-13 --customer 'Hawthorn Fixture'
 ```
 
-The exception register now shows `used`, the invoice and USD 78.000001 open at posting. The account register shows its original ceiling of USD 75 and USD 3.000001 over that ceiling. The first register's current `open` can change with subsequent allocations and corrections. Its `used.resulting_open` retains the posting-time amount.
+The exception register now shows `used`, the invoice and USD 78.000001 open at posting. The account register shows its original ceiling of USD 75 and USD 3.000001 over that ceiling. The first register's latest `open` can change with subsequent allocations and corrections. Its `used.resulting_open` retains the posting-time amount.
 
 ## Prepare an approval or revocation
 
@@ -47,7 +47,7 @@ Use one local UTF-8 JSON object, up to 256 KiB. The [practice authorization](../
 
 ## Review and recover
 
-For an outstanding approval, `ordinary_ceiling_sufficient` means that a change in exposure lets the invoice post normally. Omit the optional invoice field in that case. The unused grant subsequently shows `target_id_used`. A posting check of `above_exception_maximum` means that the result would exceed the approved total. A later qualifying allocation can reduce it. Expired, revoked and replaced-policy authorizations cannot be used. Two separate grants never reserve or pool capacity. The journal checks the current balance at each posting.
+For an outstanding approval, `ordinary_ceiling_sufficient` means that a change in exposure lets the invoice post normally. Omit the optional invoice field in that case. The unused grant subsequently shows `target_id_used`. A posting check of `above_exception_maximum` means that the result would exceed the approved total. A later qualifying allocation can reduce it. Expired, revoked and replaced-policy authorizations cannot be used. Two separate grants never reserve or pool capacity. The journal checks the latest balance at each posting.
 
 All entries in a failed batch roll back, including an otherwise valid use. An identical request can be replayed after an interrupted response. A new request cannot reuse the same approved invoice. `ar audit WORK --revision N` returns the original authorization or revocation bytes. Keep a trusted head for backup and restore. Upgrade readers and writers together before recording the first exception. Previously recorded journals retain their original hashes. [Workspace recovery](ar-operations.md#verify-and-recover)
 

@@ -25,6 +25,6 @@ Run the meaningful repository packaging tests as specified by CI, including two 
 3. Exercise local company initialization and cash calculations, including unknown inputs, collection delays, reserve shortfalls, negative/nonfinite values, currency and period errors, and occupied/path-unsafe outputs. Exercise delivery capacity with shared-resource overloads, effort coverage and deadlines, dependency order/cycles, explicit unknowns, exact decimals and CLI exit codes.
 4. Exercise shared CSV row/column isolation and trusted provenance, including mixed-item data, malformed input and tampering. Review truthful working-copy startup/lineage separately from file hashes.
 5. Perform the first-user walkthrough from the saved candidate with a fresh reader who has not authored it. Record actual use and limitations; synthetic inputs do not validate a real company.
-6. Review the exact saved commit independently, then confirm the same commit was pushed to the private repository and its CI result. Scan reachable history as well as current files before publication.
+6. Review the exact saved commit independently, then confirm the same commit was pushed to the private repository and its CI result. Scan reachable history as well as latest files before publication.
 
 No paid model benchmark, natural-routing population claim, native installation, actual external business action or real founder adoption is part of this release's verification.

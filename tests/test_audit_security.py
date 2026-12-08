@@ -71,7 +71,7 @@ class AuditSecurityChecks(unittest.TestCase):
             def git(*args):
                 return subprocess.run(["git", "-C", str(source), *args], env=env, check=True, capture_output=True)
             git("init", "--quiet")
-            for value in ("gh" + "p_" + "x" * 36, "ordinary current text"):
+            for value in ("gh" + "p_" + "x" * 36, "ordinary existing text"):
                 (source / "sample.txt").write_text(value, encoding="utf-8")
                 git("add", ".")
                 git("-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "Synthetic fixture")
@@ -96,7 +96,7 @@ class AuditSecurityChecks(unittest.TestCase):
             def git(*args):
                 return subprocess.check_output(["git", "-C", str(source), *args], env=env, stderr=subprocess.PIPE).strip()
             git("init", "--quiet")
-            for value in ("gh" + "p_" + "x" * 36, "ordinary current text"):
+            for value in ("gh" + "p_" + "x" * 36, "ordinary existing text"):
                 (source / "sample.txt").write_text(value, encoding="utf-8")
                 git("add", ".")
                 git("-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "Synthetic fixture")

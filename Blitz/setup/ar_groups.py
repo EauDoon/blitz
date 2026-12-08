@@ -72,7 +72,7 @@ def pending(member):
 
 def release_match(scope, member, event):
     require(member["status"] == "accepted" and member["settlement"] == event["settlement"],
-            "release must identify this member's current receipt")
+            "release must identify this member's latest receipt")
     require(all(scope["applications"][i]["reversed"] for i in member["created_applications"]),
             "reverse this member's posted allocations before releasing its receipt")
     require(scope["matched_receipts"].get(event["settlement"]) == member["claim"], "receipt ownership differs")

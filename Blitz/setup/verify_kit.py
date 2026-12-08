@@ -71,9 +71,9 @@ def check_integrity(fails):
         require(root.is_dir(), "kit is not a directory")
         actual, keys, inodes, total = {}, set(), set(), 0
         # Inventory all entries before reading any manifest-listed payload.
-        for current, dirs, names in os.walk(root, followlinks=False, onerror=raise_walk_error):
+        for directory, dirs, names in os.walk(root, followlinks=False, onerror=raise_walk_error):
             for name in sorted(dirs + names):
-                path = guard_local_path(Path(current) / name)
+                path = guard_local_path(Path(directory) / name)
                 rel = path.relative_to(root).as_posix()
                 require(safe_relative(rel), "unsafe path:" + rel)
                 key = rel.casefold()

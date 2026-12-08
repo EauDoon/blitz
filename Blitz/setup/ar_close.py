@@ -52,7 +52,7 @@ def preview(raw_workspace, raw):
     cutoff = source["as_of"]
     saved = journal(workspace(raw_workspace), cutoff)
     review = comparison(saved["view"], source)
-    # A historical comparison remains useful even when the current journal cannot append this close.
+    # A historical comparison remains useful even when the latest journal cannot append this close.
     blockers = []
     if cutoff < saved["latest_date"]:
         blockers.append("later_dated_events_already_posted")

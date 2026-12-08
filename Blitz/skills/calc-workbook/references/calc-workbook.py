@@ -205,7 +205,7 @@ class Sheet:
     def grid(self, columns, nrows, example=None, totals=None, header_height=46):
         """A repeating schedule. `columns` is a list of dicts:
             {header, width, kind: 'input'|'formula', fmt, formula, right}
-        A formula template may use {row} for the current row and {ANCHOR} for a named
+        A formula template may use {row} for the active row and {ANCHOR} for a named
         input on this sheet. Returns (first_row, last_row, total_row)."""
         for i, spec in enumerate(columns, start=1):
             if spec.get("width"):

@@ -42,7 +42,7 @@ Every heading goes through `B.h1` / `B.h2` / `B.h3`. Never construct a `Paragrap
 
 ## Retired palettes
 
-Two families are retired and appear in no current theme. The burgundy `6B2B3D` with `F2ECEE` / `F7F1F3` fills, and the drifted green editorial `2B6B47` with `F1F6F3` / `ECF2EE` fills (plus Georgia headings and a 22pt title), which was replaced on 12-08-26 when the editorial theme was pinned to the reference Google Doc. If any of these values, a Georgia heading run, or a 44 half-point title turns up in an `editorial` build, `styles.js` was stale: recopy it from `references/styles.js` and rebuild from source. Do not patch the colours in the output file.
+Two families are retired and appear in none of the available themes. The burgundy `6B2B3D` with `F2ECEE` / `F7F1F3` fills, and the drifted green editorial `2B6B47` with `F1F6F3` / `ECF2EE` fills (plus Georgia headings and a 22pt title), which was replaced on 12-08-26 when the editorial theme was pinned to the reference Google Doc. If any of these values, a Georgia heading run, or a 44 half-point title turns up in an `editorial` build, `styles.js` was stale: recopy it from `references/styles.js` and rebuild from source. Do not patch the colours in the output file.
 
 ## Type size
 

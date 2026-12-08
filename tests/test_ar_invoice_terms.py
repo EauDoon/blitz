@@ -219,7 +219,7 @@ class CalendarOracle(unittest.TestCase):
             issued=origin.isoformat()
             face=rng.randrange(1,10_000_000)
             initial=(origin+timedelta(days=rng.randrange(0,8))).isoformat()
-            current=initial
+            due_date=initial
             prev="I"
             timeline={}
             apply(state,dict(invoice(),date=issued,due=initial,amount=f"{face//1_000_000}.{face%1_000_000:06d}"))
@@ -227,17 +227,17 @@ class CalendarOracle(unittest.TestCase):
                 when=(origin+timedelta(days=offset)).isoformat()
                 for attempt in range(rng.randrange(3)):
                     candidate=(origin+timedelta(days=rng.randrange(15))).isoformat()
-                    if candidate==current:
+                    if candidate==due_date:
                         continue
                     ident=f"C-{offset}-{attempt}"
-                    source=terms(ident,date=when,previous_due=current,new_due=candidate,supersedes=prev)
+                    source=terms(ident,date=when,previous_due=due_date,new_due=candidate,supersedes=prev)
                     apply(state,intake_event(json.dumps(source).encode()))
-                    current,prev=candidate,ident
-                timeline[when]=current
+                    due_date,prev=candidate,ident
+                timeline[when]=due_date
                 row,=report(state,when)["open_invoices"]
-                delta=(date.fromisoformat(when)-date.fromisoformat(current)).days
+                delta=(date.fromisoformat(when)-date.fromisoformat(due_date)).days
                 self.assertEqual((row["days_past_due"],int(row["open"]*1_000_000)),(max(delta,0),face))
             for when,expected in timeline.items():
                 book,totals=interval(state,when,"USD")
-                self.assertEqual((book["I"]["opening_due"],book["I"]["closing_due"]),(expected,current))
+                self.assertEqual((book["I"]["opening_due"],book["I"]["closing_due"]),(expected,due_date))
                 self.assertEqual(sum(totals.values()),0)
