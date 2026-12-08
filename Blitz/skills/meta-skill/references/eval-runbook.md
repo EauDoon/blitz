@@ -2,7 +2,7 @@
 
 # Eval Runbook
 
-> Cost gate: headless model calls may incur charges. Run trigger evaluations only with explicit authority for a current cost estimate. Otherwise perform static description and package checks.
+> Cost gate: headless model calls may incur charges. Run trigger evaluations only with explicit authority for an up-to-date cost estimate. Otherwise perform static description and package checks.
 
 _Bundled from Anthropic's skill-creator (synced copy, 22-08-2026), adapted for packaging, portability and privacy; see `../NOTICE.md`. All script paths (`scripts/`, `eval-viewer/`, `agents/`, `assets/`, `references/schemas.md`) resolve inside this skill's own folder. Read this file when running the eval loop, benchmarking, description optimization, or packaging. meta-skill's SKILL.md owns the standard and the judgment; this file owns the mechanics. Where this file's generic upstream guidance disagrees with the suite standard in SKILL.md, the suite standard wins. The known disagreements: SKILL.md length is governed by the suite bands (36 to 95 and 100 to 185), not the under-500 note below; frontmatter carries exactly two keys, so skip the compatibility key; the eval lives in evals/evals.md per the anatomy (never in the SKILL.md body), with evals/evals.json generated from it as the working format this tooling consumes during a run; and the description optimizer below aims at 100 to 200 words, so cut whatever it returns to the suite target of 220 characters or fewer, with no capitals for emphasis._
 
@@ -47,7 +47,7 @@ It's OK to briefly explain terms if you're in doubt, and feel free to clarify te
 
 ### Capture Intent
 
-Start by understanding the user's intent. The current conversation might already contain a workflow the user wants to capture (e.g., they say "turn this into a skill"). If so, extract answers from the conversation history first: the tools used, the sequence of steps, corrections the user made, input/output formats observed. The user may need to fill the gaps, and should confirm before proceeding to the next step.
+Start by understanding the user's intent. The active conversation might already contain a workflow the user wants to capture (e.g., they say "turn this into a skill"). If so, extract answers from the conversation history first: the tools used, the sequence of steps, corrections the user made, input/output formats observed. The user may need to fill the gaps, and should confirm before proceeding to the next step.
 
 1. What should this skill enable Claude to do?
 2. When should this skill trigger? (what user phrases/contexts)
@@ -65,7 +65,7 @@ Check available MCPs - if useful for research (searching docs, finding similar s
 Based on the user interview, fill in these components:
 
 - **name**: Skill identifier
-- **description**: When to trigger, what it does. This is the primary triggering mechanism - include both what the skill does AND specific contexts for when to use it. All "when to use" info goes here, not in the body. Note: currently Claude has a tendency to "undertrigger" skills -- to not use them when they'd be useful. To combat this, please make the skill descriptions a little bit "pushy". So for instance, instead of "How to build a simple fast dashboard to display internal Anthropic data.", you might write "How to build a simple fast dashboard to display internal Anthropic data. Make sure to use this skill whenever the user mentions dashboards, data visualization, internal metrics, or wants to display any kind of company data, even if they don't explicitly ask for a 'dashboard.'"
+- **description**: When to trigger, what it does. This is the primary triggering mechanism - include both what the skill does AND specific contexts for when to use it. All "when to use" info goes here, not in the body. Note: now Claude has a tendency to "undertrigger" skills -- to not use them when they'd be useful. To combat this, please make the skill descriptions a little bit "pushy". So for instance, instead of "How to build a simple fast dashboard to display internal Anthropic data.", you might write "How to build a simple fast dashboard to display internal Anthropic data. Make sure to use this skill whenever the user mentions dashboards, data visualization, internal metrics, or wants to display any kind of company data, even if they don't explicitly ask for a 'dashboard.'"
 - **compatibility**: Required tools, dependencies (optional, rarely needed)
 - **the rest of the skill :)**
 
@@ -366,7 +366,7 @@ Present the eval set to the user for review using the HTML template:
 2. Replace the placeholders:
    - `__EVAL_DATA_PLACEHOLDER__` → the JSON array of eval items (no quotes around it: it's a JS variable assignment)
    - `__SKILL_NAME_PLACEHOLDER__` → the skill's name
-   - `__SKILL_DESCRIPTION_PLACEHOLDER__` → the skill's current description
+   - `__SKILL_DESCRIPTION_PLACEHOLDER__` → the skill's active description
 3. Write to a temp file (e.g., `/tmp/eval_review_<skill-name>.html`) and open it: `open /tmp/eval_review_<skill-name>.html`
 4. The user can edit queries, toggle should-trigger, add/remove entries, then click "Export Eval Set"
 5. The file downloads to `~/Downloads/eval_set.json`: check the Downloads folder for the most recent version in case there are multiple (e.g., `eval_set (1).json`)
@@ -388,11 +388,11 @@ python -m scripts.run_loop \
   --verbose
 ```
 
-Use the model ID from your system prompt (the one powering the current session) so the triggering test matches what the user actually experiences.
+Use the model ID from your system prompt (the one powering the active session) so the triggering test matches what the user actually experiences.
 
 While it runs, periodically tail the output to give the user updates on which iteration it's on and what the scores look like.
 
-This handles the full optimization loop automatically. It splits the eval set into 60% train and 40% held-out test, evaluates the current description (running each query 3 times to get a reliable trigger rate), then calls Claude to propose improvements based on what failed. It re-evaluates each new description on both train and test, iterating up to 5 times. When it's done, it opens an HTML report in the browser showing the results per iteration and returns JSON with `best_description`: selected by test score rather than train score to avoid overfitting.
+This handles the full optimization loop automatically. It splits the eval set into 60% train and 40% held-out test, evaluates the active description (running each query 3 times to get a reliable trigger rate), then calls Claude to propose improvements based on what failed. It re-evaluates each new description on both train and test, iterating up to 5 times. When it's done, it opens an HTML report in the browser showing the results per iteration and returns JSON with `best_description`: selected by test score rather than train score to avoid overfitting.
 
 ### How skill triggering works
 

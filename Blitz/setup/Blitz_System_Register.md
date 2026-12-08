@@ -1,6 +1,6 @@
 # Blitz-compatible system register, v2.1OAI-r1
 
-This is a portable selection template. It records no account inventory, memory setting, live installation, pilot or adoption. Use the current task and observed host capabilities. Keep outside projects, global skills and settings unchanged.
+This is a portable selection template. It records no account inventory, memory setting, live installation, pilot or adoption. Use the active task and observed host capabilities. Keep outside projects, global skills and settings unchanged.
 
 ## Operating selection
 

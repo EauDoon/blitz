@@ -49,7 +49,7 @@ def run():
         put(kit, "skills/blitz/answer-key.json", b'{"answer":"HIDDEN_FIXTURE_ANSWER"}')
         put(kit, "setup/build-notes.md", b"HIDDEN_FIXTURE_BUILDER_NOTES")
         put(kit, "setup/source-context-manifest.json", b'{"legacy":"HIDDEN_FIXTURE_MANIFEST"}')
-        put(kit, "setup/" + context.CONTEXT_MANIFEST, b'{"current":"HIDDEN_FIXTURE_MANIFEST"}')
+        put(kit, "setup/" + context.CONTEXT_MANIFEST, b'{"latest":"HIDDEN_FIXTURE_MANIFEST"}')
         put(kit, "evals/fixtures/input.md", b"HIDDEN_FIXTURE_INPUT")
         put(kit, "templates/handoff.md", b"# Handoff\nRead the adopted revision.\n")
         put(kit, "templates/receipt.json", b'{"status":"NOT TESTED"}\n')

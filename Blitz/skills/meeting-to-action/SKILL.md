@@ -11,7 +11,7 @@ Commitments leak in the gap between the call ending and anything being written d
 
 For a narrow continuation inside a Blitz project, use the kit's Operating Loop at `skills/blitz/references/operating-loop.md`. Recover the relevant explicit ruling and return the requested answer; no compulsory five blocks, tracker repair, inferred assignment, or routing of every extracted item. Persist only consequential state or explicitly required evidence in existing authorized Blitz records. Accepted ownership needs acceptance or standing responsibility. A canceled send remains canceled.
 
-The full extraction and five-block format below still apply when a full extraction is requested or required. Use only relevant authorized sources and current host capabilities. In Blitz, `operating-cadence`, `memory-keeper`, `decision-os`, private outbound methods and their legacy stores are not dependencies and must not be created or imported. No destination rule grants write authority; return a minimal unsaved proposal when a necessary write cannot be made.
+The full extraction and five-block format below still apply when a full extraction is requested or required. Use only relevant authorized sources and active host capabilities. In Blitz, `operating-cadence`, `memory-keeper`, `decision-os`, private outbound methods and their legacy stores are not dependencies and must not be created or imported. No destination rule grants write authority; return a minimal unsaved proposal when a necessary write cannot be made.
 
 ## Connector order
 

@@ -1,4 +1,4 @@
-# Minimum Viable Company kit
+# Minimum Viable Initiative kit
 
 Listen, collect, sprint.  
 Reduce cycle time.
@@ -29,7 +29,7 @@ The method is the technique underneath a useful result. These illustrative reque
 | A prepared proposal | [pitch-architect](../skills/pitch-architect/SKILL.md), with [write-with-pyramid](../skills/write-with-pyramid/SKILL.md) for a concise decision memo | Supplied need, offer, evidence, supported costs and constraints; the owner approves the terms and any external use |
 | A follow-up awaiting approval | [meeting-to-action](../skills/meeting-to-action/SKILL.md) | Actual notes or transcript; distinguish stated commitments from inference and approve the exact text before sending |
 | A sourced call brief | [research-protocol](../skills/research-protocol/SKILL.md), with [reasoning-core](../skills/reasoning-core/SKILL.md) where analysis is needed | Call purpose and permitted sources; preserve dates, uncertainty and unanswered questions; a calendar title cannot establish what was said |
-| A short weekly review | The [Blitz operating contract](operating-contract.md) and, where continuation needs it, [Operating Loop](../skills/blitz/references/operating-loop.md) | Current delivery, decisions and cash/resource evidence; summarize changes, blockers and the next decision without inventing missing results |
+| A short weekly review | The [Blitz operating contract](operating-contract.md) and, where continuation needs it, [Operating Loop](../skills/blitz/references/operating-loop.md) | Latest delivery, decisions and cash/resource evidence; summarize changes, blockers and the next decision without inventing missing results |
 
 Start with one of these tasks, one owner and one saved output. A weekly review is an ordinary scoped request over the supplied period; the kit does not include a separate weekly-review scheduler. A connector or recurring run needs a supporting host and the owner's applicable authorization. Reading an account, selecting a method, preparing a draft and sending it are separate actions. Follow [START's responsibility boundaries](../START.md#decide-what-the-assistant-may-do) before expanding execution.
 
@@ -41,9 +41,9 @@ The [kit manifest](../manifest.json) inventories the packages and records eviden
 
 | Route | How to use the package | What to verify |
 |---|---|---|
-| Codex or another OpenAI host with native skills | Follow the [OpenAI setup guide](chatgpt.md) and [capability adapter](host-adapters/openai.md). Inspect the current listing, preserve existing adaptations, and use the target's supported install/register route when authorized. | The actual listed name, saved version, readable dependencies, native load, and fresh positive and negative routing cases. Metadata alone establishes none of these. |
+| Codex or another OpenAI host with native skills | Follow the [OpenAI setup guide](chatgpt.md) and [capability adapter](host-adapters/openai.md). Inspect the active listing, preserve existing adaptations, and use the target's supported install/register route when authorized. | The actual listed name, saved version, readable dependencies, native load, and fresh positive and negative routing cases. Metadata alone establishes none of these. |
 | ChatGPT project using readable sources | Use the [project instruction template](../templates/project-instructions-chatgpt.md) within the named project. Instructions can select readable method sources without installing global skills. | Applied instructions, full saved readback, source access, needed tools, and observed method use. A source read is separate from a native load. |
-| Claude | Follow [Claude setup](claude.md). Project instructions support source-based use; optional native installation has its own authorized preparation, comparison, save, and verification steps. | Current Claude capabilities and actual host results. Historical listing sizes and installed counts are not current observations. |
+| Claude | Follow [Claude setup](claude.md). Project instructions support source-based use; optional native installation has its own authorized preparation, comparison, save, and verification steps. | Available Claude capabilities and actual host results. Historical listing sizes and installed counts are not fresh observations. |
 | Blitz | Follow [Blitz setup](source-use.md), its exact project instructions, and the generated `Blitz_v2.1OAI-r1_Method_Index.md`. Read selected source sections and dependencies. Use the verified [task-local runtime](runtime.md) only when the work needs packaged resources. | Instruction readback, selected resource bytes, actual execution and saved state. Generating or opening the runtime installs nothing globally. |
 
 The project router activates only for explicitly selected Blitz work, governing project instructions, or the scoped item record. Within that scope, ordinary language can select creation, continuation, review, planning, or export. Review stays review; planning stays planning. An unrelated request does not authorize project access or build actions.
@@ -61,9 +61,9 @@ For an explicit fallback, name the method shown by the host. If it is not regist
 | `calc-workbook` | Candidate name becomes `calculation-workbook`. |
 | `frontend-taste` | Candidate name becomes `web-design-taste`. |
 | `google-slides` | Skipped as a native-tool role; actual presentation capability still needs checking. The source method remains in the kit and Blitz index. |
-| Other 22 identities | Candidate names remain unchanged. This says nothing about current installation. |
+| Other 22 identities | Candidate names remain unchanged. This says nothing about latest installation. |
 
-The helper rewrites relevant Markdown names, adds the OpenAI adapter, and validates transformed copies. It prepares 24 candidates from 25 source packages. A dry-run writes nothing; a stage writes only a new reference directory. The historical map's `same`, `renamed`, and `unknown` labels require current role comparison before any installation. Preserve an existing host adaptation's tools and save route.
+The helper rewrites relevant Markdown names, adds the OpenAI adapter, and validates transformed copies. It prepares 24 candidates from 25 source packages. A dry-run writes nothing; a stage writes only a new reference directory. The historical map's `same`, `renamed`, and `unknown` labels require present role comparison before any installation. Preserve an existing host adaptation's tools and save route.
 
 Package validation, source-based execution, native loading, automatic routing, installation, and adoption are separate claims. This guide supplies no native installation receipt or routing benchmark.
 
@@ -77,7 +77,7 @@ Selects methods and recovers the right item, activity, and governing revision wi
 
 - **Example:** "Continue the synthetic repair-service offer from its saved customer test and prepare the next permitted experiment."
 - **Expected output:** The requested result using the relevant methods, with evidence gaps and necessary continuation state. A stage card is reserved for a stage-routing request.
-- **Prerequisites:** Authorized project scope and accessible current sources. Native router installation is optional for the project-instruction route.
+- **Prerequisites:** Authorized project scope and accessible latest sources. Native router installation is optional for the project-instruction route.
 
 ### [meeting-to-action](../skills/meeting-to-action/SKILL.md)
 
@@ -135,11 +135,11 @@ Applies mechanics for text the author sends, signs, or publishes: answer first, 
 
 - **Example:** "Apply the kit's formatting rules to this synthetic service proposal without changing its terms or figures."
 - **Expected output:** Edited prose with consistent mechanics, attribution, and supported numerical claims.
-- **Prerequisites:** The source text and its evidence. The current conversation's instructions govern ordinary chat replies.
+- **Prerequisites:** The source text and its evidence. The active conversation's instructions govern ordinary chat replies.
 
 ### [my-writing-style](../skills/my-writing-style/SKILL.md)
 
-Adapts prose to the current author's supplied voice samples and preferences.
+Adapts prose to the contributing author's supplied voice samples and preferences.
 
 - **Example:** "Use these two synthetic voice samples to draft a reply declining the proposed delivery date and offering 23-10-2026."
 - **Expected output:** A concise draft in the supplied register. Without samples, a neutral business draft identified as such.
@@ -167,7 +167,7 @@ Reviews or amends an existing agreement while preserving its wording conventions
 
 - **Example:** "Apply the two agreed changes in this synthetic equipment-hire ledger to the supplied original DOCX, preserving its format."
 - **Expected output:** For an amendment, a clean DOCX, tracked version, checked signing PDF, and delivery stamp linking changes to the ledger. A review returns ranked issues and replacement wording.
-- **Prerequisites:** Original document bytes, agreement evidence, bundled amendment scripts, validation and rendering tools, and suitable fonts. Jurisdiction questions need current scoped evidence; missing original bytes prevent a faithful edit.
+- **Prerequisites:** Original document bytes, agreement evidence, bundled amendment scripts, validation and rendering tools, and suitable fonts. Jurisdiction questions need up-to-date scoped evidence; missing original bytes prevent a faithful edit.
 
 ## Model numbers
 
@@ -185,7 +185,7 @@ Acquires and reconciles protocol or on-chain metrics across independent sources,
 
 - **Example:** "Reconcile the two supplied synthetic chain-supply snapshots at the same block and explain any mismatch without averaging it away."
 - **Expected output:** A dated figure or long-format series with source, definition, chain scope, comparison delta, and verification status. Missing observations remain null.
-- **Prerequisites:** Suitable independent sources; current API, RPC, explorer, or dataset access for a live pull. A proxy and its upstream provider count as one source.
+- **Prerequisites:** Suitable independent sources; available API, RPC, explorer, or dataset access for a live pull. A proxy and its upstream provider count as one source.
 
 ## Build presentations and visuals
 
@@ -245,7 +245,7 @@ Chooses and checks the visual foundation of a web surface against its audience, 
 
 - **Example:** "Review this fictional booking site's desktop and mobile pages for hierarchy, readable controls, and a clear primary action."
 - **Expected output:** A design direction or targeted findings, with runtime screenshots, relevant checks, and remaining choices. This method gates a build or redesign.
-- **Prerequisites:** The actual page or design, browser access, and applicable frontend dependencies. Detector availability and current host behavior must be observed.
+- **Prerequisites:** The actual page or design, browser access, and applicable frontend dependencies. Detector availability and active host behavior must be observed.
 
 ### [frontend-scroll-craft](../skills/frontend-scroll-craft/SKILL.md)
 
@@ -277,11 +277,11 @@ Checks skill packaging: frontmatter, names, description limits, referenced files
 
 - **Example:** "Check this synthetic inspection-skill folder before handoff and report malformed metadata or missing required files."
 - **Expected output:** Executed package-check results, actionable warnings, and any untested host-listing budget. A lint pass does not establish routing quality or correct behavior.
-- **Prerequisites:** Python and the bundled checker. The suite-budget check needs a suitable current host inventory; its historical Claude assumptions cannot verify a different host.
+- **Prerequisites:** Python and the bundled checker. The suite-budget check needs a suitable active host inventory; its historical Claude assumptions cannot verify a different host.
 
 ## Keep the required resources with the method
 
-The [source inventory](../skills/README.md) and generated Blitz index preserve all 25 identities. Supporting references, scripts, assets, and notices travel with selected methods. External renderers, libraries, browsers, connectors, credentials, native agents, and other named skills are not supplied merely because a method mentions them. Check the [capability contract](host-adapters/openai.md) and current tools before dependent work.
+The [source inventory](../skills/README.md) and generated Blitz index preserve all 25 identities. Supporting references, scripts, assets, and notices travel with selected methods. External renderers, libraries, browsers, connectors, credentials, native agents, and other named skills are not supplied merely because a method mentions them. Check the [capability contract](host-adapters/openai.md) and available tools before dependent work.
 
 Use the smallest sufficient method set and retain the original acceptance gates. A missing dependency needs a verified fallback or a precise limit on the affected output. Consult [provenance and notices](../skills/provenance.md) before redistributing method packages.
 

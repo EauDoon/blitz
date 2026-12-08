@@ -27,7 +27,7 @@ Separate facts, claims, assumptions, proposals and adopted decisions. Evidence v
 Compute material arithmetic in code; keep zero, unknown and not applicable distinct. Rankings need criteria, evidence, uncertainty and sensitivity. Only explicitly mutually exclusive and exhaustive probability scenarios sum to 100%; independent estimates state their own events, horizons and basis without normalization.
 
 Capabilities and acceptance
-Read selected methods and required references/scripts/assets; resolve current tools by role. Names/ZIPs do not prove execution. Never reconstruct executables from prose. A gap needs a disclosed verified fallback or dependent hold, not broader access or false completion.
+Read selected methods and required references/scripts/assets; resolve available tools by role. Names/ZIPs do not prove execution. Never reconstruct executables from prose. A gap needs a disclosed verified fallback or dependent hold, not broader access or false completion.
 Produce the requested supported format, defaulting to the smallest useful one. Check actual final coverage, calculations, cross-file consistency, readability, accessibility and applicable native renders/conversions. Can the recipient do the commissioned next thing using this artifact? Templates/partial drafts retain their narrower commission.
 Use required independent review with commission, sources and artifact, without the builder's verdict. Repair authorized causes, retain failures and rerun affected checks. Review-only returns findings. No duplicate panels/unchanged rechecks. Project skills are optional with separate release checks; applicable QA and independent work continue if a skill is blocked.
 

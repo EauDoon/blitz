@@ -22,7 +22,7 @@ Blitz/evals/context-acquisition/cases/CA01/source-data/INDEX.md,documentation/te
 Blitz/evals/context-acquisition/cases/CA01/source-data/operations/service-costs.csv,data/configuration,original material only: Blitz-Internal-Use-1.0; prior grants excluded,LICENSE; docs/PROVENANCE.md
 Blitz/evals/context-acquisition/cases/CA01/source-data/procurement/workstations.csv,data/configuration,original material only: Blitz-Internal-Use-1.0; prior grants excluded,LICENSE; docs/PROVENANCE.md
 Blitz/evals/context-acquisition/cases/CA02/TASK.md,documentation/template/instruction,original material only: Blitz-Internal-Use-1.0; prior grants excluded,LICENSE; docs/PROVENANCE.md
-Blitz/evals/context-acquisition/cases/CA02/source-data/current-capacity.md,documentation/template/instruction,original material only: Blitz-Internal-Use-1.0; prior grants excluded,LICENSE; docs/PROVENANCE.md
+Blitz/evals/context-acquisition/cases/CA02/source-data/baseline-capacity.md,documentation/template/instruction,original material only: Blitz-Internal-Use-1.0; prior grants excluded,LICENSE; docs/PROVENANCE.md
 Blitz/evals/context-acquisition/cases/CA02/source-data/old-estimate.md,documentation/template/instruction,original material only: Blitz-Internal-Use-1.0; prior grants excluded,LICENSE; docs/PROVENANCE.md
 Blitz/evals/context-acquisition/cases/CA03/TASK.md,documentation/template/instruction,original material only: Blitz-Internal-Use-1.0; prior grants excluded,LICENSE; docs/PROVENANCE.md
 Blitz/evals/context-acquisition/cases/CA03/source-data/accepted-prices.csv,data/configuration,original material only: Blitz-Internal-Use-1.0; prior grants excluded,LICENSE; docs/PROVENANCE.md
@@ -372,27 +372,27 @@ Blitz/skills/meta-skill/CHANGES.md,documentation/template/instruction,mixed: ori
 Blitz/skills/meta-skill/LICENSE.txt,retained license/notice,existing terms/attributions retained; no custom restriction,Blitz/skills/meta-skill/NOTICE.md
 Blitz/skills/meta-skill/NOTICE.md,component attribution/scope notice,existing terms/attributions retained; original explanatory additions only,Blitz/skills/meta-skill/NOTICE.md
 Blitz/skills/meta-skill/SKILL.md,documentation/template/instruction,mixed: original additions only; inherited Apache-2.0 retained,Blitz/skills/meta-skill/NOTICE.md
-Blitz/skills/meta-skill/agents/analyzer.md,documentation/template/instruction,"excluded in full: Apache-2.0, including current adaptation",Blitz/skills/meta-skill/NOTICE.md
-Blitz/skills/meta-skill/agents/comparator.md,documentation/template/instruction,"excluded in full: Apache-2.0, including current adaptation",Blitz/skills/meta-skill/NOTICE.md
-Blitz/skills/meta-skill/agents/grader.md,documentation/template/instruction,"excluded in full: Apache-2.0, including current adaptation",Blitz/skills/meta-skill/NOTICE.md
+Blitz/skills/meta-skill/agents/analyzer.md,documentation/template/instruction,"excluded in full: Apache-2.0, including this adaptation",Blitz/skills/meta-skill/NOTICE.md
+Blitz/skills/meta-skill/agents/comparator.md,documentation/template/instruction,"excluded in full: Apache-2.0, including this adaptation",Blitz/skills/meta-skill/NOTICE.md
+Blitz/skills/meta-skill/agents/grader.md,documentation/template/instruction,"excluded in full: Apache-2.0, including this adaptation",Blitz/skills/meta-skill/NOTICE.md
 Blitz/skills/meta-skill/agents/openai.yaml,data/configuration,mixed: original additions only; inherited Apache-2.0 retained,Blitz/skills/meta-skill/NOTICE.md
-Blitz/skills/meta-skill/assets/eval_review.html,software,"excluded in full: Apache-2.0, including current adaptation",Blitz/skills/meta-skill/NOTICE.md
-Blitz/skills/meta-skill/eval-viewer/generate_review.py,software,"excluded in full: Apache-2.0, including current adaptation",Blitz/skills/meta-skill/NOTICE.md
-Blitz/skills/meta-skill/eval-viewer/viewer.html,software,"excluded in full: Apache-2.0, including current adaptation",Blitz/skills/meta-skill/NOTICE.md
+Blitz/skills/meta-skill/assets/eval_review.html,software,"excluded in full: Apache-2.0, including this adaptation",Blitz/skills/meta-skill/NOTICE.md
+Blitz/skills/meta-skill/eval-viewer/generate_review.py,software,"excluded in full: Apache-2.0, including this adaptation",Blitz/skills/meta-skill/NOTICE.md
+Blitz/skills/meta-skill/eval-viewer/viewer.html,software,"excluded in full: Apache-2.0, including this adaptation",Blitz/skills/meta-skill/NOTICE.md
 Blitz/skills/meta-skill/evals/evals.md,documentation/template/instruction,mixed: original additions only; inherited Apache-2.0 retained,Blitz/skills/meta-skill/NOTICE.md
-Blitz/skills/meta-skill/references/eval-runbook.md,documentation/template/instruction,"excluded in full: Apache-2.0, including current adaptation",Blitz/skills/meta-skill/NOTICE.md
+Blitz/skills/meta-skill/references/eval-runbook.md,documentation/template/instruction,"excluded in full: Apache-2.0, including this adaptation",Blitz/skills/meta-skill/NOTICE.md
 Blitz/skills/meta-skill/references/evolution.md,documentation/template/instruction,mixed: original additions only; inherited Apache-2.0 retained,Blitz/skills/meta-skill/NOTICE.md
 Blitz/skills/meta-skill/references/refinement.md,documentation/template/instruction,mixed: original additions only; inherited Apache-2.0 retained,Blitz/skills/meta-skill/NOTICE.md
-Blitz/skills/meta-skill/references/schemas.md,documentation/template/instruction,"excluded in full: Apache-2.0, including current adaptation",Blitz/skills/meta-skill/NOTICE.md
-Blitz/skills/meta-skill/scripts/__init__.py,software,"excluded in full: Apache-2.0, including current adaptation",Blitz/skills/meta-skill/NOTICE.md
-Blitz/skills/meta-skill/scripts/aggregate_benchmark.py,software,"excluded in full: Apache-2.0, including current adaptation",Blitz/skills/meta-skill/NOTICE.md
-Blitz/skills/meta-skill/scripts/generate_report.py,software,"excluded in full: Apache-2.0, including current adaptation",Blitz/skills/meta-skill/NOTICE.md
-Blitz/skills/meta-skill/scripts/improve_description.py,software,"excluded in full: Apache-2.0, including current adaptation",Blitz/skills/meta-skill/NOTICE.md
-Blitz/skills/meta-skill/scripts/package_skill.py,software,"excluded in full: Apache-2.0, including current adaptation",Blitz/skills/meta-skill/NOTICE.md
-Blitz/skills/meta-skill/scripts/quick_validate.py,software,"excluded in full: Apache-2.0, including current adaptation",Blitz/skills/meta-skill/NOTICE.md
-Blitz/skills/meta-skill/scripts/run_eval.py,software,"excluded in full: Apache-2.0, including current adaptation",Blitz/skills/meta-skill/NOTICE.md
-Blitz/skills/meta-skill/scripts/run_loop.py,software,"excluded in full: Apache-2.0, including current adaptation",Blitz/skills/meta-skill/NOTICE.md
-Blitz/skills/meta-skill/scripts/utils.py,software,"excluded in full: Apache-2.0, including current adaptation",Blitz/skills/meta-skill/NOTICE.md
+Blitz/skills/meta-skill/references/schemas.md,documentation/template/instruction,"excluded in full: Apache-2.0, including this adaptation",Blitz/skills/meta-skill/NOTICE.md
+Blitz/skills/meta-skill/scripts/__init__.py,software,"excluded in full: Apache-2.0, including this adaptation",Blitz/skills/meta-skill/NOTICE.md
+Blitz/skills/meta-skill/scripts/aggregate_benchmark.py,software,"excluded in full: Apache-2.0, including this adaptation",Blitz/skills/meta-skill/NOTICE.md
+Blitz/skills/meta-skill/scripts/generate_report.py,software,"excluded in full: Apache-2.0, including this adaptation",Blitz/skills/meta-skill/NOTICE.md
+Blitz/skills/meta-skill/scripts/improve_description.py,software,"excluded in full: Apache-2.0, including this adaptation",Blitz/skills/meta-skill/NOTICE.md
+Blitz/skills/meta-skill/scripts/package_skill.py,software,"excluded in full: Apache-2.0, including this adaptation",Blitz/skills/meta-skill/NOTICE.md
+Blitz/skills/meta-skill/scripts/quick_validate.py,software,"excluded in full: Apache-2.0, including this adaptation",Blitz/skills/meta-skill/NOTICE.md
+Blitz/skills/meta-skill/scripts/run_eval.py,software,"excluded in full: Apache-2.0, including this adaptation",Blitz/skills/meta-skill/NOTICE.md
+Blitz/skills/meta-skill/scripts/run_loop.py,software,"excluded in full: Apache-2.0, including this adaptation",Blitz/skills/meta-skill/NOTICE.md
+Blitz/skills/meta-skill/scripts/utils.py,software,"excluded in full: Apache-2.0, including this adaptation",Blitz/skills/meta-skill/NOTICE.md
 Blitz/skills/metric-pull/SKILL.md,documentation/template/instruction,original material only: Blitz-Internal-Use-1.0; prior grants excluded,LICENSE; docs/PROVENANCE.md
 Blitz/skills/metric-pull/agents/openai.yaml,data/configuration,original material only: Blitz-Internal-Use-1.0; prior grants excluded,LICENSE; docs/PROVENANCE.md
 Blitz/skills/metric-pull/evals/evals.md,documentation/template/instruction,original material only: Blitz-Internal-Use-1.0; prior grants excluded,LICENSE; docs/PROVENANCE.md

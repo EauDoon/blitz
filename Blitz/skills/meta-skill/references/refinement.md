@@ -32,7 +32,7 @@ the owner's own edits to skill output are first-class evidence. A correction he 
 
 ## Stage 2. Snapshot
 
-Before any edit, copy the current skill to a `skill-snapshot/` directory in the workspace. This is the baseline for the with-skill versus old-skill comparison and the rollback if the revision makes things worse. Preserve the skill's name and directory name exactly; a revised skill ships under its original identity, never as `-v2`.
+Before any edit, copy the skill under review to a `skill-snapshot/` directory in the workspace. This is the baseline for the with-skill versus old-skill comparison and the rollback if the revision makes things worse. Preserve the skill's name and directory name exactly; a revised skill ships under its original identity, never as `-v2`.
 
 ## Stage 3. Minimal edit
 

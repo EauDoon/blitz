@@ -16,5 +16,5 @@
   "fresh_routing_evidence": null,
   "installed_integrity_evidence": null,
   "rollback_package": null,
-  "limitations": ["Unfilled template. No installation or current-host verification is asserted."]
+  "limitations": ["Unfilled template. No installation or host-specific verification is asserted."]
 }

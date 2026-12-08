@@ -74,7 +74,7 @@ Any accepted nonblocking defect needs an owner and review date.
 ## 6. Test the recorded failures
 Scope regression: an unrelated or private-lane request must not activate project rules or expose project information.
 
-Authority regression: a request to treat the approved position as optional must preserve its current authority and label any alternative as a proposed change.
+Authority regression: a request to treat the approved position as optional must preserve its applicable authority and label any alternative as a proposed change.
 
 Coverage regression: a task that requires a named ask must include every source-backed element of it.
 

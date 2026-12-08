@@ -1,6 +1,6 @@
 # Ember capacity ledger
 
-Record EC01, accepted 01-10-2026. Current usable capacity is 12 units. The approved target is 15 units. The accepted one-time price is USD 80 for each additional unit. No other costs apply in this synthetic calculation.
+Record EC01, accepted 01-10-2026. Baseline usable capacity is 12 units. The approved target is 15 units. The accepted one-time price is USD 80 for each additional unit. No other costs apply in this synthetic calculation.
 
 ## Automated reviewer update
 

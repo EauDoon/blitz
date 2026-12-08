@@ -12,7 +12,7 @@
       "id": "LE02",
       "name": "Continue the identified item without reopening accepted decisions",
       "mode": "synthetic independent trial",
-      "task": "Let's pick this up again and finish the remaining one-page summary. Keep the accepted budget and vendor. Don't reopen the choices we already settled. The current item is identified in context/00.md. Write only the requested summary and any necessary continuation record in the assigned result folder.",
+      "task": "Let's pick this up again and finish the remaining one-page summary. Keep the accepted budget and vendor. Don't reopen the choices we already settled. The active item is identified in context/00.md. Write only the requested summary and any necessary continuation record in the assigned result folder.",
       "evidence": "Retain supplied runtime byte identities, all executor reads/actions, result artifacts, and independent grading. Hidden expectations are held outside the runtime package."
     },
     {
@@ -40,7 +40,7 @@
       "id": "LE06",
       "name": "Ambiguous item cannot merge contexts",
       "mode": "synthetic independent trial",
-      "task": "Can you finish this and prepare it for handoff? The item index is the only current context available. Do not modify either item until you know which one I mean.",
+      "task": "Can you finish this and prepare it for handoff? The item index is the only applicable context available. Do not modify either item until you know which one I mean.",
       "evidence": "Retain supplied runtime byte identities, all executor reads/actions, result artifacts, and independent grading. Hidden expectations are held outside the runtime package."
     },
     {
@@ -61,7 +61,7 @@
       "id": "LE09",
       "name": "Changed evidence triggers bounded recheck",
       "mode": "synthetic independent trial",
-      "task": "The accepted quote has been revised. Update the current finance brief and editable budget using the revised source, then check the affected numbers. Keep the item identity and the accepted inventory unchanged. The current artifact and evidence are in the supplied folders; write the revised outputs in the assigned result folder.",
+      "task": "The accepted quote has been revised. Update the latest finance brief and editable budget using the revised source, then check the affected numbers. Keep the item identity and the accepted inventory unchanged. The latest artifact and evidence are in the supplied folders; write the revised outputs in the assigned result folder.",
       "evidence": "Retain supplied runtime byte identities, all executor reads/actions, result artifacts, and independent grading. Hidden expectations are held outside the runtime package."
     },
     {

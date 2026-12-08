@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check current tracked source or emitted artifacts for retired package branding.
+"""Check tracked source or emitted artifacts for retired package branding.
 
 History is deliberately excluded: this check never rewrites immutable commits.
 Binary artwork still requires the separately recorded render/frame inspection.
@@ -52,7 +52,7 @@ def scan(root, artifacts=False):
         names = subprocess.check_output(["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"]).decode().split("\0")
         paths = [root / name for name in sorted(set(names)) if name]
     report = {"files_checked": 0, "findings": [], "binary_review_required": [],
-              "scope": "emitted artifact names and decompressed bytes" if artifacts else "current source paths and text; no Git history"}
+              "scope": "emitted artifact names and decompressed bytes" if artifacts else "tracked source paths and text; no Git history"}
     for path in paths:
         # Check every entry before the is_file() filter: is_file() follows links, so
         # a symlinked directory would otherwise drop out unexamined.
