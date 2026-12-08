@@ -29,7 +29,7 @@ The April 14 report still shows one day overdue. The amendment took effect April
 
 The [practice source](../examples/company/invoice-terms.json) shows all eleven required fields. Supply one UTF-8 JSON object of up to 256 KiB. Use integer schema version 1, a new globally unique `id`, effective `date`, exact `invoice`, `customer` and three-letter `currency`, and local `source` and `reason` labels. Dates use YYYY-MM-DD.
 
-The first `supersedes` is the original invoice ID. Every later amendment names that invoice's latest amendment ID. The `previous_due` field must also match. Both checks matter when a date changes and later returns to its original value. Set `new_due` to a different date on or after issuance. A shorter corrected deadline may already be past on the effective date. The operator can inspect the current predecessor and both dates using `terms-history`.
+The first `supersedes` is the original invoice ID. Every later amendment names that invoice's latest amendment ID. The `previous_due` field must also match. Both checks matter when a date changes and later returns to its original value. Set `new_due` to a different date on or after issuance. A shorter corrected deadline may already be past on the effective date. The operator can inspect the latest predecessor and both dates using `terms-history`.
 
 An amendment requires a positive outstanding balance and an effective date allowed by the journal's chronological and closed-period controls. A supported reversal can reopen a settled balance. To undo a mistaken amendment, enter a new, correctly dated source that cites it and restores the intended due date. Retrying an identical accepted request is safe. A changed source under the same key or a stale predecessor leaves the journal head intact.
 

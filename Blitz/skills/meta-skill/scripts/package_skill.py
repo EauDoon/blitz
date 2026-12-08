@@ -48,7 +48,7 @@ def package_skill(skill_path, output_dir=None):
 
     Args:
         skill_path: Path to the skill folder
-        output_dir: Optional output directory for the .skill file (defaults to current directory)
+        output_dir: Optional output directory for the .skill file (defaults to working directory)
 
     Returns:
         Path to the created .skill file, or None if error

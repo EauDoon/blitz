@@ -22,7 +22,7 @@ Existing journals replay without conversion. Legacy disputes retain full-invoice
 
 ## Processor payout reviews
 
-Existing statement-only decisions use version 1 and replay under the current reader without conversion. When supplying a payout register, use version 2 decisions with both source digests. The new `record-payout-review` event embeds the statement, register and decision bytes. Pin the current workspace head and update each reader and writer before recording this event. Original records and workspace format stay intact. [Source contract and recovery](../Blitz/setup/ar-payouts.md).
+Existing statement-only decisions use version 1 and replay under this reader without conversion. When supplying a payout register, use version 2 decisions with both source digests. The new `record-payout-review` event embeds the statement, register and decision bytes. Pin the latest workspace head and update each reader and writer before recording this event. Original records and workspace format stay intact. [Source contract and recovery](../Blitz/setup/ar-payouts.md).
 
 ## Local clearing-statement reviews
 
@@ -36,7 +36,7 @@ Single-receipt files keep advice schema version 1. Use advice schema version 2 f
 
 The updated source replays existing V2 journals without rewriting entries or changing their digests. Upgrade every reader and writer before recording an intake, remittance decision or installment promise. Older readers recognize only their original event types and fields. Preserve a pinned backup before adopting the new events.
 
-Older source allowed a workspace to be created inside another workspace. The outer workspace then reports an unexpected member. Verify the inner workspace against its independently retained head, export it to a fresh sibling directory, and verify the copy. Relocate the original child intact outside the outer workspace with the operator’s approval. Verify the outer workspace against its own retained head. Current init, backup and restore reject such nested destinations before writing.
+Older source allowed a workspace to be created inside another workspace. The outer workspace then reports an unexpected member. Verify the inner workspace against its independently retained head, export it to a fresh sibling directory, and verify the copy. Relocate the original child intact outside the outer workspace with the operator’s approval. Verify the outer workspace against its own retained head. The init, backup and restore reject such nested destinations before writing.
 
 ## Local AR workspace V2 on main
 
@@ -46,9 +46,9 @@ v2.1OAI is a separately commissioned successor. The original v2OAI archive and m
 
 ## Existing company or item
 
-1. Preserve the current records, instruction body and source snapshot. Verify the old artifact using its own trusted digest. Do not use the v2.1 digest for a v2 archive.
+1. Preserve the working records, instruction body and source snapshot. Verify the old artifact using its own trusted digest. Do not use the v2.1 digest for a v2 archive.
 2. Read the company profile and adopt only the prompts needed for the next decision. Reuse filled 00/03/09/10 records. Keep names, identities, adopted position and decision log history; never replace them with initializer output.
-3. Record the adopted package version and any changed company assumptions through the current owner. A new package does not silently amend the company's position of record.
+3. Record the adopted package version and any changed company assumptions through the responsible owner. A new package does not silently amend the company's position of record.
 4. Add collection timing, cash floor, contribution and delivery capacity to an existing model if absent. Blank remains unknown, zero explicit. Record currency, periods and source/assumption dates.
 5. Review any working-copy startup instructions and active revision after a change. Keep its parent's identity only in lineage. Recompute the copy's manifest and rerun affected checks; do not retain a claim of byte identity with an earlier revision.
 6. Test the requested next task, save, reopen and resume with declared prerequisites. Actual host routing, installation and adoption require their own evidence.

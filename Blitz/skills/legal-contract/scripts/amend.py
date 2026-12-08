@@ -8,7 +8,7 @@
 
 PLAN.json:
 {
-  "replacements": [{"id": 1, "old": "exact current text", "new": "exact new text"}],
+  "replacements": [{"id": 1, "old": "exact existing text", "new": "exact new text"}],
   "paragraphs":   [{"insert_after": "<text of an existing paragraph>", "text": "<new sub-clause>"}, {"delete": "<text of an existing paragraph>"}],
   "spacers":      [{"after": "SUBLETTING", "add": 2}, {"after": "DIPLOMATIC CLAUSE", "remove": 6}],
   "keep":         {"start": "^(IN WITNESS|SIGNED|EXECUTED)", "stop": "^(List of|LIST OF|Schedule|SCHEDULE|Annex|ANNEX|Appendix|APPENDIX|Inventory|INVENTORY)"}

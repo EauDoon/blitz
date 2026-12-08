@@ -96,7 +96,7 @@ def add_parser(commands):
             action.add_argument("--evidence", required=True)
             action.add_argument("--supersedes")
             action.add_argument("--reason")
-    bank_history = actions.add_parser("bank-history", help="inspect current, stale and superseded local bank reviews")
+    bank_history = actions.add_parser("bank-history", help="inspect up-to-date, stale and superseded local bank reviews")
     bank_history.add_argument("workspace")
     bank_history.add_argument("--as-of", required=True)
     bank_history.add_argument("--id")

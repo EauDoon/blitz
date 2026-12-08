@@ -5,7 +5,7 @@ description: 'the owner''s voice for prose he sends or signs: emails, notes, mem
 
 # Configurable writing style
 
-Use only the current author's supplied voice samples and stated preferences. If no samples are provided, use the plain business-prose defaults below and disclose that this is a neutral draft. Do not infer an author's employer, location, expertise, beliefs, or personal history. Scope: prose the author sends or signs. Chat replies follow current conversation instructions.
+Use only the contributing author's supplied voice samples and stated preferences. If no samples are provided, use the plain business-prose defaults below and disclose that this is a neutral draft. Do not infer an author's employer, location, expertise, beliefs, or personal history. Scope: prose the author sends or signs. Chat replies follow active conversation instructions.
 
 The other three writing lanes: `house-style` holds the mechanics and the canonical banned-word list, `anti-slop` runs the pattern pass and the post pass, and `write-with-pyramid` sets argument structure.
 

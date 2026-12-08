@@ -1,8 +1,8 @@
-# IT current-state
+# IT baseline
 
 **Best for:** documenting the *before* picture of a modernization proposal, the legacy IT landscape grouped by phase or department (Collection → Processing → Dissemination, or Frontend / Backend / Storage, or Survey → Analysts → Reports), with pain-points flagged, file-based hand-offs labelled (CSV / Excel / Email / Copy), and pre-platform tooling visible. The companion to `type-dp-integration.md`: this type shows the gap that a data-platform proposal is going to close.
 
-Use when stakeholders need to see the friction in the current setup (siloed scripts, manual file shuffles, missing version control, single-points-of-failure) and the path from those to a target platform topology.
+Use when stakeholders need to see the friction in the existing setup (siloed scripts, manual file shuffles, missing version control, single-points-of-failure) and the path from those to a target platform topology.
 
 This type is **parametric**: the inputs schema in §1 drives every coordinate via the formulas in §2. The rule shape mirrors `type-dp-integration.md` (zones + cross-cutting footer bars), `type-process.md` (rounded right-angle connectors), and `type-medallion.md` (per-element `color` override) so the focal rule, color override, dark mode, and reproducibility checklist read identically across types.
 
@@ -11,7 +11,7 @@ This type is **parametric**: the inputs schema in §1 drives every coordinate vi
 ## 1. Inputs: the parameter contract
 
 ```yaml
-title:    "Current IT Landscape"
+title:    "Existing IT landscape"
 subtitle: "Data pipeline before the platform"
 eyebrow:  "NatStat · Before the platform"
 
@@ -68,7 +68,7 @@ dark: false
 - `components[i][k].id`: globally unique slug; referenced by `connectors[].from/to`.
 - `components[i][k].name`: `node-name` role (the human-readable label).
 - `components[i][k].sub`: `sublabel` role at 10px in muted (the technical sub-label; up to 2 lines via auto-wrap when component height grows to 72).
-- `components[i][k].icon`: any id from `references/primitive-icons.md`. If missing → no icon, the name shifts left. (Catalog has 41 icons; `mail` is currently missing: use `icon: file` as fallback for email hand-offs.)
+- `components[i][k].icon`: any id from `references/primitive-icons.md`. If missing → no icon, the name shifts left. (Catalog has 41 icons; `mail` is missing: use `icon: file` as fallback for email hand-offs.)
 - `components[i][k].kind`: `standard | focal | external`. `focal` triggers the accent palette (§5); `external` switches to a 4-2 dashed stroke and muted ink to signal "this is outside our scope."
 - `components[i][k].color`: optional per-component color override (§4). Ignored on `kind: focal` (accent wins).
 - `connectors[k].from` / `connectors[k].to`: refer to a component `id`. Cross-zone, cross-row, same-zone vertical, and same-zone horizontal all legal; routing chosen by §3.
@@ -406,7 +406,7 @@ Before emitting SVG, verify **every** item:
 The complete inputs that map to the shipped canonical example. Every coordinate in that SVG is derivable from §2 applied to these inputs.
 
 ```yaml
-title:    "Current IT Landscape"
+title:    "Existing IT landscape"
 subtitle: "Data pipeline before the platform"
 eyebrow:  "NatStat · Before the platform"
 

@@ -373,7 +373,7 @@ class SourceFidelityTests(unittest.TestCase):
 
     def test_other_scenario_source_not_available(self):
         claim = dict(self.claim, source_id='OTHER-SCENARIO')
-        self.assertIn('missing_current_scenario_source', check.source_lineage_errors([claim], self.sources))
+        self.assertIn('missing_active_scenario_source', check.source_lineage_errors([claim], self.sources))
 
     def test_briefing_cannot_verify_external_claim(self):
         claim = dict(self.claim, source_id='BRIEF', source_revision='r1', passage='Please review merchant support.')
@@ -406,7 +406,7 @@ class RevisionRecoveryTests(unittest.TestCase):
     def test_stale_delta_requires_reread(self):
         self.assertEqual(check.delta_disposition(self.delta, {}, 'r3'), 'reread_reconcile_before_write')
 
-    def test_current_delta_only_eligible_not_auto_applied(self):
+    def test_matching_delta_only_eligible_not_auto_applied(self):
         self.assertEqual(check.delta_disposition(self.delta, {}, 'r2'), 'eligible_for_authorized_scribe')
 
     def test_missing_checkpoint_blocks_invented_recovery(self):

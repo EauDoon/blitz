@@ -41,7 +41,7 @@ def record(scope, event):
     require((invoice["customer"], invoice["currency"]) == (claim["customer"], claim["currency"]),
             "claim customer and currency must match its invoice")
     value = amount(claim["amount"])
-    require(value <= invoice["open"], "claim exceeds current open balance")
+    require(value <= invoice["open"], "claim exceeds outstanding balance")
     active_key = ("dispute", claim["invoice"])
     require(active_key not in scope["active"], "dispute already active on this invoice")
     source_key = (claim["customer"], claim["reference"])
@@ -60,7 +60,7 @@ def amend(scope, event):
     require("claim_amount" in case and case["resolved"] is None, "amendment requires an active quantified claim")
     value = amount(event["amount"])
     require(value != case["claim_amount"], "amendment must change the recorded claim amount")
-    require(value <= scope["invoices"][case["invoice"]]["open"], "revised claim exceeds current open balance")
+    require(value <= scope["invoices"][case["invoice"]]["open"], "revised claim exceeds outstanding balance")
     case["amendments"].append({"date": event["date"], "amount": value, "reason": event["reason"],
                                "evidence": event["evidence"]})
     case["claim_amount"] = value

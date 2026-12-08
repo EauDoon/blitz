@@ -4,7 +4,7 @@ The existing `company.py receivables` command calculates balances from a supplie
 
 ## Start with a synthetic cycle
 
-From a current source checkout on Windows or Linux, choose a new local directory outside the kit. The parent directory must already exist. The examples use Python 3.12+ and the standard library.
+From a checkout of `main` on Windows or Linux, choose a new local directory outside the kit. The parent directory must already exist. The examples use Python 3.12+ and the standard library.
 
 ```sh
 practice="${PWD}-ar-practice"
@@ -58,7 +58,7 @@ Use `qualify-remittance-group` with a date, group ID, and `decisions` array. Eac
 - `accept`, `link`, `correct`, `defer`, `dismiss`, and `reopen` use the fields from the single-receipt table below, with a member ID. A receipt hint constrains financial decisions to that receipt. Competing claims, conflicting invoice capacity, and ambiguous original cash stay visible for human review. Suggestions consider other unresolved pages and both advice formats.
 - Use `hint` with `receipt_hint` and a reason to amend an unresolved member's hint. The source digest, original hint, and dated amendment remain available for review.
 - A reversal on any supporting allocation flags its member for correction. Other members keep their own status. `coverage.by_status` describes the gross face amounts of supplied advice. A USD 20 reversal on a USD 60 receipt can place USD 60 of advice under review; the balance report separately shows USD 20 returned to unapplied cash.
-- To release an incorrect receipt association, reverse any active allocations created by this member, then post `release` with the current settlement ID and reason. Previously booked independent allocations keep their financial history. A release makes the receipt available to another eligible member. The old match can be inspected through the dated journal and earlier cutoffs.
+- To release an incorrect receipt association, reverse any active allocations created by this member, then post `release` with the latest settlement ID and reason. Previously booked independent allocations keep their financial history. A release makes the receipt available to another eligible member. The old match can be inspected through the dated journal and earlier cutoffs.
 - One intake can contain 1 to 100 groups of 2 to 20 members each, with up to 25,000 group members across a workspace. Source-reference uniqueness applies across both advice formats. The operator must supply individual payment facts. The CLI neither infers a grouping from a bare total nor converts currencies.
 
 ## Review a remittance before allocating recorded cash

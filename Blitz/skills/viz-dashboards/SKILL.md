@@ -57,6 +57,6 @@ A revenue-sensitivity dashboard once carried the subtitle "take rate 12%" while 
 
 ## Host and project prerequisites
 
-Use the current request to choose a chart or a simple table. Check library-loading rules on the actual host, inline dependencies when required, and verify the rendered artifact. The cinematic option remains in frontend-taste's references; it is a design choice, not a personal default or proof of current host support.
+Use the latest request to choose a chart or a simple table. Check library-loading rules on the actual host, inline dependencies when required, and verify the rendered artifact. The cinematic option remains in frontend-taste's references; it is a design choice, not a personal default or proof of active host support.
 
 Pairs with metric-pull and the domain desks for the numbers going in, reasoning-core for scenario table discipline, diagram-design for structural figures, frontend-taste when the surface must look premium, and cold-read when a dashboard is about to ship.

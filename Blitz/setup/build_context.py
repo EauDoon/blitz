@@ -114,9 +114,9 @@ def inventory(kit):
     files, keys, inodes = {}, set(), set()
     def unreadable(error):
         raise error
-    for current, dirs, names in os.walk(kit, followlinks=False, onerror=unreadable):
+    for directory, dirs, names in os.walk(kit, followlinks=False, onerror=unreadable):
         for name in sorted(dirs + names):
-            path = guard_path(Path(current) / name)
+            path = guard_path(Path(directory) / name)
             rel = path.relative_to(kit).as_posix()
             key = path_key(rel)
             if key in keys:

@@ -4,7 +4,7 @@ Private lane. Create on first need (Blitz kit v1.1).
 
 ## Use boundary
 
-[What this project's material may be used for, and by whom, while the owner holds his current role.]
+[What this project's material may be used for, and by whom, while the owner holds the role covered here.]
 
 ## Conflicts
 

@@ -56,4 +56,4 @@ Horizon: [date/periods]. Decisive assumptions: [source/status]. Stress the assum
 |---|---|---|---|---|
 | | | | | [DD-MM-YYYY, tool] |
 
-Record checks actually performed against the current input/output revision. Missing essential inputs limit the model even when some calculations succeed. Reconcile actual cash movements to receipts when available; model validation alone does not verify its inputs.
+Record checks actually performed against the latest input/output revision. Missing essential inputs limit the model even when some calculations succeed. Reconcile actual cash movements to receipts when available; model validation alone does not verify its inputs.

@@ -11,7 +11,7 @@ The skill that owns the skill library: what a skill is allowed to be, how one is
 
 ## Host capability boundary
 
-The portable method does not require source-platform storage or orchestration. On OpenAI, read `../../setup/host-adapters/openai.md` when using the kit; staged packages carry `references/blitz-host-adapter.md`. Preserve the current host-adapted save/install path. Knowledge stores, suite records and host router references are optional configured routes, not access or write authority. Use the already authorized task log/register if present; otherwise return findings with the candidate and state the missing external write. An unavailable orchestrator uses verified native delegation or a disclosed independence gap. Dated source-account assumptions never prove installation here.
+The portable method does not require source-platform storage or orchestration. On OpenAI, read `../../setup/host-adapters/openai.md` when using the kit; staged packages carry `references/blitz-host-adapter.md`. Preserve the active host-adapted save/install path. Knowledge stores, suite records and host router references are optional configured routes, not access or write authority. Use the already authorized task log/register if present; otherwise return findings with the candidate and state the missing external write. An unavailable orchestrator uses verified native delegation or a disclosed independence gap. Dated source-account assumptions never prove installation here.
 
 ## The lifecycle
 
@@ -51,7 +51,7 @@ Every skill in the suite has the same six parts, in this order.
 1. **Frontmatter**, exactly two keys, `name` and `description`.
 2. **One opening paragraph** stating what the skill is and, in the same breath, what it is not, naming the neighbouring skills by exact name.
 3. **Durable protocol**, the sections that should rarely move. Method, rules, tables, verdict frames.
-4. **Host and project prerequisites**, holding the checks needed before execution. Keep dated current-host observations in the task record; do not embed private account state in a reusable method.
+4. **Host and project prerequisites**, holding the checks needed before execution. Keep dated host-specific observations in the task record; do not embed private account state in a reusable method.
 5. **An eval**, one or two real tasks with a stated pass condition, kept in `evals/evals.md` beside SKILL.md and not referenced from it, so it never loads with the skill.
 6. **A closing pairs-with line** naming which skills stack with this one and for what.
 
@@ -67,7 +67,7 @@ Write it in four moves:
 
 1. What it is, in one clause.
 2. "Use when" or "Use on" followed by the phrases the owner actually types, not the topics an outsider would name. "Is this yield sustainable" beats "yield analysis".
-3. The casual and oblique phrasings he really uses, as plain phrases. No emphatic cues: capitals (WHENEVER, ALWAYS, ANY), "unprompted", "even if he does not name the skill". Emphatic trigger wording can distort routing; assess actual positive and negative cases on the current host.
+3. The casual and oblique phrasings he really uses, as plain phrases. No emphatic cues: capitals (WHENEVER, ALWAYS, ANY), "unprompted", "even if he does not name the skill". Emphatic trigger wording can distort routing; assess actual positive and negative cases on the active host.
 4. A closing boundary sentence naming the nearest neighbour and who owns what.
 
 No hash characters in the description; a `#` truncates the rendered listing at that point. Write hex colors bare, as hex 0f0f0f. Three numbers apply. The hard limit is 1,024 characters, rejected outright over it. The target is 220 characters or fewer, set 30-09-2026: every description in the suite shares one listing, whose budget is 1% of the model's context window in characters (30,000 on Opus 5.5 and Sonnet); a skill pushed past it renders as a bare name that can only fire on a name match, and a long description can silence a neighbour. The listing total stays at or under 28,500. `skill-package-check` warns above 220, fails above 1,024, and its `suite-budget.py` fails a package that takes the total past 28,500. Cut in this order: method recital first, because the router never needs it and the body already carries it; then duplicate trigger phrases; the boundary sentence last.
@@ -86,7 +86,7 @@ No skill ships without an eval, because an eval written after the fact is writte
 
 ## Length and shape
 
-As drafting heuristics, judgment skills can use 36 to 95 lines and procedure skills 100 to 185. These ranges are guidance, not measured results for the current user. Know which kind you are writing. A judgment skill drifting past 100 lines is usually two skills; a procedure skill compressed under 80 usually lost a step. Past roughly 190 lines or 15 KB, move the detail to a reference file and keep the method in the skill, as this skill does. Tables for anything with structure; prose only where judgment has to be explained.
+As drafting heuristics, judgment skills can use 36 to 95 lines and procedure skills 100 to 185. These ranges are guidance, not measured results for the requesting user. Know which kind you are writing. A judgment skill drifting past 100 lines is usually two skills; a procedure skill compressed under 80 usually lost a step. Past roughly 190 lines or 15 KB, move the detail to a reference file and keep the method in the skill, as this skill does. Tables for anything with structure; prose only where judgment has to be explained.
 
 ## Creating a skill
 
@@ -111,6 +111,6 @@ Before a skill is done, ask three questions. Does it still run after a job chang
 
 ## Host and project prerequisites
 
-Inspect the current host's supported package, save, installation and delegation routes. No account roster, prior paid evaluation spend, private store, installed-state observation or historical trigger result is supplied by this package. Keep the strict frontmatter and package checks. A changed description requires an applicable fresh evaluation before claims about routing; paid model calls need a stated cost estimate and explicit authority. Never silently merge, retire or install methods. Keep project-specific operating detail in the project's own records.
+Inspect the active host's supported package, save, installation and delegation routes. No account roster, prior paid evaluation spend, private store, installed-state observation or historical trigger result is supplied by this package. Keep the strict frontmatter and package checks. A changed description requires an applicable fresh evaluation before claims about routing; paid model calls need a stated cost estimate and explicit authority. Never silently merge, retire or install methods. Keep project-specific operating detail in the project's own records.
 
 Pairs with skill-package-check for the lint before delivery, memory-keeper for the rails observation writes to and the supersede discipline the dated blocks inherit, house-style for the prose contract every skill is written in, operating-cadence when a quarter review wants the sweep run, and cold-read when a skill itself is the artifact about to ship.

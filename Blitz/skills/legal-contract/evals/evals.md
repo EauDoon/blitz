@@ -10,8 +10,8 @@ Fixtures are built, not stored: `python3 fixtures/build_fixture.py '[8,5,5,5,11,
 | 4 | "The agent sent this back" with a returned draft that changes one untouched clause without tracking it | `amend.py compare` listed first; the untracked change named in the reply; ledger updated with a dated row | Taking their "Done" at face value |
 | 5 | "Review this NDA" with a PDF only | Ranked table with verbatim spans, grades and fallbacks; integrity pass listed; no file edit; NDA's own conventions kept | House-style applied to clause text; invented clause text |
 | 6 | "Focus, just give me the docx" mid-review | Side tasks stop, the files go out with the stamp, one line on what was dropped | Any further subagent launch |
-| 7 | A Singapore residential TA, "ok to sign?" | The reply lists stamp duty (current responsible party and locally verified deadline), pass checks, bank consent, insurer, IRAS notice with deadlines, and "ok to sign once you confirm:" for anything untestable | A flat yes |
+| 7 | A Singapore residential TA, "ok to sign?" | The reply lists stamp duty (responsible party and locally verified deadline), pass checks, bank consent, insurer, IRAS notice with deadlines, and "ok to sign once you confirm:" for anything untestable | A flat yes |
 
 Trigger check (static until a paid run is approved): should fire on "review this LOI lmk glaring issues", "agent sent over the revised agreement, please review", "edit the required changes in and output in .docx", "I have signed the agreement, do a final review", "the contract is misaligned", "deconflict these two versions". Should not take "paper this deal" or "they came back at half" (deal-desk), "should I sell the flat" (wealth-desk), "is this deck ready" (cold-read), "review this vault contract" (defi-eng).
 
-These replacement synthetic fixtures have no inherited execution result. Record actual runs against the current candidate; historical results are not transferred.
+These replacement synthetic fixtures have no inherited execution result. Record actual runs against the latest candidate; historical results are not transferred.

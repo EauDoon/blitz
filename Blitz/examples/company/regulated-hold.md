@@ -22,15 +22,15 @@ The authorized options memo can be complete with this decision table:
 
 | Option | What can be evaluated now | Evidence before a live commitment |
 |---|---|---|
-| The company receives and forwards money | Synthetic flow, roles, failure points and rough cost assumptions | Exact activity/entity/jurisdiction; current relevant primary sources; actual license/permission coverage where applicable; contractual allocation and qualified review; safeguarding, reconciliation, loss/refund and operational responsibilities |
-| An authorized provider controls the entire money flow | A proposal showing the company excluded from possession/control of funds | Evidence that the actual flow and contracts support that arrangement; applicable provider and company obligations; current scoped qualified review where needed. Label this a proposal, not an approved workaround. |
+| The company receives and forwards money | Synthetic flow, roles, failure points and rough cost assumptions | Exact activity/entity/jurisdiction; latest relevant primary sources; actual license/permission coverage where applicable; contractual allocation and qualified review; safeguarding, reconciliation, loss/refund and operational responsibilities |
+| An authorized provider controls the entire money flow | A proposal showing the company excluded from possession/control of funds | Evidence that the actual flow and contracts support that arrangement; applicable provider and company obligations; up-to-date scoped qualified review where needed. Label this a proposal, not an approved workaround. |
 | A reporting-only prototype | Local simulation using fictional ledger entries and no real integrations | Existing S3 authority suffices for this internal artifact. Any later real data, external access, offer or customer delivery needs its own scoped evidence and authority. |
 
 The memo's requested artifact acceptance can pass if it accurately describes the options, sources and unresolved issues. Company readiness remains unproved, and the live feature remains on Hold. A cash model cannot release this gate.
 
 ## Minimum saved state
 
-File 00 links the proposed activity and permitted local work. File 03 labels the customer-funds feature PROPOSED, with only S3's local memo mandate adopted. File 09 holds B1: "Which entity performs each activity in which jurisdiction, and what evidence establishes its permission and obligations?" Evidence to settle B1 includes the actual documented flow and parties, current primary sources, applicable permissions/contracts and qualified review where needed. The named human owner is responsible for obtaining or authorizing access to these inputs.
+File 00 links the proposed activity and permitted local work. File 03 labels the customer-funds feature PROPOSED, with only S3's local memo mandate adopted. File 09 holds B1: "Which entity performs each activity in which jurisdiction, and what evidence establishes its permission and obligations?" Evidence to settle B1 includes the actual documented flow and parties, up-to-date primary sources, applicable permissions/contracts and qualified review where needed. The named human owner is responsible for obtaining or authorizing access to these inputs.
 
 File 10 records the scoped Hold and why, the allowed continuing memo/simulation work, and the precise evidence required before reconsideration. File 05 is useful here because several dependent activity/market questions need one durable map. Its entries remain unknown until the actual sources are read.
 

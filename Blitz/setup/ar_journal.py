@@ -156,14 +156,14 @@ def post(raw_folder, expected, request, actor, evidence, operations, source=None
     require(isinstance(operations, list) and (operations or source is not None), "expected a nonempty events array")
     folder = workspace(raw_folder)
     content = {"request": request, "actor": actor, "evidence": evidence, "events": operations, "source_sha256": source}
-    # One retry reconciles a winning concurrent publisher under the same request.
+    # One retry reconciles a competing publisher under the same request.
     for attempt in range(2):
         old = journal(folder)
         previous = old["requests"].get(request)
         if previous is not None:
             require(matches(previous, content), "request ID reused for different content")
             return {"result": "replayed", "committed_revision": previous["revision"], **status(old)}
-        require(expected == old["revision"], "revision changed; review current state before retry")
+        require(expected == old["revision"], "revision changed; review latest state before retry")
         require(source is None or expected == 0, "migration requires an empty workspace")
         require(expected < MAX_BATCHES and old["events"] + len(operations) <= MAX_EVENTS, "workspace capacity reached")
         old["view"]["batch_basis"] = (old["head"], len(operations))
@@ -189,7 +189,7 @@ def post(raw_folder, expected, request, actor, evidence, operations, source=None
                     "committed_revision": expected + 1, "events": old["events"] + len(operations)}
         finally:
             pending.unlink(missing_ok=True)
-    raise ValueError("concurrent publication; inspect journal before retry")
+    raise ValueError("simultaneous publication; inspect journal before retry")
 
 
 def legacy(raw):

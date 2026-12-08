@@ -40,6 +40,6 @@ The README artwork and motion illustration have separate [source and generation 
 
 ## Publication boundary
 
-Current-source repairs do not retroactively clear older raw snapshots. Public distribution therefore uses a fresh reviewed source snapshot, with earlier development history and originals kept private under the approved [publication procedure](PUBLICATION_PLAN.md). Required current component notices remain in the master kit and runtime resource closure.
+Source-tree repairs do not retroactively clear older raw snapshots. Public distribution therefore uses a fresh reviewed source snapshot, with earlier development history and originals kept private under the approved [publication procedure](PUBLICATION_PLAN.md). Applicable component notices remain in the master kit and runtime resource closure.
 
 The later licensing inventory identified the Frontend Taste source chain in addition to the earlier recorded components and added its notices. No further named bundled implementation was identified by that bounded attribution-marker review. That result cannot prove authorship of every unrecorded byte. Optional renderers, connectors, libraries, fonts and external tools are not granted or bundled merely because a method mentions them. Consult the applicable component notice and task-specific rights before dependent use.

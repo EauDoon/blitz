@@ -99,7 +99,7 @@ const THEMES = {
 };
 
 // Fail loudly at build time rather than quietly shipping a burgundy document.
-function assertPaletteCurrent() {
+function assertPaletteMatches() {
   for (const [name, t] of Object.entries(THEMES)) {
     for (const [key, val] of Object.entries(t)) {
       if (typeof val === 'string' && RETIRED_COLORS.includes(val.toUpperCase())) {
@@ -140,7 +140,7 @@ function assertBulletsNative(levels) {
 }
 
 function createBuilders(themeName = 'minimal', opts = {}) {
-  assertPaletteCurrent();
+  assertPaletteMatches();
   assertBodySize();
   const T = THEMES[themeName];
   if (!T) throw new Error(`Unknown theme "${themeName}". Use: ${Object.keys(THEMES).join(', ')}`);

@@ -41,9 +41,9 @@ def record(scope, event):
     require(invoice["open"] > 0, "terms require an outstanding invoice balance")
     require(amendment["new_due"] >= invoice["issued"], "new due date precedes invoice issuance")
     changes = invoice.get("terms_changes", [])
-    current_id = changes[-1]["id"] if changes else invoice["id"]
-    require(amendment["supersedes"] == current_id and amendment["previous_due"] == invoice["due"],
-            "terms must name the current predecessor and previous due date")
+    predecessor_id = changes[-1]["id"] if changes else invoice["id"]
+    require(amendment["supersedes"] == predecessor_id and amendment["previous_due"] == invoice["due"],
+            "terms must name the latest predecessor and previous due date")
     register(scope, "terms_amendments", amendment, open_at_change=invoice["open"], source_sha256=sha256(raw).hexdigest())
     invoice.setdefault("original_due", invoice["due"])
     invoice.setdefault("terms_changes", []).append(scope["terms_amendments"][event["id"]])

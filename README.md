@@ -79,7 +79,7 @@ Automatic selection depends on the host discovering the method. This checkout ex
 
 ## 3. Local tools
 
-Use the current source checkout for [customer discovery and price tests](Blitz/profiles/customer-discovery.md), cash scenarios, capacity checks and the V2 accounts receivable workspace. For the original tagged kit, [download the v2.1OAI-r1 ZIP](https://github.com/EauDoon/blitz/releases/download/v2.1OAI-r1/Blitz_v2.1OAI-r1.zip), verify it against the [release checksums](https://github.com/EauDoon/blitz/releases/tag/v2.1OAI-r1), extract it and open `Blitz/START.md`.
+Use the source on `main` for [customer discovery and price tests](Blitz/profiles/customer-discovery.md), cash scenarios, capacity checks and the V2 accounts receivable workspace. For the original tagged kit, [download the v2.1OAI-r1 ZIP](https://github.com/EauDoon/blitz/releases/download/v2.1OAI-r1/Blitz_v2.1OAI-r1.zip), verify it against the [release checksums](https://github.com/EauDoon/blitz/releases/tag/v2.1OAI-r1), extract it and open `Blitz/START.md`.
 
 For a fictional practice workspace, run from the parent of `Blitz/` with **Python 3.12+**. The helpers use the standard library. Directory creation is supported on Windows and Linux. On macOS, copy the [brief](Blitz/templates/company-brief.md) and [cash template](Blitz/templates/company-cash.csv) by hand.
 

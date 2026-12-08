@@ -27,11 +27,11 @@ def find_project_root() -> Path:
     Mimics how Claude Code discovers its project root, so the command file
     we create ends up where claude -p will look for it.
     """
-    current = Path.cwd()
-    for parent in [current, *current.parents]:
+    working_dir = Path.cwd()
+    for parent in [working_dir, *working_dir.parents]:
         if (parent / ".claude").is_dir():
             return parent
-    return current
+    return working_dir
 
 
 def run_single_query(

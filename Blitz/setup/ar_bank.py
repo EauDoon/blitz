@@ -235,7 +235,7 @@ def record(scope, event):
     require(event["date"] >= report["end"], "review date precedes statement close")
     first, last, currency = (report[k] for k in ("start", "end", "currency"))
     previous = scope["bank_periods"].get((currency, first, last))
-    require(event["supersedes"] == previous, "name the current review ID to supersede the same period")
+    require(event["supersedes"] == previous, "name the active review ID to supersede the same period")
     if previous is not None:
         valid_label(event["reason"], "supersession reason")
         prior = scope["bank_reviews"][previous]
@@ -278,9 +278,9 @@ def history(scope, ident=None):
         rows = [scope["bank_reviews"][ident]]
     entries = []
     for row in rows:
-        current = scope["bank_periods"][row["currency"], row["start"], row["end"]]
+        review_id = scope["bank_periods"][row["currency"], row["start"], row["end"]]
         extra = sorted(population(scope, row).keys() - set(row["matched_receipts"]))
-        if current != row["id"]:
+        if review_id != row["id"]:
             state = "superseded"
         elif row.get("withdrawn"):
             state = "withdrawn"
@@ -292,6 +292,6 @@ def history(scope, ident=None):
             visible["payouts_sha256"] = row["payouts_sha256"]
         if ident is not None:
             visible.update(movements=row["movements"], continuity_at_recording=row["continuity_at_recording"])
-        entries.append(dict(visible, status=state, active_review=None if scope["bank_reviews"][current].get("withdrawn") else current,
+        entries.append(dict(visible, status=state, active_review=None if scope["bank_reviews"][review_id].get("withdrawn") else review_id,
                             withdrawal=row.get("withdrawn"), additional_booked_receipts=extra))
     return entries

@@ -1,8 +1,8 @@
 # Third-party licenses and icon provenance
 
-The diagram-design method is adapted from [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design). Its original MIT license is retained in LICENSE. This notice covers the current icon catalogs in `references/primitive-icons.md` and `assets/icons.html`, plus their bundled architecture examples; it does not grant a blanket license to Blitz.
+The diagram-design method is adapted from [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design). Its original MIT license is retained in LICENSE. This notice covers the latest icon catalogs in `references/primitive-icons.md` and `assets/icons.html`, plus their bundled architecture examples; it does not grant a blanket license to Blitz.
 
-## Current collection
+## Included collection
 
 All 87 lookup keys are preserved. The collection contains 50 generic Tabler symbols and 37 newly authored generic stand-ins for product nodes. It includes no official brand glyphs. Product names remain as text labels so architecture diagrams can still identify services and tools. Several products intentionally share a functional symbol. Visual recognition through official logos is no longer supported.
 
@@ -86,13 +86,13 @@ The following graphics were authored specifically for the Blitz v2.1OAI repair o
 
 ## Removed artwork and historical provenance
 
-The earlier catalog attributed brand artwork to Simple Icons, log-z/logos, Devicon, and Tabler `brand-*` files. All such glyphs have been replaced. The earlier blanket claim that Simple Icons' collection-level CC0 label established permission for every individual brand image has been removed. No individual brand image is now shipped under that claim. In particular, the inherited R, Apache Hive, Apache NiFi, Apache Airflow, and Apache Superset images are absent from the current collection.
+The earlier catalog attributed brand artwork to Simple Icons, log-z/logos, Devicon, and Tabler `brand-*` files. All such glyphs have been replaced. The earlier blanket claim that Simple Icons' collection-level CC0 label established permission for every individual brand image has been removed. No individual brand image is now shipped under that claim. In particular, the inherited R, Apache Hive, Apache NiFi, Apache Airflow, and Apache Superset images are absent from the included collection.
 
 The inherited direct-fetch entries identified Hop from `hop.apache.org`, Pentaho from `cdn.worldvectorlogo.com`, and Dagster from `cdn.prod.website-files.com` and left their licenses unverified. They were replaced with generic stand-ins in the first repair. The subsequent repair replaces the remaining brand glyphs, including five Tabler `brand-*` entries, and supplies generic statistical-analysis symbols for the previously missing SAS and Stata entries. Their earlier source references were `svgrepo.com/download/374062/sas.svg` and `icon.icepanel.io/Technology/svg/Stata.svg`. These names and domains are historical provenance only, not instructions to retrieve the artwork or evidence of redistribution permission.
 
-Removed-source repositories: https://github.com/simple-icons/simple-icons, https://github.com/log-z/logos, and https://github.com/devicons/devicon. Their earlier license assertions are not carried forward as licenses for the replacement geometry, and no SVG glyph from those collections remains in these catalogs. Their formerly reproduced notices are superseded here because the covered artwork is no longer included in the current files. Existing private snapshots preserve the earlier material and notices.
+Removed-source repositories: https://github.com/simple-icons/simple-icons, https://github.com/log-z/logos, and https://github.com/devicons/devicon. Their earlier license assertions are not carried forward as licenses for the replacement geometry, and no SVG glyph from those collections remains in these catalogs. Their formerly reproduced notices are superseded here because the covered artwork is no longer included in the distributed files. Existing private snapshots preserve the earlier material and notices.
 
-This repair changes the current catalogs and the twelve listed architecture examples only. It does not remove old Git objects or independently clear reachable historical content for publication. Historical exposure requires a separate repository-wide check and, where necessary, explicitly authorized remediation.
+This repair changes the latest catalogs and the twelve listed architecture examples only. It does not remove old Git objects or independently clear reachable historical content for publication. Historical exposure requires a separate repository-wide check and, where necessary, explicitly authorized remediation.
 
 ## Bundled architecture examples
 

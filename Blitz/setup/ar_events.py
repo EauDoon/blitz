@@ -16,7 +16,7 @@ def empty():
                                   "promises", "tasks", "closes", "ids", "active", "promise_basis",
                                   "remittances", "advice_keys", "matched_receipts", "remittance_groups",
                                   "bank_reviews", "bank_periods", "claim_references", "credit_decisions",
-                                  "current_credit", "customer_open", "credit_exceptions",
+                                  "active_credit", "customer_open", "credit_exceptions",
                                   "exception_revocations", "exception_targets", "terms_amendments")}
 
 

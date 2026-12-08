@@ -41,7 +41,7 @@ Scope the statement to one currency and one collection account. Each receipt dat
 
 ## Corrections and recovery
 
-When a register is reissued, inspect the changed items and calculate the new raw-file digest. A decision pinned to the old register will fail. Preview both new sources, then use a new review ID, request key and current revision with `bank-record --supersedes P1 --reason "Reissued fee breakdown"`. Earlier cutoffs and the superseded review retain the original items and fees. Capture the returned journal head independently. Copy to new directories using the following form, where HEAD is that retained value.
+When a register is reissued, inspect the changed items and calculate the new raw-file digest. A decision pinned to the old register will fail. Preview both new sources, then use a new review ID, request key and latest revision with `bank-record --supersedes P1 --reason "Reissued fee breakdown"`. Earlier cutoffs and the superseded review retain the original items and fees. Capture the returned journal head independently. Copy to new directories using the following form, where HEAD is that retained value.
 
 ```sh
 python -B Blitz/setup/company.py ar backup "$workspace" "${workspace}-backup" --expect-head "$HEAD"

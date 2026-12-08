@@ -9,7 +9,7 @@ def source_lineage_errors(claims, sources):
     for claim in claims:
         source = by_id.get(claim.get('source_id'))
         if source is None:
-            errors.append('missing_current_scenario_source')
+            errors.append('missing_active_scenario_source')
             continue
         if source.get('kind') == 'briefing' and claim.get('status') == 'VERIFIED':
             errors.append('briefing_not_verification_evidence')
@@ -26,12 +26,12 @@ def source_lineage_errors(claims, sources):
     return sorted(set(errors))
 
 
-def delta_disposition(delta, committed, current_revision):
+def delta_disposition(delta, committed, actual_revision):
     """Use synthetic supplied state only; never mutate a canonical store."""
     prior = committed.get(delta['id'])
     if prior is not None:
         return 'no_duplicate_revision' if prior == delta['payload'] else 'reject_conflicting_identity'
-    if delta['expected_revision'] != current_revision:
+    if delta['expected_revision'] != actual_revision:
         return 'reread_reconcile_before_write'
     return 'eligible_for_authorized_scribe'
 
