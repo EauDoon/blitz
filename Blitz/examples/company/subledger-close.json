@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "source": "Fixture billing and unapplied balances",
+  "as_of": "2024-03-09",
+  "item_count": 5,
+  "controls": {
+    "EUR": {
+      "open": "0",
+      "unapplied_cash": "0",
+      "unapplied_credit": "0"
+    },
+    "USD": {
+      "open": "130",
+      "unapplied_cash": "110",
+      "unapplied_credit": "30"
+    }
+  },
+  "items": [
+    {
+      "id": "FEB-A",
+      "kind": "invoice",
+      "customer": "Hawthorn Fixture",
+      "currency": "USD",
+      "outstanding": "60"
+    },
+    {
+      "id": "FEB-B",
+      "kind": "invoice",
+      "customer": "Linden Fixture",
+      "currency": "USD",
+      "outstanding": "30"
+    },
+    {
+      "id": "FEB-C",
+      "kind": "invoice",
+      "customer": "Linden Fixture",
+      "currency": "USD",
+      "outstanding": "40"
+    },
+    {
+      "id": "CASH-A",
+      "kind": "payment",
+      "customer": "Hawthorn Fixture",
+      "currency": "USD",
+      "outstanding": "110"
+    },
+    {
+      "id": "NOTE-B",
+      "kind": "credit_note",
+      "customer": "Linden Fixture",
+      "currency": "USD",
+      "outstanding": "30"
+    }
+  ]
+}

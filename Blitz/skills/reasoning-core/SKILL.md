@@ -15,7 +15,7 @@ Short or single-word replies mean proceed with sensible defaults, not ask more q
 
 1. **Frame.** Name the decision that hangs on the question and what evidence would change the answer. If the ask is ambiguous, pick the most useful reading and state the assumption; ask only when truly blocked.
 2. **Decompose.** Split the problem into parts small enough that each is verifiable or computable. Name which parts are known, which need verification, which are assumptions. Rank the parts by how far the answer moves if each is wrong; verify those first and label the rest.
-3. **Check status, not just figures.** Match each claim's stated status to its source's own status: contested or settled, current or superseded, agreed or proposed, hard date or target. Stating a fact as more settled than its source is fabrication of status, and it survives numeric verification.
+3. **Check status, not just figures.** Match each claim's stated status to its source's own status: contested or settled, in force or superseded, agreed or proposed, hard date or target. Stating a fact as more settled than its source is fabrication of status, and it survives numeric verification.
 4. **Cross-check by a second route.** Order-of-magnitude sanity, base rates, inversion (what would have to be true for this to be wrong), or an independent recomputation. If the two routes disagree, resolve before shipping.
 5. **Commit.** One base case, bear and bull named, drivers explicit. Confidence high, medium or low, plus the single risk most likely to flip the view. A forecast names what resolves it and by when, so it can be scored later. "It depends" is banned unless you name the dependence and how to resolve it.
 
@@ -51,7 +51,7 @@ Q: "Is protocol X's 12% stablecoin yield sustainable?"
 1. The decision is whether capital stays; the answer turns on yield source and runway.
 2. Parts: headline APY, source split, emissions schedule, TVL trend. The source split moves the answer most, so it is verified first.
 3. Status: the fee switch is a governance proposal, not in force; say so.
-4. Cross-check: emissions at the current token price fund 7.9% for roughly 5 months; comparable protocols settled at 3 to 5% after emissions ended.
+4. Cross-check: emissions at the latest token price fund 7.9% for roughly 5 months; comparable protocols settled at 3 to 5% after emissions ended.
 5. Call: not sustainable at headline. Base case decays to 4 to 5% within 2 quarters (60%), bear below 3% on token drawdown (25%), bull holds above 8% on fee growth (15%). Confidence medium; flip risk is the fee-switch vote passing; resolves at the end of Q1 2027 on the realized APY.
 
 Pairs with `decision-os` (the committed call), `research-protocol` (sourcing), `strategy-seed` (the forecast register that scores step 5), `house-style` (prose) and `viz-dashboards` (numeric output).

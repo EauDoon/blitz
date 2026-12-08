@@ -20,7 +20,7 @@ JS_TYPES = {"", "module", "text/javascript", "application/javascript", "text/ecm
 class Scripts(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=False)
-        self.rows, self.current = [], None
+        self.rows, self.script_block = [], None
 
     def handle_starttag(self, tag, attrs):
         if tag == "script":
@@ -31,12 +31,12 @@ class Scripts(HTMLParser):
             kind = attributes.get("type", "").strip().lower()
             if "type" not in attributes and attributes.get("language"):
                 kind = "text/" + attributes["language"].strip().lower()
-            self.current = {"line": self.getpos()[0], "type": kind,
+            self.script_block = {"line": self.getpos()[0], "type": kind,
                             "external": "src" in attributes, "body": ""}
 
     def handle_data(self, data):
-        if self.current is not None:
-            self.current["body"] += data
+        if self.script_block is not None:
+            self.script_block["body"] += data
 
     def handle_startendtag(self, tag, attrs):
         if tag == "script":
@@ -47,9 +47,9 @@ class Scripts(HTMLParser):
             super().handle_startendtag(tag, attrs)
 
     def handle_endtag(self, tag):
-        if tag == "script" and self.current is not None:
-            self.rows.append(self.current)
-            self.current = None
+        if tag == "script" and self.script_block is not None:
+            self.rows.append(self.script_block)
+            self.script_block = None
 
 
 def check(path):
@@ -59,7 +59,7 @@ def check(path):
     parser = Scripts()
     parser.feed(Path(path).read_text(encoding="utf-8-sig"))
     parser.close()
-    if parser.current is not None:
+    if parser.script_block is not None:
         raise ValueError("Unclosed script element; no complete syntax check claimed")
     rows = []
     for index, row in enumerate(parser.rows):

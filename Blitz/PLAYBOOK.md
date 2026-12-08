@@ -10,7 +10,7 @@ Sections 1 to 7 describe an explicitly selected project-setup, full-pack or meas
 
 ## Operating Loop
 
-Use the optional [Operating Loop](skills/blitz/references/operating-loop.md) for relevant continuation, handoff, changed decisions, dependencies or uncertain-action recovery. Recover explicit decisions before asking again. An old open row does not mean the decision is unresolved. If current context already suffices, continue directly.
+Use the optional [Operating Loop](skills/blitz/references/operating-loop.md) for relevant continuation, handoff, changed decisions, dependencies or uncertain-action recovery. Recover explicit decisions before asking again. An old open row does not mean the decision is unresolved. If available context already suffices, continue directly.
 
 Within this module, profile/gate/stage writes, capture blocks, DELTAs, daily records and checkpoints occur only for consequential execution, handoff or recovery needs, or an applicable explicit requirement. No tidy-only tracker repair, empty DELTA, new inbox, or daily ritual. Preserve required pilot/release evidence, full commissioned outputs and all safeguards on actual writes. An inline result and existing evidence can suffice.
 
@@ -139,14 +139,14 @@ Every dispatched output carries a commission brief (`templates/commission-brief.
 **Document pipeline**
 
 1. Follow the commissioned format and destination. If unspecified, choose the smallest usable supported format appropriate to the task and record the choice. Lean uses a Google Doc plus DOCX only for a task/audience need. Comprehensive retains that default delivery contract for an unspecified-format business document when authorized and supported; an explicit requested format governs. Plain-text/Markdown results need their applicable checks; requested office documents and converted artifacts retain their native rendering/verification gates.
-2. Resolve the current host-adapted document workflow first. Claude may require docx and google-workspace; OpenAI uses verified native equivalents from its capability adapter. An imported copy does not replace a working save or render route.
+2. Resolve the active host-adapted document workflow first. Claude may require docx and google-workspace; OpenAI uses verified native equivalents from its capability adapter. An imported copy does not replace a working save or render route.
 3. State the page budget before the build.
 4. Build, render every page, run verify.sh and the checklist, run cold-read at LITE.
 5. Deliver one canonical version through the commissioned authorized route. Publishing is a separate named action. When Google conversion is commissioned, verify the converted Doc itself (layout, figures, fonts), not only the local file.
 6. Keep a stable identity where the editing route allows it. Record replacements and a rollback pointer.
 7. If authorized uploads/replacements occurred, retain the stable identity and archive/rollback route. No archival move or upload is implied when none is needed or authorized.
 8. Screens come from frontend-mockup at product density, from the same snapshot as the requirements.
-9. Deliver decks in the requested supported format; a second format or browser upload is task-dependent and separately authorized. Check current host conversion capabilities instead of assuming historical routes.
+9. Deliver decks in the requested supported format; a second format or browser upload is task-dependent and separately authorized. Check active host conversion capabilities instead of assuming historical routes.
 
 ## 6. Blitzing (T+36h to T+60h)
 
@@ -177,7 +177,7 @@ Every dispatched output carries a commission brief (`templates/commission-brief.
 * Production: queued, in progress, blocked, prepared, delivered, superseded, withdrawn.
 * Verification: not started, checked with named limits, passed, failed with findings.
 * Authority: within existing authorization, decision needed for a named action, approved for that action.
-* Freshness: current for snapshot X, or stale because of change Y.
+* Freshness: valid for snapshot X, or stale because of change Y.
 
 "Delivered" means the owner can open the artifact. "Sent", "installed", "published" and "approved" each need their own evidence.
 
@@ -186,7 +186,7 @@ Every dispatched output carries a commission brief (`templates/commission-brief.
 **Completion.** Stop when the requested outcome and applicable checks are complete, the usable result and necessary recovery state are saved, and consequential uncertainty is explicit. A bounded request can complete without constructing the full pack. Synthetic recovery drills do not prove live recovery; a real system adoption needs representative outcome evidence, recovery, the owner's acceptance and applicable host checks.
 
 
-Source fidelity: use the actual evidence source, and only the current task/scenario sources for their stated subjects. If a source does not specify its subject, retain that uncertainty; never fill it from another batched scenario, prior output or memory. Name source IDs without assigning an unsupported subject.
+Source fidelity: use the actual evidence source, and only the applicable task/scenario sources for their stated subjects. If a source does not specify its subject, retain that uncertainty; never fill it from another batched scenario, prior output or memory. Name source IDs without assigning an unsupported subject.
 ## 8. Concurrency
 
 * One scribe owns the canonical context files. Other sessions return DELTAs for necessary proposed changes; no change needs no DELTA.

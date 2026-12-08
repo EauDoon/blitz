@@ -1,6 +1,6 @@
 # Operating Loop
 
-Optional Blitz module. Use within the selected Blitz profile and current task authority. This module adds no applied system, skill installation, mandatory record, inbox, or review schedule.
+Optional Blitz module. Use within the selected Blitz profile and active task authority. This module adds no applied system, skill installation, mandatory record, inbox, or review schedule.
 
 ## Purpose
 
@@ -10,7 +10,7 @@ Continue useful work from what has actually happened. the owner may have made a 
 
 Use on a relevant transition: resuming work, handing off a consequential outcome, revising a material position, resolving a dependency, checking follow-through, or recovering an uncertain action. Also use when conflicting state would change the requested outcome.
 
-Skip the module when the request is unrelated, the current context is already sufficient, or no useful follow-through remains. It is not a mandatory daily review, end-of-response routine, or sweep of every open item.
+Skip the module when the request is unrelated, the available context is already sufficient, or no useful follow-through remains. It is not a mandatory daily review, end-of-response routine, or sweep of every open item.
 
 ## One useful pass
 
@@ -19,7 +19,7 @@ Skip the module when the request is unrelated, the current context is already su
 3. Continue from settled decisions. Ask again only for a material ambiguity, changed scope, genuine conflict, or missing authority. A stale row alone does not justify a question, repair assignment, or write.
 4. If the next result needs missing factual inputs, use [context acquisition](context-acquisition.md): retrieve and extract relevant authorized sources, then populate the result. Do not turn sufficient context or a narrow edit into a search. Prepare only the next useful result. For a decision that genuinely needs the owner, give the recommendation, strongest alternative, consequential tradeoff, cost of waiting or reversing, and the action approval would permit. Use qualitative costs when no estimate is supported. Silence and acknowledgment alone are not approval.
 5. Complete authorized work and verify the outcome at the relevant surface, including its required substantive content. Keep a ruling, prepared output, saved version, delivery, and acceptance distinct. Use the existing proportional review contract; this module does not create another quality gate.
-6. Preserve only consequential state that a future consumer needs, within current authority and the existing canonical-write contract. Return the usable result and any consequential uncertainty, then stop.
+6. Preserve only consequential state that a future consumer needs, within applicable authority and the existing canonical-write contract. Return the usable result and any consequential uncertainty, then stop.
 
 ## Persistence test
 
@@ -32,12 +32,12 @@ Within this module, stage-line updates, capture blocks, daily records, DELTAs, a
 Keep the four mandatory Blitz record names and purposes. Update only the relevant record, never all four as a routine:
 
 - `00 Read Me First.md`: governing project context, canonical locations, authority, or acceptance criteria when they change.
-- `03 Position Of Record.md`: consequential changes to the supported current position. It is not a task diary.
+- `03 Position Of Record.md`: consequential changes to the supported position of record. It is not a task diary.
 - `09 Open Questions.md`: genuine unresolved questions and evidence needed for the work. An old open row does not undo an applicable explicit ruling.
 - `10 Decision Log.md`: consequential explicit rulings or events that need durable history. Preserve the existing append-only history when a change is recorded.
 - Existing task records or an authorized action tracker: execution, relevant dependencies, accepted ownership, checkpoints, and result evidence. Link to the ruling rather than duplicating it.
 
-A material update that is useful but cannot be saved under current authority remains an unsaved proposed change or minimal handoff. Identify the exact unavailable destination or authority only when it affects the requested outcome. Do not claim the change was saved.
+A material update that is useful but cannot be saved under applicable authority remains an unsaved proposed change or minimal handoff. Identify the exact unavailable destination or authority only when it affects the requested outcome. Do not claim the change was saved.
 
 ## Follow-through and recovery
 
@@ -55,7 +55,7 @@ Set closure evidence to match the requested outcome. A sent message does not est
 
 Route substantial production, changed scope or mandate, material source conflict, or reopened readiness to the relevant existing Blitz workstream and stage. Continue unaffected authorized work. Keep the same canonical records, owner, profile, and permissions. A second host or specialist returns a scoped proposal against its input revision, not a parallel canonical position.
 
-The module works without `operating-cadence`, `decision-os`, or `memory-keeper`. Use an available compatible method only after checking its role and actual host availability. Do not create their legacy stores or assume access because a bundled skill names them. Map needed functions to the authorized current records.
+The module works without `operating-cadence`, `decision-os`, or `memory-keeper`. Use an available compatible method only after checking its role and actual host availability. Do not create their legacy stores or assume access because a bundled skill names them. Map needed functions to the authorized working records.
 
 ## Output and limits
 

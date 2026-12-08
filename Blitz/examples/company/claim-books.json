@@ -1,0 +1,29 @@
+[
+  {
+    "type": "invoice",
+    "date": "2026-06-01",
+    "id": "B-100",
+    "customer": "Sage Fixture",
+    "currency": "USD",
+    "due": "2026-06-02",
+    "amount": "100"
+  },
+  {
+    "type": "invoice",
+    "date": "2026-06-01",
+    "id": "B-200",
+    "customer": "Maple Fixture",
+    "currency": "USD",
+    "due": "2026-06-02",
+    "amount": "100"
+  },
+  {
+    "type": "receipt",
+    "date": "2026-06-01",
+    "id": "SAGE-CASH",
+    "customer": "Sage Fixture",
+    "currency": "USD",
+    "kind": "payment",
+    "amount": "100"
+  }
+]

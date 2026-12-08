@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "action": "authorize",
+  "id": "EX-BOARD-17",
+  "date": "2024-03-11",
+  "customer": "Hawthorn Fixture",
+  "currency": "USD",
+  "policy": "HAW-USD-1",
+  "invoice": "TRAINING-17",
+  "amount": "3.000001",
+  "max_open": "78.000001",
+  "expires": "2024-03-13",
+  "source": "Fixture exception register line 17",
+  "reason": "Exercise a one-invoice ceiling exception"
+}

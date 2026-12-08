@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "invoices": [
+    {"id":"i1","customer":"Example A","currency":"USD","issued":"2026-01-01","due":"2026-01-31","amount":"125.50"},
+    {"id":"i2","customer":"Example A","currency":"USD","issued":"2026-02-01","due":"2026-03-10","amount":"100.00"},
+    {"id":"i3","customer":"Example B","currency":"EUR","issued":"2026-02-02","due":"2026-03-05","amount":"45"}
+  ],
+  "settlements": [
+    {"id":"p1","kind":"payment","customer":"Example A","currency":"USD","date":"2026-02-10","amount":"80","allocations":{"i1":"50","i2":"20"}},
+    {"id":"c1","kind":"credit_note","customer":"Example A","currency":"USD","date":"2026-02-11","amount":"5.50","allocations":{"i1":"5.50"}},
+    {"id":"p2","kind":"payment","customer":"Example A","currency":"USD","date":"2026-03-15","amount":"70","allocations":{"i1":"70"}}
+  ]
+}

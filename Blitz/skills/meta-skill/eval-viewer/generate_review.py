@@ -67,19 +67,19 @@ def find_runs(workspace: Path) -> list[dict]:
     return runs
 
 
-def _find_runs_recursive(root: Path, current: Path, runs: list[dict]) -> None:
-    if not current.is_dir():
+def _find_runs_recursive(root: Path, directory: Path, runs: list[dict]) -> None:
+    if not directory.is_dir():
         return
 
-    outputs_dir = current / "outputs"
+    outputs_dir = directory / "outputs"
     if outputs_dir.is_dir():
-        run = build_run(root, current)
+        run = build_run(root, directory)
         if run:
             runs.append(run)
         return
 
     skip = {"node_modules", ".git", "__pycache__", "skill", "inputs"}
-    for child in sorted(current.iterdir()):
+    for child in sorted(directory.iterdir()):
         if child.is_dir() and child.name not in skip:
             _find_runs_recursive(root, child, runs)
 

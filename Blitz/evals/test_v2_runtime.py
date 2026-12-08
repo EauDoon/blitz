@@ -142,11 +142,11 @@ def main():
         publish = context.publish_directory
         def occupy_then_publish(stage, destination):
             destination.mkdir()
-            (destination / "sentinel").write_bytes(b"concurrent owner")
+            (destination / "sentinel").write_bytes(b"competing owner")
             publish(stage, destination)
         with patch.object(context, "publish_directory", occupy_then_publish):
             rejected(lambda: context.build(fixture, race))
-        check((race / "sentinel").read_bytes() == b"concurrent owner", "Race replaced another writer")
+        check((race / "sentinel").read_bytes() == b"competing owner", "Race replaced another writer")
         check(not list(base.glob(".source-context-*")), "Publication failure leaked scratch output")
         # Source drift invalidates the staged output without publishing any of it.
         drift_out = base / "drifted"

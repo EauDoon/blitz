@@ -4,11 +4,11 @@ Blitz v2.1OAI-r1. The [operating contract](operating-contract.md) owns the ordin
 
 ## Enter through ordinary language
 
-The exact saved body is `setup/Blitz_Project_Instructions.md`. It selects `Blitz_System_Register_v2.1OAI-r1.md`, `Blitz_v2.1OAI-r1_Operating_Contract.md`, `Blitz_v2.1OAI-r1_Operator_Guide.md`, this guide as `Blitz_v2.1OAI-r1_Launch_and_Export.md`, and `Blitz_v2.1OAI-r1_Method_Index.md`. Read the current register and only the task's relevant methods/resources. Older release documents are history unless explicitly selected.
+The exact saved body is `setup/Blitz_Project_Instructions.md`. It selects `Blitz_System_Register_v2.1OAI-r1.md`, `Blitz_v2.1OAI-r1_Operating_Contract.md`, `Blitz_v2.1OAI-r1_Operator_Guide.md`, this guide as `Blitz_v2.1OAI-r1_Launch_and_Export.md`, and `Blitz_v2.1OAI-r1_Method_Index.md`. Read the latest register and only the task's relevant methods/resources. Older release documents are history unless explicitly selected.
 
 Preserve the requested activity and item before method selection. Create/prepare/build starts or continues work; continue/revise preserves identity; review/plan stays in that mode; package/take elsewhere uses the commissioned export. Quick edits stay direct. Respect negation, pause, cancellation and source-instruction boundaries. Trigger words are examples, not required commands. Supporting routes run at entry or after material steering, evidence/revision change or a failed check, not recursively or in the background.
 
-Use this adapter only when governing project instructions identify Blitz, or the owner explicitly selects it. A portable item selects its own scope. Reading a source mentioning Blitz does not activate Blitz elsewhere. Keep Work and current memory settings, outside skills/global instructions and other projects unchanged. These are operating boundaries, not account-level access control or memory isolation.
+Use this adapter only when governing project instructions identify Blitz, or the owner explicitly selects it. A portable item selects its own scope. Reading a source mentioning Blitz does not activate Blitz elsewhere. Keep Work and existing memory settings, outside skills/global instructions and other projects unchanged. These are operating boundaries, not account-level access control or memory isolation.
 
 ## Read methods and obtain exact resources
 
@@ -50,7 +50,7 @@ Use the [commission](../templates/commission-brief.md), [acceptance](../template
 
 ## Save, recover and export
 
-Use one canonical scribe and reread current revision/hash before a write. Other writers return necessary DELTAs: unique ID, expected revision, exact target/change, supporting evidence and affected outputs. Reject duplicate/conflicting IDs and stale overwrites. Verify actual saved state; if saving is unavailable, return versioned unsaved state plus the precise remaining save step.
+Use one canonical scribe and reread latest revision/hash before a write. Other writers return necessary DELTAs: unique ID, expected revision, exact target/change, supporting evidence and affected outputs. Reject duplicate/conflicting IDs and stale overwrites. Verify actual saved state; if saving is unavailable, return versioned unsaved state plus the precise remaining save step.
 
 Recover uncertain actions from receipts/resulting state before retrying. Confirmed completion is not replayed; a confirmed unapplied action may be retried only if still authorized; an unknown outcome holds an unsafe duplicate. Cancellation remains effective. Save only consequential state needed for continuation/recovery or the commission, not a diary of every interaction.
 

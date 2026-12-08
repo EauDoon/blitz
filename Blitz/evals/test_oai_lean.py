@@ -57,7 +57,10 @@ def repair_semantics(content):
         raise ValueError('Optional capability labels must be literal strings')
     for index in range(3):
         loop.iter.elts[index] = ast.Constant(value='OPTIONAL_CAPABILITY_' + str(index + 1))
-    fingerprint = hashlib.sha256(ast.dump(tree, include_attributes=False).encode('utf-8')).hexdigest()
+    # Python 3.13 stopped printing empty fields by default; show them so the pinned
+    # 3.12 fingerprint holds on every supported interpreter.
+    options = {'show_empty': True} if sys.version_info >= (3, 13) else {}
+    fingerprint = hashlib.sha256(ast.dump(tree, include_attributes=False, **options).encode('utf-8')).hexdigest()
     return cases, labels, fingerprint
 
 
@@ -370,7 +373,7 @@ class SourceFidelityTests(unittest.TestCase):
 
     def test_other_scenario_source_not_available(self):
         claim = dict(self.claim, source_id='OTHER-SCENARIO')
-        self.assertIn('missing_current_scenario_source', check.source_lineage_errors([claim], self.sources))
+        self.assertIn('missing_active_scenario_source', check.source_lineage_errors([claim], self.sources))
 
     def test_briefing_cannot_verify_external_claim(self):
         claim = dict(self.claim, source_id='BRIEF', source_revision='r1', passage='Please review merchant support.')
@@ -403,7 +406,7 @@ class RevisionRecoveryTests(unittest.TestCase):
     def test_stale_delta_requires_reread(self):
         self.assertEqual(check.delta_disposition(self.delta, {}, 'r3'), 'reread_reconcile_before_write')
 
-    def test_current_delta_only_eligible_not_auto_applied(self):
+    def test_matching_delta_only_eligible_not_auto_applied(self):
         self.assertEqual(check.delta_disposition(self.delta, {}, 'r2'), 'eligible_for_authorized_scribe')
 
     def test_missing_checkpoint_blocks_invented_recovery(self):

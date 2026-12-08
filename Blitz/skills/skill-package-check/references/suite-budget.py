@@ -15,7 +15,7 @@ Exit 2: cannot measure here (no synced manifest, or a bad option). Measure in a
         session that has a synced manifest before delivering.
 
 Why it exists. Claude Code gives the skill listing 1% of the model's context window
-in characters, at 3 characters a token on current models and 4 on older ones:
+in characters, at 3 characters a token on newer models and 4 on older ones:
 30,000 on Opus 5.5 and Sonnet (1M context), 8,000 on Haiku (200k context), measured
 on Claude Code 2.1.284, 30-09-2026. Over the budget, skills at the tail of load
 order render as bare names that can only fire on a name match, and which ones

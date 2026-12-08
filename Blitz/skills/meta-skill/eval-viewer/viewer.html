@@ -651,7 +651,7 @@
 
     // ---- State ----
     let feedbackMap = {};  // run_id -> feedback text
-    let currentIndex = 0;
+    let selectedIndex = 0;
     let visitedRuns = new Set();
 
     // ---- Init ----
@@ -681,28 +681,28 @@
       textarea.addEventListener("input", () => {
         clearTimeout(saveTimeout);
         document.getElementById("feedback-status").textContent = "";
-        saveTimeout = setTimeout(() => saveCurrentFeedback(), 800);
+        saveTimeout = setTimeout(() => saveSelectedFeedback(), 800);
       });
     }
 
     // ---- Navigation ----
     function navigate(delta) {
-      const newIndex = currentIndex + delta;
+      const newIndex = selectedIndex + delta;
       if (newIndex >= 0 && newIndex < EMBEDDED_DATA.runs.length) {
-        saveCurrentFeedback();
+        saveSelectedFeedback();
         showRun(newIndex);
       }
     }
 
     function updateNavButtons() {
-      document.getElementById("prev-btn").disabled = currentIndex === 0;
+      document.getElementById("prev-btn").disabled = selectedIndex === 0;
       document.getElementById("next-btn").disabled =
-        currentIndex === EMBEDDED_DATA.runs.length - 1;
+        selectedIndex === EMBEDDED_DATA.runs.length - 1;
     }
 
     // ---- Show a run ----
     function showRun(index) {
-      currentIndex = index;
+      selectedIndex = index;
       const run = EMBEDDED_DATA.runs[index];
 
       // Progress
@@ -992,8 +992,8 @@
     }
 
     // ---- Feedback (saved to server -> feedback.json) ----
-    function saveCurrentFeedback() {
-      const run = EMBEDDED_DATA.runs[currentIndex];
+    function saveSelectedFeedback() {
+      const run = EMBEDDED_DATA.runs[selectedIndex];
       const text = document.getElementById("feedback").value;
 
       if (text.trim() === "") {
@@ -1025,8 +1025,8 @@
 
     // ---- Done ----
     function showDoneDialog() {
-      // Save current textarea to feedbackMap (but don't POST yet)
-      const run = EMBEDDED_DATA.runs[currentIndex];
+      // Save existing textarea to feedbackMap (but don't POST yet)
+      const run = EMBEDDED_DATA.runs[selectedIndex];
       const text = document.getElementById("feedback").value;
       if (text.trim() === "") {
         delete feedbackMap[run.id];
@@ -1063,7 +1063,7 @@
 
     function closeDoneDialog() {
       // Reset status back to in_progress
-      saveCurrentFeedback();
+      saveSelectedFeedback();
       document.getElementById("done-overlay").classList.remove("visible");
     }
 

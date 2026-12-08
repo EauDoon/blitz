@@ -82,12 +82,12 @@ def improve_description(
 
 The description appears in Claude's "available_skills" list. When a user sends a query, Claude decides whether to invoke the skill based solely on the title and on this description. Your goal is to write a description that triggers for relevant queries, and doesn't trigger for irrelevant ones.
 
-Here's the current description:
-<current_description>
+Here's the description under review:
+<description_under_review>
 "{current_description}"
-</current_description>
+</description_under_review>
 
-Current scores ({scores_summary}):
+Evaluation scores ({scores_summary}):
 <scores_summary>
 """
     if failed_triggers:
@@ -213,16 +213,16 @@ def main():
         history = json.loads(Path(args.history).read_text())
 
     name, _, content = parse_skill_md(skill_path)
-    current_description = eval_results["description"]
+    working_description = eval_results["description"]
 
     if args.verbose:
-        print(f"Current: {current_description}", file=sys.stderr)
+        print(f"Description: {working_description}", file=sys.stderr)
         print(f"Score: {eval_results['summary']['passed']}/{eval_results['summary']['total']}", file=sys.stderr)
 
     new_description = improve_description(
         skill_name=name,
         skill_content=content,
-        current_description=current_description,
+        current_description=working_description,
         eval_results=eval_results,
         history=history,
         model=args.model,
@@ -235,7 +235,7 @@ def main():
     output = {
         "description": new_description,
         "history": history + [{
-            "description": current_description,
+            "description": working_description,
             "passed": eval_results["summary"]["passed"],
             "failed": eval_results["summary"]["failed"],
             "total": eval_results["summary"]["total"],

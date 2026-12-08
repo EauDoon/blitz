@@ -38,7 +38,7 @@ The source lineage records its own consolidation and adaptations in the preserve
 
 On 11-10-2026, the repository owner authorized the two-file CC BY-SA 4.0 adapter scope. Blitz added the complete source notice bundle, this scope statement and license links, and updated the two files' attribution sections. The editing rules, post checks, scoring thresholds and output contract were not changed by this license repair. This record does not retroactively make older Git snapshots carry the new accompanying notices or clear unrelated publication issues.
 
-When sharing these adapted files, retain the source and creator attributions, applicable license notices and disclaimers, and the previous/current modification indications. Apply the required share-alike terms to further protected adaptations. No endorsement by the credited authors, Wikipedia or Wikimedia is implied.
+When sharing these adapted files, retain the source and creator attributions, applicable license notices and disclaimers, and the previous and latest modification indications. Apply the required share-alike terms to further protected adaptations. No endorsement by the credited authors, Wikipedia or Wikimedia is implied.
 
 ## Kevin Magnan's inherited MIT notice
 
