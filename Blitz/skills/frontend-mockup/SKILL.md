@@ -37,7 +37,7 @@ Fails, fix before you render: an empty region, lorem ipsum, a table under nine r
 2. **Computed sample data.** One data object holds the inputs. Code derives every total, fee, spread, balance, count and status from it. Never type a derived number. A state that does not depend on a number, such as "confirmations met", is an input.
 3. **Placeholders.** An unknown input shows in brackets, such as [CONTRACTING ENTITY] or [N] confirmations. Each figure derived from it shows in brackets too. The document lists each placeholder as an open item.
 4. **No real marks.** Show no real people, client names, logos or trademarks. Do not copy the signature colors or icons of a named product. "binance.com style" means the generic pattern of order book, chart and ticket, never that brand's look.
-5. **No employer data.** Show no current employer name, product, ticker, client or figure, and no data from his job.
+5. **No employer data.** Show no present employer name, product, ticker, client or figure, and no data from his job.
 6. **Domain copy.** In a regulated product, the domain skill decides what a screen may show. Inside a project that has its own skills, load the project skill that owns the screen's area and the project's veto skill, as the project's skill map lists them. For example, no yield rate appears before a licence.
 7. **House text.** UI copy follows house-style: no em or en dashes, ranges as X to Y, and dates DD-MM-YYYY with the time zone named.
 8. **Offline page.** Inline CSS, inline SVG icons, system fonts with Arial first (the container has no Inter or Helvetica; Arial resolves to Liberation Sans, a bare sans-serif to DejaVu Sans, which looks dated). Load no CDN script, web font or remote image.
@@ -182,7 +182,7 @@ function figure(B, png, caption) {                         // png rendered at 2x
 
 ## Host and project prerequisites
 
-Inspect the actual browser, rendering tools, fonts, document helpers and delivery route before relying on them. Tool paths, versions and prior render results are not supplied by this package. Use task-selected colors and verify the current artifact at representative sizes.
+Inspect the actual browser, rendering tools, fonts, document helpers and delivery route before relying on them. Tool paths, versions and prior render results are not supplied by this package. Use task-selected colors and verify the latest artifact at representative sizes.
 
 Pairs with:
 * doc-style, for the document and verify.sh.

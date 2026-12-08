@@ -36,7 +36,7 @@ Owns any contract document in hand, his or the other side's: reading it, checkin
 
 Build it before touching the file. Sources, newest first: every counterparty reply, the signed LOI or term sheet, agreed messages.
 
-| # | Clause | Current text, verbatim | New text, verbatim | Status: agreed, refused, unanswered | Source: who, when |
+| # | Clause | Existing text, verbatim | New text, verbatim | Status: agreed, refused, unanswered | Source: who, when |
 |---|---|---|---|---|---|
 
 Before a row is applied, name anything the old text did that the new text drops, and any clause that relied on it (a clawback, a cross-reference, a defined term). Flag it in one line; apply the row anyway if it is agreed.
@@ -114,6 +114,6 @@ Replace the whole sub-clause when the old text is garbled; otherwise change the 
 
 ## Host and project prerequisites
 
-Obtain readable original document bytes through the current supported file route. Inspect actual fonts and conversion behavior; verify final pagination and signature layout. Review jurisdiction-specific reference dates before relying on them. Keep each contract ledger and version history in its own authorized project records. No personal contract or live negotiation is supplied by this package.
+Obtain readable original document bytes through the supported file route. Inspect actual fonts and conversion behavior; verify final pagination and signature layout. Review jurisdiction-specific reference dates before relying on them. Keep each contract ledger and version history in its own authorized project records. No personal contract or live negotiation is supplied by this package.
 
 Pairs with docx for validation and mechanics beyond `amend.py`, deal-desk for positions and new deal paper, cold-read for the scoped blind check, wealth-desk for the money behind a property contract, my-writing-style and house-style for messages to the counterparty, and memory-keeper for the contract record.

@@ -1,0 +1,44 @@
+[
+  {
+    "type": "qualify-remittance",
+    "date": "2026-04-10",
+    "line": "ADV-101",
+    "action": "accept",
+    "reason": "Confirmed the explicit invoice on the synthetic advice.",
+    "settlement": "R-101",
+    "allocations": [
+      {
+        "id": "A-104",
+        "invoice": "I-102",
+        "amount": "10"
+      }
+    ]
+  },
+  {
+    "type": "qualify-remittance",
+    "date": "2026-04-10",
+    "line": "ADV-102",
+    "action": "accept",
+    "reason": "The fixture operator confirmed the split against the two references.",
+    "settlement": "R-102",
+    "allocations": [
+      {
+        "id": "A-105",
+        "invoice": "I-101",
+        "amount": "8"
+      },
+      {
+        "id": "A-106",
+        "invoice": "I-102",
+        "amount": "7"
+      }
+    ]
+  },
+  {
+    "type": "qualify-remittance",
+    "date": "2026-04-10",
+    "line": "ADV-201",
+    "action": "defer",
+    "reason": "Original cash evidence is missing from the fixture ledger."
+  }
+]

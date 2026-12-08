@@ -9,7 +9,7 @@ The loop for work that cannot afford to be mediocre or wrong, in two modes. Refe
 
 ## Host capability boundary
 
-The portable method does not require source-platform storage or orchestration. On OpenAI, read `../../setup/host-adapters/openai.md` when using the kit; staged packages carry `references/blitz-host-adapter.md`. Preserve the current host-adapted save/install path. Knowledge stores, suite records and host router references are optional configured routes, not access or write authority. Use the already authorized task log/register if present; otherwise return findings with the candidate and state the missing external write. An unavailable orchestrator uses verified native delegation or a disclosed independence gap. Dated source-account assumptions never prove installation here.
+The portable method does not require source-platform storage or orchestration. On OpenAI, read `../../setup/host-adapters/openai.md` when using the kit; staged packages carry `references/blitz-host-adapter.md`. Preserve the active host-adapted save/install path. Knowledge stores, suite records and host router references are optional configured routes, not access or write authority. Use the already authorized task log/register if present; otherwise return findings with the candidate and state the missing external write. An unavailable orchestrator uses verified native delegation or a disclosed independence gap. Dated source-account assumptions never prove installation here.
 
 ## Why a reference beats a rubric
 
@@ -23,7 +23,7 @@ Verification mode is the deliberate exception: its bar is statable (`research-pr
 
 Reference mode runs only when all four hold.
 
-1. **A named reference exists and is out of reach.** A specific shipped artifact, inspectable, not a category and not a style name. "Linear's settings page" passes. "Good design" does not. Neither does a house aesthetic: "the Higgsfield look" is a style `frontend-taste` already encodes in its cinematic reference file. It becomes a reference only when a particular shipped page is named and the current build is failing to match it; then the loop drives and the domain skill supplies.
+1. **A named reference exists and is out of reach.** A specific shipped artifact, inspectable, not a category and not a style name. "Linear's settings page" passes. "Good design" does not. Neither does a house aesthetic: "the Higgsfield look" is a style `frontend-taste` already encodes in its cinematic reference file. It becomes a reference only when a particular shipped page is named and the latest build is failing to match it; then the loop drives and the domain skill supplies.
 2. **The bar is not statable in advance.** If you can write three quotable criteria for a finished artifact, run `cold-read` instead.
 3. **The build is unfinished.** This drives generation. Once the artifact is done, the loop that applies is `cold-read`.
 4. **You will actually keep pressing.** Starting the loop and accepting round one is worse than not starting, because you paid fan-out prices for a single draft.
@@ -43,7 +43,7 @@ Two levels. Light is the default; spend follows consequence, not effort.
 | Formation | Fields | When | Cost anchor |
 |---|---|---|---|
 | Light | One builder or the drafting session itself, one isolated critic or verifier, one judge when the build is ready to ship | Default, and where every unprompted run starts | 100k to 150k tokens, estimated |
-| Full | Builder or verifier per area or claim cluster, isolated critic, 2 to 3 judge panel or verifier quorum | the owner says full gauntlet; a prompted job passes the stakes test; or a light round ends with a blocker open | Estimate the current run from its scope and available model pricing; record actual usage only in the authorized task receipt |
+| Full | Builder or verifier per area or claim cluster, isolated critic, 2 to 3 judge panel or verifier quorum | the owner says full gauntlet; a prompted job passes the stakes test; or a light round ends with a blocker open | Estimate this run from its scope and available model pricing; record actual usage only in the authorized task receipt |
 
 Unprompted runs start light, whatever the stakes. A prompted job that passes the stakes test runs full whatever the area count: two claim clusters still get one verifier each. His word overrides either way. A loop may drop to light for a cleanup round; it never climbs silently, and names each escalation and its reason in one line. Unattended, the written ceiling stays the brake.
 
@@ -53,7 +53,7 @@ Both modes: pin the model on every seat and check the model each agent actually 
 
 ### 1. Name the reference before building
 
-Out loud, in writing, before a line is generated. The reference has to be one the owner is not currently clearing, because a reference you already match sets the bar at your own default and the loop returns nothing.
+Out loud, in writing, before a line is generated. The reference has to be one the owner is not yet clearing, because a reference you already match sets the bar at your own default and the loop returns nothing.
 
 Capture five things: the reference, the single property being matched (not all of them), how a judge will see it, the formation and why, and the ceiling in rounds or tokens that step 6 will hold. A reference nobody can show the critic is a reference the critic will invent.
 
@@ -128,6 +128,6 @@ One line at the moment the loop stops: mode, formation, artifact, reference or c
 
 ## Host and project prerequisites
 
-Start with the stated stakes and available verification capabilities. Optional data or orchestration services require current authorized access. Keep the light default and disclose any independence or evidence gap; prior routing observations are not evidence for this host.
+Start with the stated stakes and available verification capabilities. Optional data or orchestration services require contributing authorized access. Keep the light default and disclose any independence or evidence gap; prior routing observations are not evidence for this host.
 
 Pairs with `research-protocol` for the method verification mode enforces, `cold-read` as the closing pass once work ships, `orchestrator` for seating, `house-style` for the prose bar, and `frontend-taste` or `pitch-architect` for the domain reference.

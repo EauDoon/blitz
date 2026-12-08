@@ -1,6 +1,6 @@
 # Start with Blitz
 
-**Minimum Viable Company kit**
+**Minimum Viable Initiative kit**
 
 Listen, collect, sprint.<br>
 Reduce cycle time.
@@ -69,6 +69,8 @@ python -B Blitz/setup/company.py cash company-practice/company-cash.csv
 
 Blank inputs intentionally produce **incomplete**, exit 2. Unknown is not zero. The command calculates supplied commercial cash inputs; it does not verify their truth or prove readiness. Departments should not enter allocations as customer receipts. See the [release guide](setup/release-guide.md) for complete examples, exit codes and limitations.
 
+For either route, the optional [capacity command](setup/delivery-capacity.md) checks supplied delivery hours across shared resources, due periods and dependencies. Run the synthetic example with `python -B Blitz/setup/company.py capacity Blitz/examples/company/delivery-plan.json`. It reports conflicts and unknowns without assigning staff or changing the plan. This tool is available in the updated source kit, not the original tagged archive.
+
 ## Use an assistant with explicit sources
 
 For the first practice run, request a draft only; do not send or schedule it.
@@ -90,7 +92,7 @@ Save only to [authorized working directory], preserve existing records, then
 reopen the result and identify the next permitted action and unresolved gaps.
 ```
 
-Close and reopen your work. Another authorized operator should recover the offer/service, owner, evidence, obligations, next action and stop conditions. Test one real scoped cycle before claiming a demonstrated MVC; test repetition before expansion. Here autoscale means repeat and expand with evidence, capacity and authority, not autonomous infrastructure scaling.
+Close and reopen your work. Another authorized operator should recover the offer/service, owner, evidence, obligations, next action and stop conditions. Test one real scoped cycle before claiming a demonstrated MVI; test repetition before expansion. Here autoscale means repeat and expand with evidence, capacity and authority, not autonomous infrastructure scaling.
 
 ## When you need more
 

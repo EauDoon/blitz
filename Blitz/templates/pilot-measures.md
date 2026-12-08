@@ -12,7 +12,7 @@ Fill one copy at the end of each Blitz. Compute every time and ratio in code fro
 | Rework by reason | Revision rounds by cause: new decision, stale source, missing input, defect | | |
 | Routing recall | Expected skill loads observed, as a share of expected loads | | |
 | Unnecessary routing | Loads observed where no load was expected | | |
-| Context consistency | Artifacts that name the current file 03 version, as a share of live artifacts | | |
+| Context consistency | Artifacts that name the latest file 03 version, as a share of live artifacts | | |
 | Recovery time | Failure to resumed work in the recovery drill | | |
 | Active, waiting and blocked time | Hours of each across the run | | |
 | Clock result | Each stage mark against its target; misses with cause | | |

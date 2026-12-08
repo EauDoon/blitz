@@ -21,7 +21,7 @@ Resolve blank handling fields before collecting or sharing capture. Recording re
 Use when the call tests a commercial assumption. Put selected questions into the existing Questions field; this is not an extra required form. See the [customer-discovery guide](../profiles/customer-discovery.md).
 
 * **Recent episode:** When did this last happen? Walk me through what you did and what happened next.
-* **Current alternative:** What do you use today, including manual work or doing nothing? What have you tried or paid for, and when?
+* **Existing alternative:** What do you use today, including manual work or doing nothing? What have you tried or paid for, and when?
 * **Cost and consequence:** What money and staff time did that episode consume? What happens if you leave it unresolved? Record currency, period and whether each figure is reported, evidenced or estimated.
 * **Buying path:** Who uses the result, pays, approves and accepts it? What budget, procurement, security or switching constraints matter for this buyer?
 * **Separate offer test:** After discovery, if within the call's authority, present one bounded offer and exact price/terms. Ask for a specific next commitment and capture the response and stated reason. Use the [experiment card](experiment-card.md); do not infer that a request for a paid pilot is payment.

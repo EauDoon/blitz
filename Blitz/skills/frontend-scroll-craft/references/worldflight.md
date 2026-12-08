@@ -104,7 +104,7 @@ mismatched cut.
 up from 0 to 1 while the outgoing leg holds at full strength underneath it, and
 the outgoing leg only drops to zero once it is completely covered. Fading both
 sides at once puts the page ground through the middle of every seam, which reads
-as a flash, and it is the obvious implementation. z-index favours the current
+as a flash, and it is the obvious implementation. z-index favours the active
 leg (120) over the rest (100 + opacity × 10).
 
 Each side of the band is half a seam width, so each leg holds its seam frame for
@@ -148,7 +148,7 @@ though the page looks fine.
 
 ## 5. The route rail
 
-The engine publishes the current leg index as `--sc-seg` and its local progress
+The engine publishes the active leg index as `--sc-seg` and its local progress
 as `--sc-segp`, on the mode root and on `:root`, and fires a `sc:waypoint`
 CustomEvent (bubbling, `detail: { index, count, label, el, progress }`) whenever
 the leg changes.

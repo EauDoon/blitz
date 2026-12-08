@@ -252,7 +252,7 @@ class PublicationChecks(unittest.TestCase):
             (root / "fixture.txt").write_text("gh" + "p_" + "a" * 36, encoding="utf-8")
             git("add", "fixture.txt")
             git("-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "Synthetic fixture")
-            (root / "fixture.txt").write_text("clean current bytes", encoding="utf-8")
+            (root / "fixture.txt").write_text("clean latest bytes", encoding="utf-8")
             git("add", "fixture.txt")
             git("-c", "commit.gpgsign=false", "commit", "--quiet", "-m", "Remove synthetic token")
             report = scanner.scan(root)

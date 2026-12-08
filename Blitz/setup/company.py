@@ -49,10 +49,16 @@ LIMITS = (
 
 def read_local(raw):
     path = guard_local_path(raw)
-    require(path.is_file() and stat.S_ISREG(path.stat().st_mode), "input is not a regular file")
-    require(path.stat().st_size <= MAX_INPUT_BYTES, "input exceeds 2 MiB")
-    with path.open("rb") as stream:
-        data = stream.read(MAX_INPUT_BYTES + 1)
+    flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+    fd = os.open(path, flags)
+    try:
+        info = os.fstat(fd)
+        require(stat.S_ISREG(info.st_mode), "input is not a regular file")
+        require(info.st_size <= MAX_INPUT_BYTES, "input exceeds 2 MiB")
+        with os.fdopen(fd, "rb", closefd=False) as stream:
+            data = stream.read(MAX_INPUT_BYTES + 1)
+    finally:
+        os.close(fd)
     require(len(data) <= MAX_INPUT_BYTES, "input exceeds 2 MiB")
     return data
 
@@ -264,6 +270,11 @@ def decimal_string(value):
 def forecast(raw_input):
     data = read_local(raw_input)
     rows = parse_rows(data)
+    return calculate_rows(rows, hashlib.sha256(data).hexdigest())
+
+
+def calculate_rows(rows, input_sha256):
+    """Calculate parsed rows without mutating them; shared by scenario analysis."""
     periods, previous_close = [], None
     with localcontext() as context:
         context.prec = 64
@@ -329,7 +340,7 @@ def forecast(raw_input):
     return {
         "result": "complete" if all(p["result"] == "complete" for p in periods) else "incomplete",
         "evidence_status": "calculated_from_supplied_unverified_inputs",
-        "input_sha256": hashlib.sha256(data).hexdigest(),
+        "input_sha256": input_sha256,
         "currency": next((p["currency"] for p in periods if p["currency"]), None),
         "forecast_horizon_periods": len(periods), "period_order": "as_supplied",
         "cash_observations_complete": complete_cash,
@@ -358,9 +369,33 @@ def main(argv=None):
     init.add_argument("--owner", required=True)
     cash = commands.add_parser("cash", help="calculate a supplied CSV forecast; blank means unknown")
     cash.add_argument("input")
+    stress = commands.add_parser("stress", help="compare a forecast with local cash scenarios")
+    stress.add_argument("input")
+    stress.add_argument("--scenarios", required=True, help="scenario JSON; see cash-scenarios.md")
+    capacity = commands.add_parser("capacity", help="assess a supplied delivery resource plan")
+    capacity.add_argument("input", help="plan JSON; see delivery-capacity.md")
+    ar = commands.add_parser("receivables", help="reconcile a supplied local invoice ledger by currency")
+    ar.add_argument("input", help="ledger JSON; see receivables.md")
+    ar.add_argument("--as-of", required=True, help="inclusive YYYY-MM-DD cutoff")
+    from ar_cli import add_parser, run as run_ar
+    add_parser(commands)
     args = parser.parse_args(argv)
     try:
-        result = initialize(args.out, args.name, args.owner) if args.command == "init" else forecast(args.input)
+        if args.command == "ar":
+            result = run_ar(args)
+        elif args.command == "init":
+            result = initialize(args.out, args.name, args.owner)
+        elif args.command == "receivables":
+            from receivables import assess
+            result = assess(args.input, args.as_of)
+        elif args.command == "stress":
+            from cash_scenarios import compare
+            result = compare(args.input, args.scenarios)
+        elif args.command == "capacity":
+            from delivery_capacity import assess
+            result = assess(args.input)
+        else:
+            result = forecast(args.input)
     except (OSError, ValueError, UnicodeError, csv.Error) as exc:
         result = {"result": "error", "errors": [str(exc)]}
         if getattr(exc, "cleanup_warning", None):

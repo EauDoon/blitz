@@ -53,7 +53,7 @@ Calm, editorial, Linear style and trust first pages stay near static and airy, o
 
 ## 3. Canvas and theme, the scoping rule
 
-Choose the appearance from the current brief and the accessibility requirements; no personal default overrides that choice.
+Choose the appearance from the design brief and the accessibility requirements; no personal default overrides that choice.
 
 | Surface | Canvas |
 |---|---|
@@ -161,7 +161,7 @@ Even a minimalist page needs 2 to 3 real images. A pure text page is incomplete 
 
 **Icons.** Phosphor, HugeIcons, Radix or Tabler. Lucide only on explicit request or existing dependency. One family per project, one global `strokeWidth`. Never hand roll icon paths.
 
-**Components and templates.** Before building a pattern from scratch, check 21st.dev (`21st.dev/community/templates`) for a hand built version of it: React and Next.js, mostly shadcn and Tailwind, free tier plus paid templates (read current pricing before quoting it). Use it as reference or as the base, then apply the locks in section 6 so it does not ship in default state. Never leave shadcn defaults untouched.
+**Components and templates.** Before building a pattern from scratch, check 21st.dev (`21st.dev/community/templates`) for a hand built version of it: React and Next.js, mostly shadcn and Tailwind, free tier plus paid templates (read up-to-date pricing before quoting it). Use it as reference or as the base, then apply the locks in section 6 so it does not ship in default state. Never leave shadcn defaults untouched.
 
 **Emoji.** Off by default in code, markup and visible text. Icon glyphs instead.
 

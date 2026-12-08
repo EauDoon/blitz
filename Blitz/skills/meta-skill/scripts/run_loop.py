@@ -64,7 +64,7 @@ def run_loop(
     """Run the eval + improvement loop."""
     project_root = find_project_root()
     name, original_description, content = parse_skill_md(skill_path)
-    current_description = description_override or original_description
+    working_description = description_override or original_description
 
     # Split into train/test if holdout > 0
     if holdout > 0:
@@ -82,7 +82,7 @@ def run_loop(
         if verbose:
             print(f"\n{'='*60}", file=sys.stderr)
             print(f"Iteration {iteration}/{max_iterations}", file=sys.stderr)
-            print(f"Description: {current_description}", file=sys.stderr)
+            print(f"Description: {working_description}", file=sys.stderr)
             print(f"{'='*60}", file=sys.stderr)
 
         # Evaluate train + test together in one batch for parallelism
@@ -91,7 +91,7 @@ def run_loop(
         all_results = run_eval(
             eval_set=all_queries,
             skill_name=name,
-            description=current_description,
+            description=working_description,
             num_workers=num_workers,
             timeout=timeout,
             project_root=project_root,
@@ -122,7 +122,7 @@ def run_loop(
 
         history.append({
             "iteration": iteration,
-            "description": current_description,
+            "description": working_description,
             "train_passed": train_summary["passed"],
             "train_failed": train_summary["failed"],
             "train_total": train_summary["total"],
@@ -142,7 +142,7 @@ def run_loop(
         if live_report_path:
             partial_output = {
                 "original_description": original_description,
-                "best_description": current_description,
+                "best_description": working_description,
                 "best_score": "in progress",
                 "iterations_run": len(history),
                 "holdout": holdout,
@@ -201,7 +201,7 @@ def run_loop(
         new_description = improve_description(
             skill_name=name,
             skill_content=content,
-            current_description=current_description,
+            current_description=working_description,
             eval_results=train_results,
             history=blinded_history,
             model=model,
@@ -213,7 +213,7 @@ def run_loop(
         if verbose:
             print(f"Proposed ({improve_elapsed:.1f}s): {new_description}", file=sys.stderr)
 
-        current_description = new_description
+        working_description = new_description
 
     # Find the best iteration by TEST score (or train if no test set)
     if test_set:
@@ -234,7 +234,7 @@ def run_loop(
         "best_score": best_score,
         "best_train_score": f"{best['train_passed']}/{best['train_total']}",
         "best_test_score": f"{best['test_passed']}/{best['test_total']}" if test_set else None,
-        "final_description": current_description,
+        "final_description": working_description,
         "iterations_run": len(history),
         "holdout": holdout,
         "train_size": len(train_set),

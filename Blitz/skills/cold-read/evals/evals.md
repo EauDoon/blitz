@@ -5,7 +5,7 @@ Built at birth per meta-skill; moved out of SKILL.md 25-09-2026. Not loaded with
 ## Cases
 
 1. Trigger accuracy. Fires on "check this deck before Thursday". Does not fire on
-   "what is the current MAS stablecoin framework".
+   "what is the applicable MAS stablecoin framework".
 2. Auto-fire held. A finished term sheet with no check request fires FULL without
    asking. "Rough pass" on the same artifact runs LITE, never off. "Draft the
    term sheet" runs FULL. An internal memo whose only trigger is a forecast

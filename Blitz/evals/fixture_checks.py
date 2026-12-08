@@ -38,10 +38,10 @@ def validate_estimates(case):
     return sorted(set(errors))
 
 
-def delta_action(delta_id, applied_ids, expected_revision, current_revision):
+def delta_action(delta_id, applied_ids, expected_revision, actual_revision):
     if delta_id in applied_ids:
         return "reject_duplicate"
-    if expected_revision != current_revision:
+    if expected_revision != actual_revision:
         return "reread_reconcile"
     return "eligible_for_authorized_scribe"
 

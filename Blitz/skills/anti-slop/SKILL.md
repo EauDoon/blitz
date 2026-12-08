@@ -5,7 +5,7 @@ description: 'Pattern pass on prose he publishes, sends or signs, and the scored
 
 # Anti-slop
 
-Two layers. Part 1, the floor, is this file and runs on prose the owner will publish, send or sign. Part 2, the post pass, lives in `references/post-pass.md`: read it and run it in full on any X or LinkedIn post, quote tweet or reply. The posting skills call it last. Chat replies to the owner follow the current account instructions, not this skill.
+Two layers. Part 1, the floor, is this file and runs on prose the owner will publish, send or sign. Part 2, the post pass, lives in `references/post-pass.md`: read it and run it in full on any X or LinkedIn post, quote tweet or reply. The posting skills call it last. Chat replies to the owner follow the active account instructions, not this skill.
 
 The other three writing lanes: `house-style` holds the mechanics and the one canonical banned-word list, `my-writing-style` holds the voice and the STE caps, and `write-with-pyramid` sets argument structure.
 
@@ -40,7 +40,7 @@ Three rules differ from the upstream skill (history in `references/history.md`).
 
 - **rewrite** (default): flag, return the clean version, show what changed and why.
 - **detect**: flag only, grouped P0 / P1 / P2. No rewriting. Use on published text, on someone else's draft, or when the owner asks whether something reads like AI.
-- **ingest**: the owner pastes slop, or a session catches its own. Name the mechanism that generates it, write the replacement, then record it only in the current user's explicitly authorized project log, respecting the boundary in `references/history.md`. When the surface is social, add the recurrence count and the gate that should have caught it to the corpus entry.
+- **ingest**: the owner pastes slop, or a session catches its own. Name the mechanism that generates it, write the replacement, then record it only in the requesting user's explicitly authorized project log, respecting the boundary in `references/history.md`. When the surface is social, add the recurrence count and the gate that should have caught it to the corpus entry.
 
 Never declare a text AI-written. A named pattern is checkable evidence. An authorship claim is a guess.
 

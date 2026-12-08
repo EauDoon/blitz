@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "statement_sha256": "2505e1a179811d3639b238b5db6fd71993d4a16a7e439e0b25874fa91b49085e",
+  "payouts_sha256": "6c454f1558653a2a80323a16e846da3d1daeb217a7ef6b9c6c53c6a04f64514e",
+  "decisions": [
+    {
+      "reference": "Processor Deposit April Seven",
+      "action": "payout",
+      "payout": "Batch April Seven",
+      "reason": "Two fixture payment items tie to the deposited net.",
+      "evidence": "processor payout register and local receipt records"
+    }
+  ]
+}
