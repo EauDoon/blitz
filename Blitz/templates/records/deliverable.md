@@ -10,5 +10,5 @@
 | Production state | queued, in progress, blocked, prepared, delivered, superseded, withdrawn |
 | Verification state | not started, checked with named limits, passed, failed with findings |
 | Authority state | within existing authorization, decision needed, approved for a named action |
-| Freshness | current for snapshot X, or stale because of change Y |
+| Freshness | valid for snapshot X, or stale because of change Y |
 | Rollback pointer | Previous canonical version |

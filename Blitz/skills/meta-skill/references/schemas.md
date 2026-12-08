@@ -81,7 +81,7 @@ Tracks version progression in Improve mode. Located at workspace root.
 - `iterations[].parent`: Parent version this was derived from
 - `iterations[].expectation_pass_rate`: Pass rate from grading
 - `iterations[].grading_result`: "baseline", "won", "lost", or "tie"
-- `iterations[].is_current_best`: Whether this is the current best version
+- `iterations[].is_current_best`: Whether this is the best-performing version
 
 ---
 

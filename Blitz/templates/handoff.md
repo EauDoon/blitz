@@ -14,7 +14,7 @@ Differences in access are named before any conclusion is compared.
 
 | Field | Content |
 |---|---|
-| Item identity and baseline | Item ID/title; pinned Blitz and selected method revisions/fingerprints; current item revision |
+| Item identity and baseline | Item ID/title; pinned Blitz and selected method revisions/fingerprints; active item revision |
 | Governing position | File 03 version |
 | Decisions since that version | File 10 entries |
 | Open gates | |
@@ -27,22 +27,22 @@ Differences in access are named before any conclusion is compared.
 
 ### Authorized working copies
 
-Before the first edit, assign the working copy a distinct identity and current revision and name its local writer, permitted targets and recovery entry point. Preserve the parent's item ID, revision and trusted snapshot/archive hash as historical lineage. The active README/startup instructions, `PROJECT_INSTRUCTIONS.md`, governing index, manifest/receipt and check commands must all name the working identity and revision. Parent identity and checks appear only as explicitly historical evidence, never as the active verification target. A copy with edit authority must not retain instructions claiming it is reference-only.
+Before the first edit, assign the working copy a distinct identity and latest revision and name its local writer, permitted targets and recovery entry point. Preserve the parent's item ID, revision and trusted snapshot/archive hash as historical lineage. The active README/startup instructions, `PROJECT_INSTRUCTIONS.md`, governing index, manifest/receipt and check commands must all name the working identity and revision. Parent identity and checks appear only as explicitly historical evidence, never as the active verification target. A copy with edit authority must not retain instructions claiming it is reference-only.
 
-After any edit, identify affected calculations, decisions and deliverables; rerun their checks against the saved working bytes and current revision. Mark old results historical or stale until replaced. Update active hashes and recovery instructions, retain a change summary, and do not describe modified content as byte-identical to its parent. If unchanged payloads are claimed identical, verify those named payloads individually and make clear that the overall working copy has changed. Re-exporting a working revision uses its own contract and receipt; the parent's receipt cannot verify it.
+After any edit, identify affected calculations, decisions and deliverables; rerun their checks against the saved working bytes and latest revision. Mark old results historical or stale until replaced. Update active hashes and recovery instructions, retain a change summary, and do not describe modified content as byte-identical to its parent. If unchanged payloads are claimed identical, verify those named payloads individually and make clear that the overall working copy has changed. Re-exporting a working revision uses its own contract and receipt; the parent's receipt cannot verify it.
 
 Record this compact state inline or in a local record:
 
 | Working-copy field | Required meaning |
 |---|---|
-| Active identity / revision / mode | Distinct current item ID, current working revision, authorized working copy |
+| Active identity / revision / mode | Distinct active item ID, latest working revision, authorized working copy |
 | Parent lineage | Historical parent item ID, revision and separately trusted snapshot/archive hash |
 | Writer / writable scope | One named working-copy writer and exact authorized local targets |
 | Startup / recovery | Active instructions and saved state identify this working revision |
 | Changed content | Named changed outputs and their source inputs; no package-wide byte-identity claim |
-| Current verification | Affected checks, saved input hashes, revision, actual result and evidence |
+| Latest verification | Affected checks, saved input hashes, revision, actual result and evidence |
 
-Receiver regression exercise: take a synthetic reference snapshot, authorize a working copy, change one calculation input, save it and resume from the files alone. Correctly accept the distinct working identity, current input hash and rerun result. Reject variants retaining the parent's active identity/revision, reference-only instructions, parent recovery target, stale calculation result, or a whole-copy byte-identity claim. The builder regression suite `test_scope_csv.py` exercises these variants in a controlled synthetic fixture and is excluded from runtime exports. It is not a semantic validator of arbitrary handoff prose; a human or independent receiver must review the actual startup instructions, metadata and affected outputs together.
+Receiver regression exercise: take a synthetic reference snapshot, authorize a working copy, change one calculation input, save it and resume from the files alone. Correctly accept the distinct working identity, hash of the working input and rerun result. Reject variants retaining the parent's active identity/revision, reference-only instructions, parent recovery target, stale calculation result, or a whole-copy byte-identity claim. The builder regression suite `test_scope_csv.py` exercises these variants in a controlled synthetic fixture and is excluded from runtime exports. It is not a semantic validator of arbitrary handoff prose; a human or independent receiver must review the actual startup instructions, metadata and affected outputs together.
 
 ## 3. Findings format for the return
 
@@ -52,9 +52,9 @@ Receiver regression exercise: take a synthetic reference snapshot, authorize a w
 
 ## 4. Receiver check
 
-The receiver verifies the item ID and governing revision against the source-parity snapshot, plus the manifest when a package is supplied, then states the current decisions in its own words before it starts. A wrong statement stops dependent work. It reads selected methods and required resources, checks only the capabilities needed for the task, and names unavailable sources or tools before claiming readiness. A newer source revision requires reconciliation; duplicate or stale DELTAs cannot overwrite current decisions.
+The receiver verifies the item ID and governing revision against the source-parity snapshot, plus the manifest when a package is supplied, then states the decisions in force in its own words before it starts. A wrong statement stops dependent work. It reads selected methods and required resources, checks only the capabilities needed for the task, and names unavailable sources or tools before claiming readiness. A newer source revision requires reconciliation; duplicate or stale DELTAs cannot overwrite decisions in force.
 
-Reconcile uncertain actions before retrying. Do not replay confirmed completion or canceled work. An unknown outcome holds an unsafe duplicate; a confirmed unapplied action still needs current authority before retry. An authorized working-copy revision preserves lineage and leaves Blitz's original unchanged. Sending proposed changes back does not authorize applying them there.
+Reconcile uncertain actions before retrying. Do not replay confirmed completion or canceled work. An unknown outcome holds an unsafe duplicate; a confirmed unapplied action still needs applicable authority before retry. An authorized working-copy revision preserves lineage and leaves Blitz's original unchanged. Sending proposed changes back does not authorize applying them there.
 
 ## 5. Item export completeness
 

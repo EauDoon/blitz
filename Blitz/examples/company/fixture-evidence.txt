@@ -1,0 +1,18 @@
+Synthetic collection-workspace evidence. All names, records, and amounts are fictional.
+
+Stub Five
+Date: 2026-04-05
+Clearing statement reference: Deposit Batch Five
+Book receipt: R-102
+Unit and face: USD 15
+Customer alias: Juniper Fixture
+
+Transfer
+Date: 2026-04-02
+Statement reference: Fixture Transfer
+Nature: transfer between the fixture's own simulated balances; unrelated to receivables.
+
+Fee
+Date: 2026-04-07
+Statement reference: Fixture Service Fee
+Nature: simulated statement service charge; unrelated to a booked customer receipt.

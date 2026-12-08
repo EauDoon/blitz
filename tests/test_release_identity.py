@@ -12,7 +12,7 @@ identity = module("check_identity")
 
 
 class IdentityChecks(unittest.TestCase):
-    def test_current_source_has_only_standalone_identity(self):
+    def test_checked_out_source_has_only_standalone_identity(self):
         report = identity.scan(ROOT)
         self.assertEqual(report["findings"], [])
         # Pixels are reviewed independently; only the exact pinned artwork is allowed.

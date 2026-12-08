@@ -10,7 +10,7 @@ Start with a focused look at alternatives where it helps that decision: competin
 
 ## Learn from recent behavior
 
-Use selected [call-card prompts](../templates/call-card.md#optional-customer-discovery-prompts). Ask for a recent episode, the current workaround, past attempts/purchases, cost, consequence of inaction and the buying path. Explore the person's workflow before presenting the proposed solution. A hypothetical willingness answer remains stated intent; it is not an observed purchase.
+Use selected [call-card prompts](../templates/call-card.md#optional-customer-discovery-prompts). Ask for a recent episode, the existing workaround, past attempts/purchases, cost, consequence of inaction and the buying path. Explore the person's workflow before presenting the proposed solution. A hypothetical willingness answer remains stated intent; it is not an observed purchase.
 
 Existing spending can show that a problem matters, but it is not an entry requirement. Internal labor, delays and losses can matter without a software budget. Keep cash spending, estimated labor value and other consequences separate. Record currency, time period, frequency and assumptions. Do not add an all-in cost to its included components, treat unknowns as zero, or describe saved staff hours as cash savings without evidence of reduced spending. Verify decision-changing figures proportionately; early discovery need not become an invoice audit.
 

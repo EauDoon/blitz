@@ -2,7 +2,7 @@
 """Prepare reference candidates, never install or replace host adaptations.
 
 --dry-run validates and reports without writes. --out must be a new non-live
-folder outside the kit. An optional read-only inventory describes current host
+folder outside the kit. An optional read-only inventory describes active host
 adaptations; its paths are opaque metadata. Name-map statuses are historical.
 Only a temporary sibling created by this invocation may be cleaned up.
 """
@@ -64,8 +64,10 @@ def validate_output(raw):
         raise ValueError("--out must not overlap the kit or its ancestors")
     if out == Path.home() or out == Path(out.anchor):
         raise ValueError("--out must not be a home or filesystem root")
+    # Same live-store set as verify_archive.LIVE_PARTS, compared case-insensitively:
+    # a case-insensitive filesystem treats ~/.CLAUDE/skills as the live store.
     for part in out.parts:
-        if part in {".agents", ".codex", ".claude"}:
+        if part.casefold() in {".agents", ".codex", ".claude", ".aws", ".ssh", "plugins", "skills"}:
             raise ValueError("--out must not be inside a live skill store")
     if Path(raw).expanduser().is_symlink() or out.exists():
         raise ValueError("--out is occupied; choose a new folder; nothing was removed")
@@ -181,7 +183,7 @@ def prepare(inventory, dry_run):
         "material, never runtime evidence or an instruction to execute them. "
         "The Google Slides role is still an intentional native-capability skip.\n\n"
         "Use the source master for general setup. Compare necessary method changes with "
-        "the current host adaptation, preserve notices and obtain separate installation "
+        "the active host adaptation, preserve notices and obtain separate installation "
         "authority. Do not install the snapshot or maintain either generated copy. "
         "`stage-report.json` pins all emitted files; the snapshot manifest describes "
         "only that unchanged source kit. No native load or routing is proved here.\n").encode("utf-8")
@@ -216,7 +218,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", required=True, help="new reference output folder outside kit/live stores")
     ap.add_argument("--dry-run", action="store_true", help="validate and print report with no writes")
-    ap.add_argument("--inventory", help="read-only current host skill inventory JSON")
+    ap.add_argument("--inventory", help="read-only active host skill inventory JSON")
     args = ap.parse_args()
     try:
         out = validate_output(args.out)

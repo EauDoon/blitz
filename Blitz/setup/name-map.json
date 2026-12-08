@@ -1,5 +1,5 @@
 {
-  "note": "Portable role suggestions only. Every current host installation requires a fresh authorized read-only inventory; no account roster is included.",
+  "note": "Portable role suggestions only. Every active host installation requires a fresh authorized read-only inventory; no account roster is included.",
   "skills": {
     "doc-style": {
       "status": "same",

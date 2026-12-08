@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "source": "April synthetic advice",
+  "date": "2026-04-09",
+  "lines": [
+    {
+      "id": "ADV-101",
+      "reference": "LINE-011",
+      "customer": "Juniper Fixture",
+      "currency": "USD",
+      "received": "2026-04-01",
+      "amount": "60",
+      "invoices": [
+        "I-102"
+      ]
+    },
+    {
+      "id": "ADV-102",
+      "reference": "LINE-012",
+      "customer": "Juniper Fixture",
+      "currency": "USD",
+      "received": "2026-04-05",
+      "amount": "15",
+      "invoices": [
+        "I-101",
+        "I-102"
+      ]
+    },
+    {
+      "id": "ADV-201",
+      "reference": "LINE-013",
+      "customer": "Alder Fixture",
+      "currency": "EUR",
+      "received": "2026-04-08",
+      "amount": "9",
+      "invoices": []
+    }
+  ]
+}

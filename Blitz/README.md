@@ -1,11 +1,11 @@
 # Blitz v2.1OAI-r1
 
-**Minimum Viable Company kit**
+**Minimum Viable Initiative kit**
 
 Listen, collect, sprint.  
 Reduce cycle time.
 
-Blitz helps founders and small teams quickly establish a minimum viable company (MVC) or internal department. It connects an initial idea to a bounded offer or service, evidence, delivery and an accountable owner. Work directly with an editor and the records, or use an LLM with readable sources and appropriate attached tools.
+Blitz helps founders and small teams quickly establish a minimum viable initiative (MVI) or internal department. It connects an initial idea to a bounded offer or service, evidence, delivery and an accountable owner. Work directly with an editor and the records, or use an LLM with readable sources and appropriate attached tools.
 
 Target an operating baseline in one or two days when scope, inputs, people and permissions allow. Demonstrate one delivered and accepted cycle, reconcile its exchange or resource use, and establish a feasible next cycle with an accountable owner. Actual evidence governs readiness; longer delivery or approval cycles take longer. A folder or plan is preparation. The kit guarantees no ARR, repeat demand, profitability or product-market fit.
 
@@ -41,7 +41,7 @@ Keep the four core 00/03/09/10 records when continuation needs them, with one ca
 
 `setup/company.py` initializes local company-oriented drafts and computes a commercial cash forecast. It has no department-specific mode or budget/resource allocator. Use existing department records or the program sections of [Economics and Budget][department-budget] for allocations, commitments, actual spend and staff capacity; a budget approval is not revenue or collected cash. `setup/scope_csv.py` projects explicit item rows/columns from shared CSV sources with provenance. Neither verifies source truth, operating readiness or disclosure rights.
 
-`setup/export_item.py` packages reviewed allowlisted item content; see [item export](setup/item-export.md). Integrity and content relevance are separate checks. Working copies need current startup instructions and their own identity/revision, with the parent retained only as lineage. Export does not authorize publication or transfer canonical ownership.
+`setup/export_item.py` packages reviewed allowlisted item content; see [item export](setup/item-export.md). Integrity and content relevance are separate checks. Working copies need latest startup instructions and their own identity/revision, with the parent retained only as lineage. Export does not authorize publication or transfer canonical ownership.
 
 `setup/build_context.py` compiles the optional 17-file Blitz source set, with runtime scripts, method dependencies and notices. [Runtime preparation](setup/runtime.md) describes verification and opening. Builder `evals/`, `reviews/` and answer keys stay out of runtime; their absence is not a reason to fetch the master during ordinary work.
 
