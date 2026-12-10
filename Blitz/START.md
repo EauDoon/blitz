@@ -42,7 +42,7 @@ Start with a small result you can inspect, such as a revised handoff checklist o
 1. **Supply the relevant context.** Identify the owner, intended beneficiary, desired change, constraints and accessible evidence.
 2. **Agree the brief.** Name the output, permitted sources, acceptance criteria and next decision. For a test, agree on the reversible action, resource limit and stop condition before it runs. Record the save location when a saved output is needed.
 3. **Confirm the needed tools.** Readable files may be enough. If a connector is needed, check access to the particular source and its allowed actions on the chosen host. Do not connect every account or expand access to fill a checklist. Missing access can mean a supplied file or a clearly marked gap.
-4. **Run and review the first result.** Reopen the saved draft, check its claims against sources, and decide the next permitted action. Once useful, repeat the same bounded request manually or configure an authorized schedule on a supporting host. The kit itself supplies no scheduler.
+4. **Run and review the first result.** Check the result against its sources and decide the next permitted action. If the work was saved, reopen it to check what was delivered. Once useful, repeat the same bounded request manually or configure an authorized schedule on a supporting host. The kit itself supplies no scheduler.
 
 Connector availability, cost, scheduling and whether work can run while your device is closed depend on the host, plan and configuration. Confirm those capabilities before relying on them. Choosing a method during a session does not arrange a future run.
 
@@ -100,8 +100,9 @@ before a requested send.
 Keep consequential commitments for the named human decision maker.
 Use an optional method only if needed; read its full instructions and required
 resources, report missing tools, and do not install skills or alter settings.
-Save only to [authorized working directory], preserve existing records, then
-reopen the result and identify the next permitted action and unresolved gaps.
+Identify the next permitted action and unresolved gaps. If I request a saved
+output, use [authorized working directory], preserve existing records and
+reopen the result to check it.
 ```
 
 Close and reopen saved work when a handoff or later decision depends on it. Another authorized operator should be able to recover the outcome, owner, evidence, verdict and any next action or stop condition. For ongoing commercial or department operations, also recover the obligations and capacity for the next cycle. Expand only when repeated outcomes, capacity and authority support it.
