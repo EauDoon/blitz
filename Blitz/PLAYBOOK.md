@@ -54,13 +54,13 @@ Stages are per workstream. Each major workstream keeps one line in file 00: work
 | Synthetic or mockup data | Mark as synthetic | Evaluation and demos only |
 | Private engagement material | Restricted track | the owner's private decisions only; never in a shared pack |
 
-**Gate.** The gate needs a source index, a missing-input list, a named decision owner, a bounded work budget and one recorded outcome.
+**Gate.** Name the sources, missing inputs, decision owner and time or resources available for this work. Record the outcome for the next commitment.
 
 | Outcome | When | What may continue | What releases it |
 |---|---|---|---|
 | Proceed | No unresolved assumption can invalidate the next commitment | All work | |
-| Hold | An unresolved assumption could invalidate the next commitment: money or budget, legal or policy scope (a licence, a mandate, a permission), or authority | Diligence, call card, bounded decision memo, rough model | The named evidence, requested in writing |
-| Walk | A decisive defect: the claimed licence or mandate cannot cover the activity, money or budget evidence is refused, or the decision-maker cannot be identified | Nothing new | the owner overrides with a reason in file 10 |
+| Hold | An unresolved assumption could invalidate the next commitment: money or budget, legal or policy scope (a licence, a mandate, a permission), or authority | Diligence, call card, bounded decision memo, rough model | The named evidence from a permitted source. A gap creates no outreach task. |
+| Walk | A decisive defect: the claimed licence or mandate cannot cover the activity, money or budget evidence is refused, or the decision-maker cannot be identified | Work independent of the rejected option | New evidence or an authorized change recorded in file 10. The owner can change a preference within their authority. Required permissions still apply. |
 
 Red flag counts rate a source. They do not decide the gate.
 
@@ -105,11 +105,11 @@ Before this gate passes, mandate work is allowed only as bounded decision memos 
 
 ## 5. Mandate (T+24h to T+48h)
 
-**Goal.** Produce the smallest agreed operating pack for the project type, each output with acceptance criteria. The project profile in file 00 names the pack.
+**Goal.** Deliver the outputs agreed for this commission. Give each an acceptance criterion and record the agreed pack in file 00 when durable state is useful.
 
 **Lean pack.** The commissioned deliverable, its relevant source/claim records and necessary recovery state, using the unchanged 00/03/09/10 records. No additional output is required solely by project type. Record the agreed pack in file 00's existing Mandate pack field. If economics, budget, regulation or authority is material, its dependent checks remain required even without a separate polished artifact.
 
-**Comprehensive pack menus.** Use the tables below when a full pack is commissioned or task dependencies require the listed outputs. Do not generate every item by default for a bounded lean request.
+**Comprehensive pack menus.** Select items from the menus below only when the commission asks for them or an identified dependency requires them. For example, a paid offer can need a cash model and a funded program can need a budget. A one-off change can finish after its agreed result is checked and the owner records the decision.
 
 **Venture pack** (a new business or product)
 
@@ -121,7 +121,7 @@ Before this gate passes, mandate work is allowed only as bounded decision memos 
 | 4 | GTM hypotheses with one commercial experiment card | Tests the hardest commercial assumption | write-with-pyramid, doc-style |
 | 5 | Strategy memo, deck, PRD, positioning and marketing | Later, when the pack above is accepted | pitch-architect, google-slides, doc-style, frontend-taste |
 
-**Program pack** (a run of work that moves a metric: an ecosystem, grants, partner or event program). PROPOSED in v1.1: no program has run through it yet. An initiative uses this pack unless the decision owner names another.
+**Program pack** (a run of work that moves a metric: an ecosystem, grants, partner or event program). PROPOSED in v1.1: no program has run through it yet. Select program outputs for the specific funding, coordination or adoption decision they support.
 
 | # | Output | Why this order | Skill chain |
 |---|---|---|---|
@@ -132,7 +132,7 @@ Before this gate passes, mandate work is allowed only as bounded decision memos 
 | 5 | KPI tree with one experiment card | Tests the hardest adoption or delivery assumption | reasoning-core, write-with-pyramid |
 | 6 | Deck, announcement, partner materials | Later, when the pack above is accepted | pitch-architect, google-slides, doc-style, frontend-taste |
 
-Every dispatched output carries a commission brief (`templates/commission-brief.md`). The experiment card is `templates/experiment-card.md`.
+Each delegated output carries a commission brief (`templates/commission-brief.md`). For a single-owner test, the owner can keep the outcome, reversible test, evidence, threshold and stop/go decision inline or use `templates/experiment-card.md`.
 
 **Consistency check across artifacts.** Brief, requirements, model or budget, and screens share names, launch versus later scope, users, units and permitted claims.
 

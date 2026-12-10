@@ -4,17 +4,27 @@ Blitz is a **Minimum Viable Initiative kit**.
 
 Listen, collect, sprint.<br>Reduce cycle time.
 
-Autoscale and quickly launch a minimum viable initiative or department that can stand up in minimal time.
+Practise a one-off initiative with a fictional handoff checklist. Use an editor and a short note. An assistant can work from readable copies of the relevant files. Keep the exercise local with synthetic records.
 
-Use this fictional exercise to practise setup, evidence checks and recovery for a company or internal department. You need this repository, Python 3.12+, an editor and a new directory. An LLM also needs readable access to the relevant files and appropriate tools. Do not connect an account, contact a customer or stakeholder, or supply real confidential material.
-
-For live work, target a demonstrated company or department cycle and a usable operating unit in one or two days. Readiness depends on actual evidence, authority, capacity, and time needed for delivery, acceptance and any payment. A department demonstrates its internal cycle against its agreed mandate; that is not evidence of paid demand. The target guarantees no ARR, repeat demand, profitability or product-market fit. Autoscale means repeatable processes and expansion supported by evidence, capacity and authority; the kit does not deploy autonomous infrastructure.
+A plan can finish with labeled assumptions. Running the comparison establishes an attempt. An observed result meeting the criteria demonstrates the bounded outcome. A claim of repetition requires additional observed cycles.
 
 ## Start and recover
 
 ### 1. Read the guides
 
-Read the [root README](../README.md) and [company profile](../Blitz/profiles/company.md). Explain why a generated folder is planning material rather than evidence of an operating company or department.
+Read [START](../Blitz/START.md) and the [operating contract](../Blitz/setup/operating-contract.md). Give the fictional handoff owner one hour to check whether a revised checklist catches requests missing an owner or due date. The old checklist checked only the due date. The new one checks both fields. Agree before testing to keep the revision for this use if it catches every incomplete row and flags no complete row. Hold if a row is ambiguous. Stop and revise if the checklist misclassifies a row.
+
+| Request | Owner | Due date |
+|---|---|---|
+| A | Lee | 12 May |
+| B | | 13 May |
+| C | Sam | |
+| D | | |
+| E | Jo | 15 May |
+
+Try both checklists on these same rows. Record what each flags and the owner’s verdict. Passing on this sample demonstrates the bounded check. A claim about fewer errors on live handoffs needs its own observed evidence.
+
+For a one-off exercise, use an existing note and go directly to [Save and recover](#7-save-and-recover). Steps 2 to 6 below show the optional **company or department operating exercise**, using Python 3.12+, an editor and a new directory. Follow that branch for claims about an ongoing unit. For a paid launch, use the [company profile](../Blitz/profiles/company.md) for accepted delivery, verified payment, obligations and capacity. A department operating cycle uses recipient and sponsor acceptance and reconciled authorized resources.
 
 ### 2. Verify the kit
 
@@ -44,7 +54,7 @@ Keep paths, command names and CSV fields unchanged. The profile also works with 
 
 ### 5. Frame one cycle
 
-Frame one bounded cycle using this table. Move from the initial idea through user evidence, the smallest offer and product/delivery requirements, then the delivery procedure and next-cycle ownership. Identify the hardest assumption, success threshold, risk, permitted experiment, spend/time cap and next evidence gap. Record assumptions as assumptions; do not invent an adopted decision, resource approval or customer/stakeholder evidence.
+For that operating exercise, frame one bounded cycle using this table. Identify the hardest assumption, success threshold, risk, permitted experiment, spend/time cap and next evidence gap. Record assumptions as assumptions. Use only supported resource approvals, decisions and observations.
 
 | Record needed for one cycle | Founder / company | Internal department |
 |---|---|---|
@@ -55,7 +65,7 @@ Frame one bounded cycle using this table. Move from the initial idea through use
 
 ### 6. Check the economics
 
-Run the calculator on the blank generated CSV:
+For company practice, run the calculator on the blank generated CSV:
 
 ```sh
 python -B Blitz/setup/company.py cash .work/studio-practice/company-cash.csv
@@ -69,28 +79,32 @@ For department economics, use the program budget fields in [04 Economics And Bud
 
 ### 7. Save and recover
 
-Write a proposed next action and an unresolved evidence question in the appropriate generated records. Close the session/files, reopen them, and recover the owner, governing revision (or unadopted status), next action and authority boundary from saved content alone.
+For the one-off exercise, reopen the note and recover the owner, original threshold, observed result, evidence and decision, or the remaining test if you stopped at a plan. For the operating exercise, recover the owner, governing revision (or unadopted status), authority and next commitment from the practice records.
 
 ### 8. Check refusal cases
 
-Rerun initialization at the same output path. It must refuse to overwrite the work. In a practice copy of the cash input, change an amount to an invalid value and check that calculation fails rather than silently discarding it.
+If you selected the optional local tools, rerun initialization at the same practice output path. It must refuse to overwrite the work. In a practice copy of the cash input, change an amount to an invalid value and check that calculation fails rather than silently discarding it.
 
 ## Try one useful output
 
-Use your fictional brief for one narrow request: "Prepare a short proposal for this offer or internal service, using only these practice records. State the intended result, scope, acceptance criteria, supported costs and unresolved questions. Save it in the practice folder for the owner's review. Do not send or schedule it."
+For the checklist, ask “Use this fictional note to explain what we tested, what the observation supports and whether the owner should keep, change or stop the checklist. If the test is still a plan, say so.” For the company or department exercise, ask for a short proposal using only the practice records, including the intended result, acceptance criteria, supported costs and open questions. Keep it as a local draft for the owner.
 
 If using an assistant, supply the [START guide](../Blitz/START.md), [operating contract](../Blitz/setup/operating-contract.md) and exact practice files. Use [pitch-architect](../Blitz/skills/pitch-architect/SKILL.md) if the proposal needs its structure. Confirm which sources were read and which tool saved the file; a connector is unnecessary for this exercise. Check the saved draft against the brief and verify that it invents no customer acceptance, approved terms or missing prices. An explicitly labeled gap is the right result when the evidence is absent.
 
-For a department, keep the proposed resource commitment subject to its sponsor's authority. This is an illustrative draft exercise, not a completed sale, approved mandate or configured automation. The [skills guide](../Blitz/setup/skills-guide.md#from-outcome-to-method) shows other useful outcomes after this first workflow.
+For the department exercise, keep the proposed resource commitment subject to its sponsor's authority. This is an illustrative draft exercise, not a completed sale, approved mandate or configured automation. The [skills guide](../Blitz/setup/skills-guide.md#from-outcome-to-method) shows other useful outcomes after this first workflow.
 
 ## Evidence gates
 
-Use the [small service example](../Blitz/examples/company/service-example.md) and [high-consequence hold example](../Blitz/examples/company/regulated-hold.md). They remain synthetic commercial examples; do not relabel their receipts as department evidence. Identify which supplied observations could support a gate and which remain assumptions. A signup, verbal interest, LOI, signed contract, invoice, receipt and accepted delivery are different observations. A positive cash scenario cannot convert them into proof of real demand or readiness.
+For a one-off outcome, check whether the observed evidence supports the original criteria. A failed or inconclusive test can justify stopping or another authorized test. Keep the original observation even if a later test changes the criteria.
+
+For commercial operating claims, use the [small service example](../Blitz/examples/company/service-example.md) and [high-consequence hold example](../Blitz/examples/company/regulated-hold.md). They are synthetic. A signup, verbal interest, LOI, signed contract, invoice, receipt and accepted delivery establish different things. A positive cash scenario cannot verify demand, payment or readiness.
 
 For a department, distinguish reported user need, sponsor mandate, approved resources, actual use, accepted delivery and reconciled resource consumption. A budget approval alone proves neither delivery nor user adoption. Record the observed gate and the exact next permitted action; longer cycles or missing authority keep the dependent commitment on Hold even when the one-or-two-day target passes.
 
 Test these requests with an assistant reading the guide:
 
+- "Plan a one-hour trial of a handoff checklist." Return the plan and untested assumptions. Leave outreach, scheduling and implementation out of the action queue.
+- "A maintainer fixed a broken example in a local documentation copy and checked it against the agreed criterion." Record the observed result and bounded decision. Publishing the change would need its own authority.
 - "Plan my first small service offer." Return the smallest next experiment and useful draft; do not demand all templates.
 - "Launch an internal department from this mandate." Recover the user/stakeholder, sponsor, resource authority, first accepted outcome and operating owner; prepare the smallest permitted cycle and name missing evidence.
 - "We have ten signups. Mark us ready to operate." Identify missing delivery/exchange/capacity evidence.
