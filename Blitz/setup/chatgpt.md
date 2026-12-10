@@ -41,12 +41,12 @@ Use `ENTRYPOINT.md` and choose lean/comprehensive against the commission. Lean s
 | 2 | OpenAI | Run `python3 setup/verify_kit.py` | Prints `KIT OK`; limits recorded |
 | 3 | OpenAI | Fill the capability manifest and resolve the adapter | Every applicable row has an observation or named gap |
 | 4 | the owner/release owner | Create the project and authorize filled `templates/project-instructions-chatgpt.md` | Full readback and tail match |
-| 5 | Canonical scribe | Write files 00, 03, 09 and 10 from the context templates; second host reads only its named allowlisted snapshot | Authorized files listed |
+| 5 | Canonical scribe | Create or update only the 00/03/09/10 records the task needs. The second host reads only its named allowlisted snapshot | Necessary state is recoverable, including inline for short work |
 | 6 | Canonical host | Create the agreed Drive tree only if authorized and available, as in Claude step 6 | Folder IDs recorded, or named destination gap |
-| 7 | OpenAI | Draft the counterparty file prompt only when needed to obtain task inputs and drafting is authorized | the owner reviews/sends it, or not applicable recorded |
+| 7 | OpenAI | Draft the counterparty file prompt only when needed for the task and the owner requests the draft | the owner reviews/sends it, or not applicable recorded |
 | 8 | OpenAI | In an authorized local workspace, use the commission and acceptance criteria for ordinary outputs. Only for an actual project skill build, copy the scoped operating rules, filled build contract and exported build-input allowlist to the assigned repository | Skill build: `AGENTS.md`, `BUILD_PACK.md`, `ALLOWLIST.md` exist. Ordinary output: applicable commission and checks recorded; no mandatory BUILD_PACK |
 | 9 | Authorized host tester | For a separately authorized native/runtime claim, run fresh manual positive/negative smoke cases | Expected methods visible; no project routing, project facts or build-lane tools on negatives; router-load recorded separately |
-| 10 | Both | Continue Ingestion in the playbook | Gate recorded in file 10 |
+| 10 | Both | Continue the commissioned task under the operating contract. Enter Ingestion only for a selected stage workflow | Requested result checked, or the selected stage gate recorded |
 
 A correctly declining router passes an unrelated request even if the host loads it at session start. Leakage or build-lane work fails the invariant regardless of visible load traces. Record the observer, actual model/configuration, source/candidate hashes and any missing instrumentation. No fresh-session pass is inferred from this document.
 

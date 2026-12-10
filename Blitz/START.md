@@ -5,13 +5,19 @@
 Listen, collect, sprint.<br>
 Reduce cycle time.
 
-Build one bounded company or department operating cycle: a useful result delivered and accepted, its exchange or resource use reconciled, and an accountable owner with a feasible next cycle. Preparation alone does not demonstrate operation. Aim for one or two days when scope, inputs, people and permissions allow; external cycles may take longer. No ARR, demand or profitability is guaranteed.
+Start with one owner and a change small enough to test. Write down who benefits, the intended outcome, one authorized reversible test, the evidence to inspect and the observation that would make the owner proceed, hold or stop.
 
 Before use, check the [license eligibility and permission terms](setup/licensing/LICENSE) and [component exceptions](setup/licensing/NOTICE.md). Public availability does not grant every use. Keep applicable notices and credit with your authorized copy.
 
-If you ask for a plan, finish with the plan, its supporting evidence and any untested assumptions. You can describe a possible customer test without recruiting anyone or arranging a follow-up. The gates below apply when you choose to run a cycle.
+If you ask for a plan, finish with the plan, its supporting evidence and any untested assumptions. Leave outreach out unless requested. Drafting materials and contacting named recipients have separate permission requirements.
 
 ## Choose your starting point
+
+Use the [lean profile](profiles/lean.md) by default. A plan is complete when it answers the request and labels its assumptions. When you choose to test it, record the attempt, the actual observation and any gaps. Claim the outcome only when evidence shows the agreed criteria were met. A one-off can finish there. Further observed cycles are needed to claim repetition.
+
+For example, an owner could compare two handoff checklists on copies of five past requests. Record the missing fields before and after, and decide from the agreed threshold whether to keep the change, revise it or stop. The comparison can be useful even if the change fails.
+
+For a paid launch or an ongoing department operating cycle, also use the [company and department profile](profiles/company.md).
 
 | Company | Department |
 |---|---|
@@ -21,22 +27,22 @@ If you ask for a plan, finish with the plan, its supporting evidence and any unt
 | Test observed customer/payer behavior, then deliver and obtain acceptance. | Test actual user/sponsor need, then deliver and obtain the agreed acceptance. |
 | Reconcile actual exchange, cash timing and obligations; assess the next cycle. | Reconcile authorized budget, actual spend/resource use and obligations; assess the next cycle. An allocation is not revenue. |
 
-At each gate, the human owner records **Proceed, Hold or Walk** for the specific next commitment using evidence and existing authority. Missing permission holds the affected action. Forming a company, making payments, outreach, signing, filing and account changes need their own authority. Identify relevant jurisdiction-specific legal, tax or licensing questions before affected commitments; this kit does not determine compliance.
+For the next commitment, the owner records **Proceed, Hold or Walk** (stop), the supporting evidence and the permitted next action, if any. Missing authority holds the affected action. Formation, payment, outreach, hiring, signing, filing and account changes each need authority for the specific action. Resolve relevant activity or jurisdiction questions before the affected commitment.
 
 ## Read only what you need
 
-Start with this page and the [company and department profile](profiles/company.md). When using an assistant, also supply the short [operating contract](setup/operating-contract.md). The 25 methods, source compiler and host staging are optional advanced routes; you do not need them all to begin.
+Start with this page and the [operating contract](setup/operating-contract.md). The 25 methods, source compiler and host staging are optional advanced routes.
 
-Keep useful state in existing records, or use the [brief](templates/company-brief.md) and four core records: **00 Read Me First**, **03 Position Of Record**, **09 Open Questions**, **10 Decision Log**. Preserve these names. Record source locations/owner/next action in 00, adopted positions in 03, consequential gaps in 09 and actual rulings in 10. Do not create paperwork without a decision or recovery need. Keep filled records outside the source kit with one canonical writer.
+Use existing records or the [commission brief](templates/commission-brief.md). When a handoff needs durable records, keep source locations, owner and next action in **00 Read Me First**, adopted positions in **03 Position Of Record**, consequential gaps in **09 Open Questions** and actual rulings in **10 Decision Log**. Keep filled records outside the source kit with one canonical writer.
 
 ## Set up one useful workflow
 
-Start with a small result you can inspect, such as a proposal draft from a supplied brief. The [outcome-to-method guide](setup/skills-guide.md#from-outcome-to-method) also covers follow-ups, call briefs and weekly reviews; these are illustrative uses, not ready-made automations.
+Start with a small result you can inspect, such as a revised handoff checklist or a proposal from a supplied brief. The [outcome-to-method guide](setup/skills-guide.md#from-outcome-to-method) also covers follow-ups, call briefs and weekly reviews.
 
-1. **Supply the business context.** Give the assistant the relevant offer or internal mandate, customer/user, owner, constraints and evidence. Identify the actual readable files and keep unknowns visible.
-2. **Agree the operating brief.** In a few lines, name the output, audience, permitted sources, save location, acceptance criteria and next human decision. Use the [commission brief](templates/commission-brief.md) only if it helps; do not duplicate sufficient records.
+1. **Supply the relevant context.** Identify the owner, intended beneficiary, desired change, constraints and accessible evidence.
+2. **Agree the brief.** Name the output, permitted sources, acceptance criteria and next decision. For a test, agree on the reversible action, resource limit and stop condition before it runs. Record the save location when a saved output is needed.
 3. **Confirm the needed tools.** Readable files may be enough. If a connector is needed, check access to the particular source and its allowed actions on the chosen host. Do not connect every account or expand access to fill a checklist. Missing access can mean a supplied file or a clearly marked gap.
-4. **Run and review the first result.** Reopen the saved draft, check its claims against sources, and decide the next permitted action. Once useful, repeat the same bounded request manually or configure an authorized schedule on a supporting host. The kit itself supplies no scheduler.
+4. **Run and review the first result.** Check the result against its sources and decide the next permitted action. If the work was saved, reopen it to check what was delivered. Once useful, repeat the same bounded request manually or configure an authorized schedule on a supporting host. The kit itself supplies no scheduler.
 
 Connector availability, cost, scheduling and whether work can run while your device is closed depend on the host, plan and configuration. Confirm those capabilities before relying on them. Choosing a method during a session does not arrange a future run.
 
@@ -44,7 +50,7 @@ Connector availability, cost, scheduling and whether work can run while your dev
 
 | Responsibility | Examples for the first workflow |
 |---|---|
-| **Human owns** | The offer or service, terms, accepted risk, permissions, and decisions to spend, sign or make an external commitment |
+| **Human owns** | The outcome, acceptance criteria, risk limits and decisions to publish, spend, sign or make an external commitment |
 | **AI prepares for approval** | A proposal, exact follow-up text, sourced recommendation or proposed change to an adopted position |
 | **AI executes within explicit limits** | Read the named sources, calculate supplied inputs, or save and check a draft in the authorized folder, when the necessary tools are available |
 
@@ -54,7 +60,7 @@ Before granting broader or unattended action, try representative cases and excep
 
 ## Create the practice records
 
-For a fictional practice workspace, use Python 3.12+ from the parent of the extracted `Blitz/` directory:
+A one-off initiative can stay in existing notes. For an optional fictional **company** practice workspace, use Python 3.12+ from the parent of the extracted `Blitz/` directory:
 
 ```sh
 python -B Blitz/setup/verify_kit.py
@@ -71,30 +77,35 @@ python -B Blitz/setup/company.py cash company-practice/company-cash.csv
 
 Blank inputs intentionally produce **incomplete**, exit 2. Unknown is not zero. The command calculates supplied commercial cash inputs; it does not verify their truth or prove readiness. Departments should not enter allocations as customer receipts. See the [release guide](setup/release-guide.md) for complete examples, exit codes and limitations.
 
-For either route, the optional [capacity command](setup/delivery-capacity.md) checks supplied delivery hours across shared resources, due periods and dependencies. Run the synthetic example with `python -B Blitz/setup/company.py capacity Blitz/examples/company/delivery-plan.json`. It reports conflicts and unknowns without assigning staff or changing the plan. This tool is available in the updated source kit, not the original tagged archive.
+For delivery work, the optional [capacity command](setup/delivery-capacity.md) checks supplied delivery hours across shared resources, due periods and dependencies. Run the synthetic example with `python -B Blitz/setup/company.py capacity Blitz/examples/company/delivery-plan.json`. It reports conflicts and unknowns without assigning staff or changing the plan. This tool is available in the updated source kit, not the original tagged archive.
 
 ## Use an assistant with explicit sources
 
-For the first practice run, request a draft only; do not send or schedule it.
+For a first practice run, request a plan or local draft and leave sending and scheduling outside the request.
 
 Give the assistant readable copies of the named kit files and only authorized records. Replace the brackets before use:
 
 ```text
-Use Blitz for [company OR department] and this bounded task: [outcome].
-Read the supplied Blitz/START.md, Blitz/profiles/company.md and
-Blitz/setup/operating-contract.md, then these authorized records: [exact files].
-Confirm which files you could actually read. Missing source bytes are a gap;
-do not reconstruct them from a filename, prior chat or an index.
-Prepare [first offer/service and smallest useful test] with evidence,
-assumptions, acceptance/stop criteria, time/cash/resource caps and an owner.
+Use Blitz for this bounded initiative: [outcome and who benefits].
+Read the supplied Blitz/START.md and Blitz/setup/operating-contract.md,
+then these authorized records: [exact files]. For a paid launch or a department
+operating cycle, also read Blitz/profiles/company.md.
+Confirm which files you could actually read. Keep missing inputs visible.
+Name the owner, smallest reversible test, expected evidence, acceptance and
+stop criteria, and time or resource limit. If I ask for a plan, deliver it
+with assumptions labeled and finish there. Outreach is optional.
+Draft outreach only when I request it. Contact or invite people only when
+I authorize that action for those recipients. Show me the exact message
+before a requested send.
 Keep consequential commitments for the named human decision maker.
 Use an optional method only if needed; read its full instructions and required
 resources, report missing tools, and do not install skills or alter settings.
-Save only to [authorized working directory], preserve existing records, then
-reopen the result and identify the next permitted action and unresolved gaps.
+Identify the next permitted action and unresolved gaps. If I request a saved
+output, use [authorized working directory], preserve existing records and
+reopen the result to check it.
 ```
 
-Close and reopen your work. Another authorized operator should recover the offer/service, owner, evidence, obligations, next action and stop conditions. Test one real scoped cycle before claiming a demonstrated MVI; test repetition before expansion. Here autoscale means repeat and expand with evidence, capacity and authority, not autonomous infrastructure scaling.
+Close and reopen saved work when a handoff or later decision depends on it. Another authorized operator should be able to recover the outcome, owner, evidence, verdict and any next action or stop condition. For ongoing commercial or department operations, also recover the obligations and capacity for the next cycle. Expand only when repeated outcomes, capacity and authority support it.
 
 ## When you need more
 

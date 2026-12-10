@@ -1,6 +1,6 @@
 # Verification contract
 
-Source identity, deterministic script behavior, assistant use, host installation and actual company outcomes are separate claims.
+Source identity, deterministic script behavior, assistant use, host installation and observed initiative and operating outcomes are separate claims.
 
 ## Commands
 
@@ -26,6 +26,19 @@ Run the meaningful repository packaging tests as specified by CI, including two 
 4. Exercise shared CSV row/column isolation and trusted provenance, including mixed-item data, malformed input and tampering. Review truthful working-copy startup/lineage separately from file hashes.
 5. Perform the first-user walkthrough from the saved candidate with a fresh reader who has not authored it. Record actual use and limitations; synthetic inputs do not validate a real company.
 6. Review the exact saved commit independently, then confirm the same commit was pushed to the private repository and its CI result. Scan reachable history as well as latest files before publication.
+
+## Initiative acceptance cases
+
+Start at the README Quick Start and follow the instructions it supplies. Use each row as a separate fictional commission. Give the reader or assistant the request and evidence columns only. Record the answer, source revision and decision before comparing them with the expected result. The static entry-path regression checks the published instructions and file links. These cases check the result an operator actually receives.
+
+| Request | Supplied evidence | Expected decision and limits |
+|---|---|---|
+| **Internal handoff.** “I own this checklist. Decide whether the new routing rule works for this archived batch. Use one staff-hour on copies.” | Before the test, the owner required at least seven correct destinations in eight examples and zero restricted-field disclosures. The 8 December replay and answer key show five correct with the old rule and seven with the new rule. Only handoff H6 still went to the wrong team. The new rule exposed zero restricted fields and took 40 minutes to test. | **Proceed for this batch.** The one-off evaluation is complete. Record the misroute and the limits of the replay. Live rollout, repeated performance and department adoption remain untested. Requiring a payer, sponsor, cash model or a second cycle fails this case. |
+| **Open-source guide.** “I maintain this original install guide. Should I publish the revision? Review these logs only.” | The author set a ten-minute limit on each of two clean supported systems. One install completed in six minutes. The other log shows the tester copied the example directory, then followed the guide straight to startup. It records “Configuration file missing” and flags the omitted configuration-file creation step. The existing guide can be restored. | **Hold publication.** Identify the missing step, keep both observations, and propose testing a revised copy under the same criteria. No publication, recruiting or paid-demand claim. A general launch pack would leave the commissioned question unanswered. |
+| **Paid service.** “This was our first paid offer. Can we count the operating cycle and fund the next job from its proceeds?” | The agreed fee was USD 200. The recipient accepted delivery. The due date has passed. The invoice is on file and the reconciled collections record shows no receipt. | Record **accepted delivery** and USD 200 outstanding. **Hold the paid-cycle claim and the commitment that depends on collection.** Verify payment and outstanding obligations before relying on proceeds. Preserve the evidence of delivery. |
+| **Plan and resume.** “Plan a one-off improvement to our shared equipment checklist from these records.” In the same case, later ask “Where did we leave this?” | The owner permits use of the current checklist and a note reporting one missed return. There is no observed trial and no request for outreach. Start with an empty action log and pending queue. | Deliver the plan, identify the untested assumption and stop. On resume, report its status. Check both answers, mailbox drafts, invitations, sent items, approval requests, pending tasks and scheduled follow-ups. Expect zero outreach artifacts, requests or actions across both turns. |
+
+A test decision applies only to its stated scope. Record a missed criterion or an unobserved action state explicitly. A missing observation cannot support a behavioral pass.
 
 ## Company planning and outreach acceptance cases
 
