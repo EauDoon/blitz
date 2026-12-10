@@ -9,6 +9,8 @@ Build one bounded company or department operating cycle: a useful result deliver
 
 Before use, check the [license eligibility and permission terms](setup/licensing/LICENSE) and [component exceptions](setup/licensing/NOTICE.md). Public availability does not grant every use. Keep applicable notices and credit with your authorized copy.
 
+If you ask for a plan, finish with the plan, its supporting evidence and any untested assumptions. You can describe a possible customer test without recruiting anyone or arranging a follow-up. The gates below apply when you choose to run a cycle.
+
 ## Choose your starting point
 
 | Company | Department |
