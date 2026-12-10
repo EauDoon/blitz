@@ -5,17 +5,19 @@
 Listen, collect, sprint.  
 Reduce cycle time.
 
-Blitz helps founders and small teams quickly establish a minimum viable initiative (MVI) or internal department. It connects an initial idea to a bounded offer or service, evidence, delivery and an accountable owner. Work directly with an editor and the records, or use an LLM with readable sources and appropriate attached tools.
+Blitz helps an owner take a bounded initiative from an intended outcome to a decision. Pick a reversible test, agree on success and stop criteria, and compare the observation with those criteria. You can use an editor and existing notes, or an assistant with readable, authorized sources.
 
-Target an operating baseline in one or two days when scope, inputs, people and permissions allow. Demonstrate one delivered and accepted cycle, reconcile its exchange or resource use, and establish a feasible next cycle with an accountable owner. Actual evidence governs readiness; longer delivery or approval cycles take longer. A folder or plan is preparation. The kit guarantees no ARR, repeat demand, profitability or product-market fit.
+A plan can finish with untested assumptions labeled. An attempted test can support a decision to stop. A one-off initiative is demonstrated when evidence shows that it met its agreed outcome. Repetition takes further observed cycles.
 
-Autoscale here means make the process repeatable and expand with evidence, capacity and authority. It does not deploy infrastructure autoscaling or autonomous operations. See [the company and department guide](profiles/company.md) for definitions, internal stakeholder/sponsor/resource counterparts and proportional gates.
+For a paid launch or a department operating cycle, use the [company and department guide](profiles/company.md). It adds accepted delivery, reconciled exchange or authorized resource use, and a feasible next cycle with an accountable owner. A one- or two-day operating target depends on actual inputs, permissions, capacity and delivery time.
 
-**[Start here](START.md)** for the company or department route, minimum reading set and explicit-source assistant prompt. The [release guide](setup/release-guide.md) adds migration, verification and package boundaries offline.
+**[Start here](START.md)** for the initiative workflow and explicit-source assistant prompt. The [release guide](setup/release-guide.md) adds migration, verification and package boundaries offline.
 
 ## Start
 
-Use a verified Python 3.12+ interpreter. The local utilities use only the standard library. From the parent of this Blitz directory:
+Use existing records or write a short [commission brief](templates/commission-brief.md) with the owner, outcome, reversible test, evidence and decision. An owner can plan and review a one-off initiative by hand.
+
+For **company practice**, the optional local utilities use the Python 3.12+ standard library. From the parent of this Blitz directory:
 
 ```sh
 python -B Blitz/setup/verify_kit.py
@@ -27,7 +29,7 @@ The output directory must be new. Blank cash inputs remain unknown; this calcula
 
 For a department, adapt the brief to users, an accountable sponsor, service acceptance and authorized resources. Change record 00's default `venture` type before adoption. Company filenames and command names stay unchanged.
 
-You can instead fill the [company brief](templates/company-brief.md) and [cash template](templates/company-cash.csv) manually, or reuse equivalent existing records. The fictional [examples](examples/company/) illustrate evidence standards; they supply no real validation.
+For commercial work, you can also fill the [company brief](templates/company-brief.md) and [cash template](templates/company-cash.csv) manually, or reuse equivalent existing records. The fictional [examples](examples/company/) illustrate evidence standards.
 
 ## Preserve the useful core
 

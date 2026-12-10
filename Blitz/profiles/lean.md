@@ -4,6 +4,10 @@
 
 Use for bounded project setup, research, review, repair or delivery that does not need a full operating pack. Lean is the default when no comprehensive pack is commissioned. [The operating contract](../setup/operating-contract.md) owns this ordinary path. This profile changes process size, not source, privacy, authority, revision, recovery or acceptance gates. Keep the established state vocabulary; ordinary work needs no stage progression. Timed pilot/setup mechanics apply only when selected. Assess readiness from evidence, not elapsed hours.
 
+## A bounded initiative
+
+Use one accountable owner, one outcome and the smallest reversible test that can inform a decision. Before a test, set a time or resource cap, name the evidence source and fix observable success and stop criteria. After an authorized test, compare the actual result with those criteria, state its limits and record the owner's Proceed, Hold or Walk (stop) decision. A failed or inconclusive result can finish a learning task. Claim a one-off outcome only when the observed result meets its original success criterion and any required acceptance. Use the [experiment card](../templates/experiment-card.md) or sufficient existing notes. A plan ends with available evidence and untested assumptions under the operating contract, including on resume. Outreach is optional.
+
 ## Minimum useful process
 
 - One owner, one workstream and the requested deliverable initially. One person may be the coordinator and canonical scribe; independent review is separate when the stakes require it.
