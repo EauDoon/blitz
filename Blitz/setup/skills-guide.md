@@ -5,11 +5,11 @@ Reduce cycle time.
 
 ## Choose a method for the work
 
-Start with the result you need: a customer or internal-user test, cash or resource model, document, screen, or checked decision. Use the relevant methods below. Small edits can stay small.
+Start with [lean](../profiles/lean.md) and the result the owner needs. For a one-off change, define the outcome and the smallest reversible test that could settle it. Agree on a success threshold and a reason to stop, check the result against evidence, then record the decision. A plan can finish with its evidence and untested assumptions.
 
 The kit contains 25 skill packages. Each entry links to its actual `SKILL.md`; read that file and its required references before applying it. The examples below are synthetic requests, not customer evidence, completed work, or routing test results. Expected outputs describe the method's intended result when the necessary inputs and tools are available.
 
-Company and department work follows [Frame, Test, Deliver and Operate](../profiles/company.md):
+When the owner asks to demonstrate a paid or department operating cycle, use [Frame, Test, Deliver and Operate](../profiles/company.md).
 
 - **Frame:** define the offer or service, customer or user, payer or sponsor, owner, permitted test, and time, cash or resource cap.
 - **Test:** observe customer or user behavior against criteria set before the test.
@@ -26,6 +26,7 @@ The method is the technique underneath a useful result. These illustrative reque
 
 | What you want | Useful packaged methods | Inputs and review boundary |
 |---|---|---|
+| A one-off workflow improvement | The [operating contract](operating-contract.md) and an optional [experiment card](../templates/experiment-card.md) | Compare the result with the agreed criteria using permitted work samples or a local log. Record what the evidence supports and whether to proceed, hold or stop. |
 | A prepared proposal | [pitch-architect](../skills/pitch-architect/SKILL.md), with [write-with-pyramid](../skills/write-with-pyramid/SKILL.md) for a concise decision memo | Supplied need, offer, evidence, supported costs and constraints; the owner approves the terms and any external use |
 | A follow-up awaiting approval | [meeting-to-action](../skills/meeting-to-action/SKILL.md) | Actual notes or transcript; distinguish stated commitments from inference and approve the exact text before sending |
 | A sourced call brief | [research-protocol](../skills/research-protocol/SKILL.md), with [reasoning-core](../skills/reasoning-core/SKILL.md) where analysis is needed | Call purpose and permitted sources; preserve dates, uncertainty and unanswered questions; a calendar title cannot establish what was said |
@@ -75,7 +76,7 @@ Package validation, source-based execution, native loading, automatic routing, i
 
 Selects methods and recovers the right item, activity, and governing revision within an identified project.
 
-- **Example:** "Continue the synthetic repair-service offer from its saved customer test and prepare the next permitted experiment."
+- **Example:** "Continue the handoff checklist trial from its saved observations and tell me whether it met the agreed threshold."
 - **Expected output:** The requested result using the relevant methods, with evidence gaps and necessary continuation state. A stage card is reserved for a stage-routing request.
 - **Prerequisites:** Authorized project scope and accessible latest sources. Native router installation is optional for the project-instruction route.
 
@@ -181,7 +182,7 @@ Builds money spreadsheets with live formulas, explicit assumptions, and stable r
 
 ### [metric-pull](../skills/metric-pull/SKILL.md)
 
-Acquires and reconciles protocol or on-chain metrics across independent sources, preserving definitions, scope, and timestamps.
+Acquires and reconciles protocol or on-chain metrics across independent sources, preserving definitions, scope, and timestamps. For a local workflow measure, use the relevant records or observations, state how it was measured and check the calculation against those inputs.
 
 - **Example:** "Reconcile the two supplied synthetic chain-supply snapshots at the same block and explain any mismatch without averaging it away."
 - **Expected output:** A dated figure or long-format series with source, definition, chain scope, comparison delta, and verification status. Missing observations remain null.
