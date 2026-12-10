@@ -89,7 +89,9 @@ If you selected the optional local tools, rerun initialization at the same pract
 
 For the checklist, ask “Use this fictional note to explain what we tested, what the observation supports and whether the owner should keep, change or stop the checklist. If the test is still a plan, say so.” For the company or department exercise, ask for a short proposal using only the practice records, including the intended result, acceptance criteria, supported costs and open questions. Keep it as a local draft for the owner.
 
-If using an assistant, supply the [START guide](../Blitz/START.md), [operating contract](../Blitz/setup/operating-contract.md) and exact practice files. Use [pitch-architect](../Blitz/skills/pitch-architect/SKILL.md) if the proposal needs its structure. Confirm which sources were read and which tool saved the file; a connector is unnecessary for this exercise. Check the saved draft against the brief and verify that it invents no customer acceptance, approved terms or missing prices. An explicitly labeled gap is the right result when the evidence is absent.
+If using an assistant, supply the [START guide](../Blitz/START.md), [operating contract](../Blitz/setup/operating-contract.md) and exact practice files. Confirm which sources the assistant read. For the checklist, compare the explanation with the note and check the decision against the original criterion and observed result.
+
+For a proposal, use [pitch-architect](../Blitz/skills/pitch-architect/SKILL.md) if its structure helps. Check where the draft was saved and compare it with the practice brief. Label gaps in acceptance, terms or costs that matter to the proposal. The exercise can be completed locally.
 
 For the department exercise, keep the proposed resource commitment subject to its sponsor's authority. This is an illustrative draft exercise, not a completed sale, approved mandate or configured automation. The [skills guide](../Blitz/setup/skills-guide.md#from-outcome-to-method) shows other useful outcomes after this first workflow.
 
