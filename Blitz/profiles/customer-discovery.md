@@ -2,6 +2,8 @@
 
 Use this optional guide when a commercial assumption needs direct customer evidence within the company profile's [Frame/Test gates](company.md#evidence-gates-for-the-next-commitment). A short question, ordinary meeting, review or delivery task keeps its commissioned scope. Existing sufficient evidence needs no fresh interview, new tracker or additional skill. There is no universal interview count or promised time saving.
 
+For a discovery plan, use the permitted sources already available. State the segment, what remains a hypothesis and what observation would change the decision. That completes the planning request. The interview and offer steps below apply to commissioned fieldwork. A request for an interview guide or campaign draft authorizes that deliverable only. Recruitment, invitations and follow-ups require authority for the specific action and recipients.
+
 ## Frame one learning decision
 
 Name the initial customer segment, situation, user and payer. Identify the assumption that could change the next commitment and the cheapest permitted way to test it. Fix observable pass, change and stop criteria, observation window, owner and time/cash cap before collecting results. Use the [company brief](../templates/company-brief.md), [experiment card](../templates/experiment-card.md) or sufficient existing records.

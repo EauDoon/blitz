@@ -346,9 +346,9 @@
     },
     {
       "path": "START.md",
-      "bytes": 9710,
-      "sha256": "0a69b922f0faf02daaeaf5b53f5c5f2d21a41719e6ac68600c70a69c3902176e",
-      "characters": 9710
+      "bytes": 9958,
+      "sha256": "87b67697a71c1d88578316288d976f19adf9b461d5e79df0d5cd29d42ac2ed41",
+      "characters": 9958
     },
     {
       "path": "evals/README.md",
@@ -856,9 +856,9 @@
     },
     {
       "path": "profiles/company.md",
-      "bytes": 22024,
-      "sha256": "bc8bf73794117486545b4ea57905d829f6670cf0cae61f8ba74dec2af67ab159",
-      "characters": 22024
+      "bytes": 22746,
+      "sha256": "0867d9ef5eb5c68a401543cd08e0c2b8def694f563fe2f5daad069ff9b35910f",
+      "characters": 22746
     },
     {
       "path": "profiles/comprehensive.md",
@@ -868,9 +868,9 @@
     },
     {
       "path": "profiles/customer-discovery.md",
-      "bytes": 7328,
-      "sha256": "6a5c034d97b78ee3f4e21cf8745456ba930de3c7e84a62654ea47e7d8757f008",
-      "characters": 7328
+      "bytes": 7778,
+      "sha256": "bca388ea998a5064b5943a53c1f86ab1e5db61579531c70068c7596e982acddd",
+      "characters": 7778
     },
     {
       "path": "profiles/lean.md",
@@ -922,9 +922,9 @@
     },
     {
       "path": "setup/Blitz_Project_Instructions.md",
-      "bytes": 7797,
-      "sha256": "cf717cbbfceeeed1418c4328120b2caa100c75640057d72fb5571b3d1a14868b",
-      "characters": 7797
+      "bytes": 7980,
+      "sha256": "f519cecb05da82b6652640d389ca3ec3715e049a14e23188a69e2dce7a419593",
+      "characters": 7980
     },
     {
       "path": "setup/Blitz_System_Register.md",
@@ -3328,9 +3328,9 @@
     },
     {
       "path": "templates/company-brief.md",
-      "bytes": 3299,
-      "sha256": "fbb46d23be2d9489562cd03e6c5885945b678e64a7bfb3d5edc1afd56c8a499f",
-      "characters": 3299
+      "bytes": 3365,
+      "sha256": "46309683fd26acf86dfa94dff4b7d3d551c5c1600262155c3be57bdacbe7889d",
+      "characters": 3365
     },
     {
       "path": "templates/company-cash.csv",

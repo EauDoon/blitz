@@ -22,12 +22,13 @@ An operating plan can be ready for an authorized test before an MVI is demonstra
 
 | Claim | Evidence needed |
 |---|---|
+| Planning commission complete | The requested plan covers its scope using permitted evidence, labels untested assumptions and explains how they affect the decision. A proposed experiment may remain unrun. |
 | Prepared for the next experiment | Bounded offer, named owner, evidence-based experiment, time/cash cap, acceptance and stop criteria, and authority for the next action. Material dependencies are named. |
 | MVI demonstrated for this offer and scope | At least one observed customer cycle reaches agreed acceptance and exchange; actual costs/cash are reconciled; a feasible next cycle has an owner, capacity and applicable permissions. State date, scope and limits. |
 | Department operating cycle demonstrated for this scope | At least one observed internal delivery reaches agreed user/stakeholder and sponsor acceptance; actual budget and capacity use and outstanding obligations are reconciled; the next cycle has authorized resources, an owner and applicable permissions. State date, scope and limits. |
 | Repetition demonstrated | Further observed cycles support the specific repeatability claim under the relevant conditions. One successful cycle is insufficient. |
 
-These are operating claims. Incorporation, a polished pack, a working prototype and passing package tests do not establish them. Neither an MVI nor a department baseline guarantees ARR, repeat demand, profitability, product-market fit, scalable demand, legal clearance or investment readiness. A business or department with a longer delivery, acceptance or payment cycle remains at its observed state; do not redefine the cycle to meet the target. A deliberately free experiment may validate use or delivery, but it does not establish paid demand. Departments and other noncommercial programs use their commissioned outcome and funding evidence under the existing program or initiative route.
+For the operating claims above, incorporation, a polished pack, a working prototype and passing package tests do not establish them. Neither an MVI nor a department baseline guarantees ARR, repeat demand, profitability, product-market fit, scalable demand, legal clearance or investment readiness. A business or department with a longer delivery, acceptance or payment cycle remains at its observed state; do not redefine the cycle to meet the target. A deliberately free experiment may validate use or delivery, but it does not establish paid demand. Departments and other noncommercial programs use their commissioned outcome and funding evidence under the existing program or initiative route.
 
 ## Start with the smallest useful record
 
@@ -37,11 +38,13 @@ Recover existing evidence and decisions first. Use the questions below to define
 |---|---|---|
 | Who needs and accepts the work? | Customer, user and payer; name the acceptance owner. | Internal users and stakeholders; name the delivery recipient, acceptance owner and accountable sponsor. |
 | What is offered first? | A bounded product or service, price or test price, outcome and exclusions. | A bounded internal service or product, requested outcome, service scope and exclusions. |
-| How does the first cycle begin? | Customer source, concrete sales ask, owner, test metric and applicable outreach authority. | Request/intake route, sponsor mandate, first internal user, owner and adoption or delivery metric. |
+| How does the first cycle begin? | Proposed route to first use and test metric. If outreach is commissioned, identify the ask, owner and authorized recipients. | Request/intake route, sponsor mandate, first internal user, owner and adoption or delivery metric. |
 | What supports delivery? | Authorized cash, evidenced capacity and the customer's agreed terms. | Approved budget/resource allocation, actually available people/tools and agreed delivery/acceptance terms. |
 | Who decides and handles failure? | Accountable founder or decision owner, with reserved decisions and support/refund obligations. | Accountable sponsor and operating owner, with delegated decisions, escalation, rework and cancellation responsibilities. |
 
-Listen to the intended users and collect permitted evidence. Choose the smallest useful offer and set acceptance and stop criteria before testing. Build only the delivery capability needed, perform the authorized cycle, then reconcile its outcome and resources. Save a short next-cycle procedure and name the decision owner so another authorized operator can continue. A document pack alone does not establish this operating baseline.
+For a planning commission, use available research, existing customer records or a desk test within scope. Describe which assumptions remain untested and finish the requested plan. Leave outreach out of the action queue. Do not contact people, invite them, create unsolicited mailbox drafts or ask for send approval. If the owner requests outreach materials, deliver those materials. Contact or invite people only with separate authority for the action and recipients.
+
+For an authorized operating cycle, listen to the intended users and collect permitted evidence. Choose the smallest useful offer and set acceptance and stop criteria before testing. Build only the delivery capability needed, perform the authorized cycle, then reconcile its outcome and resources. Save a short next-cycle procedure and name the decision owner so another authorized operator can continue. A document pack alone does not establish this operating baseline.
 
 When direct customer evidence is the next dependency, use the optional [customer-discovery and price-testing guide](customer-discovery.md), selected [call-card prompts](../templates/call-card.md#optional-customer-discovery-prompts) and [commercial experiment fields](../templates/experiment-card.md#optional-commercial-test-details). They make recent behavior, existing alternatives, buying authority, exact offers and contrary evidence inspectable within Frame/Test. They add no universal interview quota, new gate or mandatory record; departments use the relevant internal-user and resource questions.
 
@@ -89,7 +92,7 @@ Industry labels do not decide the gate. The same company can have low-risk inter
 
 One human may fill several roles in a small company or department. Add people only for capacity, expertise or genuine independence. AI does not become a legal officer, account holder, signer, employer or licensed professional through a role label.
 
-Use explicit task authority for outreach, publication, formation/filing, contracts, payments, account or credential changes, hiring and production deployment. Existing specific authorization remains valid within its recorded scope and limits; do not ask again merely because a gate has advanced. A broad request to prepare a company or department is not authority to perform these actions. Prepare the concrete, reviewable result up to the boundary, then obtain only the missing decision. Retain actual action receipts and reconcile uncertain outcomes before retrying.
+Use explicit task authority for outreach, publication, formation/filing, contracts, payments, account or credential changes, hiring and production deployment. Existing specific authorization remains valid within its recorded scope and limits; do not ask again merely because a gate has advanced. A broad request to prepare a company or department is not authority to perform these actions. Obtain a missing decision only when it blocks the commissioned action. Retain actual action receipts and reconcile uncertain outcomes before retrying.
 
 ## Cash, economics and capacity
 

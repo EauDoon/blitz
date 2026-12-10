@@ -29,16 +29,19 @@ deliverable, its approver and our permitted sources. Ask only for missing
 context.
 
 Put these rules where the assistant chooses workflows for my Blitz project:
-- To test an offer, frame a customer test with success and stop criteria.
+- When I ask for a plan, deliver it with existing evidence and label untested
+  assumptions. Finish there. Outreach is optional.
+- To design an offer test, set success and stop criteria.
 - When I ask what to send after a meeting, draft a reply from my notes.
 - For a weekly operating review, summarize delivery, cash or resources,
   and the next decision.
 - Skip casual questions, minor edits and unrelated or private work.
   Keep reviews read-only.
 
-A match selects a workflow. Get my approval before contacting anyone,
-publishing, changing business records, spending or committing to terms.
-Show me the exact message before sending.
+A match selects a workflow. Draft outreach only when I request it. Contact or
+invite people only when I authorize that action for those recipients. Show me
+the exact message before a requested send. Get my approval before publishing,
+changing business records, spending or committing to terms.
 
 Save the project instructions and tell me where, or give me the text to
 paste. If auto-trigger is unavailable, show me how to ask directly:
