@@ -128,6 +128,26 @@ class DeliveryCapacityTests(unittest.TestCase):
         self.assertIsNone(result["work_items"][0]["planned_completion_period"])
         self.assertEqual(result["dependencies"][0]["status"], "unknown")
 
+    def test_dependency_cli_keeps_a_known_ordering_conflict_with_unknown_predecessor_effort(self):
+        plan = fixture()
+        plan["work_items"][0]["due_period"] = "P3"
+        plan["work_items"][0]["required_hours"]["maker"] = None
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "plan.json"
+            for period, expected in (("P3", "conflict"), ("P2", "conflict"), ("P1", "unknown")):
+                with self.subTest(period=period):
+                    plan["allocations"][1]["period"] = period
+                    path.write_text(json.dumps(plan))
+                    result = subprocess.run([sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"),
+                                             "capacity", str(path)], capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    report = json.loads(result.stdout)
+                    self.assertIsNone(report["work_items"][0]["planned_completion_period"])
+                    self.assertEqual(report["dependencies"][0]["status"], expected)
+                    self.assertEqual(report["summary"]["dependency_conflicts"], int(expected == "conflict"))
+                    self.assertEqual(report["assessment"], "conflicts_found" if expected == "conflict" else "unknown")
+                    self.assertEqual(json.loads(path.read_text()), plan)
+
     def test_known_conflict_survives_other_unknown_inputs(self):
         plan = fixture()
         plan["work_items"][0]["required_hours"]["maker"] = None
