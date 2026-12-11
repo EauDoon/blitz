@@ -10,6 +10,8 @@ The synthetic example plans 11 analyst hours against 8 available in Week 2, and 
 
 Copy the [example](../examples/company/delivery-plan.json) outside reusable source. Keep evidence for available hours, effort estimates, due periods and authority in the existing brief or resource records. This optional file is a calculation input, not an additional required company record. No currency or budget approval belongs in its hour fields.
 
+A missing effort estimate can leave a predecessor's completion period unknown. If a known requirement already finishes in or after the dependent task's first period, the dependency still reports a conflict. If all known requirements finish earlier, the missing estimate leaves the ordering unresolved.
+
 ## Schema version 1
 
 The top-level object requires exactly `schema_version`, `periods`, `resources`, `work_items` and `allocations`. Unknown fields and duplicate JSON keys are errors. Files use UTF-8, at most 2 MiB, and the same guarded local-file reader as the cash command.
