@@ -66,12 +66,37 @@ class CashScenarioTests(unittest.TestCase):
         self.assertEqual(report["unknown_periods"], ["P5"])
         self.assertEqual(report["episodes"], [
             {"first_period": "P1", "last_period": "P2", "period_count": 2, "peak_gap": "30",
-             "peak_gap_period": "P2", "following_period": "P3", "end_status": "recovered"},
+             "peak_gap_period": "P2", "following_period": "P3", "end_status": "recovered",
+             "recovery_change": {"closing_cash_change": "0", "reserve_floor_change": "-30"}},
             {"first_period": "P4", "last_period": "P4", "period_count": 1, "peak_gap": "5",
              "peak_gap_period": "P4", "following_period": "P5", "end_status": "unknown"},
             {"first_period": "P6", "last_period": "P6", "period_count": 1, "peak_gap": "25",
              "peak_gap_period": "P6", "following_period": None, "end_status": "horizon_end"},
         ])
+
+    def test_recovery_reports_cash_movement_and_floor_movement_separately(self):
+        def set_periods(rows):
+            template = rows[0].copy()
+            rows.clear()
+            for index, (floor, received, spent) in enumerate([
+                ("120", "0", "0"), ("90", "0", "5"), ("110", "0", "0"), ("110", "15", "0")
+            ]):
+                rows.append(dict(template, period=f"P{index+1}", reserve_floor=floor,
+                                 opening_cash="100" if index == 0 else "", cash_receipts=received,
+                                 fixed_cash_costs=spent, variable_cash_costs="0", one_off_cash_costs="0"))
+        self.edit_rows(set_periods)
+        self.spec.write_text(json.dumps({"schema_version": 1, "scenarios": [{"name": "Identity"}]}))
+        result = subprocess.run([sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"), "stress",
+                                 str(self.source), "--scenarios", str(self.spec)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        for forecast in (report["baseline"], report["scenarios"][0]["forecast"]):
+            recoveries = forecast["closing_reserve_shortfalls"]["episodes"]
+            self.assertEqual([episode["following_period"] for episode in recoveries], ["P2", "P4"])
+            self.assertEqual([episode["recovery_change"] for episode in recoveries], [
+                {"closing_cash_change": "-5", "reserve_floor_change": "-30"},
+                {"closing_cash_change": "15", "reserve_floor_change": "0"},
+            ])
 
     def test_delay_conserves_receipts_and_exposes_reserve_shortfall(self):
         case = self.run_scenario({"name": "Late", "receipt_delay_periods": 1})["scenarios"][0]
