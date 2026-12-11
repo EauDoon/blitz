@@ -49,6 +49,30 @@ class CashScenarioTests(unittest.TestCase):
         calculate_rows(rows, "synthetic")
         self.assertEqual(rows, before)
 
+    def test_cli_reserve_shortfall_runs_distinguish_recovery_missing_data_and_horizon(self):
+        def set_floors(rows):
+            source = dict(rows[0])
+            rows.clear()
+            for index, floor in enumerate(["110", "130", "100", "105", "", "125"]):
+                row = dict(source, period=f"P{index+1}", opening_cash="100" if index == 0 else "",
+                           reserve_floor=floor, cash_receipts="0", variable_cash_costs="0",
+                           fixed_cash_costs="0", one_off_cash_costs="0")
+                rows.append(row)
+        self.edit_rows(set_floors)
+        result = subprocess.run([sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"), "cash", str(self.source)],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stderr)
+        report = json.loads(result.stdout)["closing_reserve_shortfalls"]
+        self.assertEqual(report["unknown_periods"], ["P5"])
+        self.assertEqual(report["episodes"], [
+            {"first_period": "P1", "last_period": "P2", "period_count": 2, "peak_gap": "30",
+             "peak_gap_period": "P2", "following_period": "P3", "end_status": "recovered"},
+            {"first_period": "P4", "last_period": "P4", "period_count": 1, "peak_gap": "5",
+             "peak_gap_period": "P4", "following_period": "P5", "end_status": "unknown"},
+            {"first_period": "P6", "last_period": "P6", "period_count": 1, "peak_gap": "25",
+             "peak_gap_period": "P6", "following_period": None, "end_status": "horizon_end"},
+        ])
+
     def test_delay_conserves_receipts_and_exposes_reserve_shortfall(self):
         case = self.run_scenario({"name": "Late", "receipt_delay_periods": 1})["scenarios"][0]
         self.assertEqual(str(case["receipts_deferred_beyond_horizon"]), "1200")

@@ -273,6 +273,32 @@ def forecast(raw_input):
     return calculate_rows(rows, hashlib.sha256(data).hexdigest())
 
 
+def closing_reserve_shortfalls(periods):
+    """Group consecutive observed shortfalls; an unknown margin breaks continuity."""
+    episodes, unknown = [], []
+    current = None
+    for period in periods:
+        label, margin = period["period"], period["cash_above_reserve"]
+        if margin is None:
+            unknown.append(label)
+        if margin is None or margin >= 0:
+            if current is not None:
+                current["end_status"] = "unknown" if margin is None else "recovered"
+                current["following_period"] = label
+                current = None
+            continue
+        gap = margin.copy_abs()
+        if current is None:
+            current = {"first_period": label, "period_count": 0, "peak_gap": gap,
+                       "peak_gap_period": label, "end_status": "horizon_end", "following_period": None}
+            episodes.append(current)
+        current["last_period"] = label
+        current["period_count"] += 1
+        if gap > current["peak_gap"]:
+            current["peak_gap"], current["peak_gap_period"] = gap, label
+    return {"episodes": episodes, "unknown_periods": unknown}
+
+
 def calculate_rows(rows, input_sha256):
     """Calculate parsed rows without mutating them; shared by scenario analysis."""
     periods, previous_close = [], None
@@ -348,6 +374,7 @@ def calculate_rows(rows, input_sha256):
         "negative_closing_within_horizon": True if first_negative else False if complete_cash else None,
         "first_observed_closing_below_reserve_period": first_below,
         "closing_below_reserve_within_horizon": True if first_below else False if complete_reserve else None,
+        "closing_reserve_shortfalls": closing_reserve_shortfalls(periods),
         "runway_beyond_horizon": "not_estimated",
         "periods": periods, "limits": LIMITS,
         "metric_definitions": {
