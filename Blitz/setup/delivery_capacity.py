@@ -142,6 +142,7 @@ def calculate_plan(plan, input_sha256):
     loads = {(p, r): Decimal(0) for p in periods for r in resources}
     contributors = {(p, r): [] for p in periods for r in resources}
     assigned = {identifier: {} for identifier in work}
+    last_known_completion = {}
     unknowns, resource_periods, work_results, dependencies = [], [], [], []
     with localcontext() as context:
         context.prec = 64
@@ -184,7 +185,9 @@ def calculate_plan(plan, input_sha256):
                     "excess_planned_hours": max(total - required, Decimal(0)) if required is not None else None,
                 })
             first = min((positions[p] for _, p in assigned[identifier]), default=None)
-            complete = max(completion_indexes) if all(index is not None for index in completion_indexes) else None
+            # The last known requirement to finish bounds when the whole item could finish.
+            last_known_completion[identifier] = max((i for i in completion_indexes if i is not None), default=None)
+            complete = last_known_completion[identifier] if None not in completion_indexes else None
             known_gap = any(row["uncovered_hours"] is not None and row["uncovered_hours"] > 0 for row in effort_rows)
             work_results.append({
                 "id": identifier, "name": item["name"], "owner": item["owner"], "due_period": item["due_period"],
@@ -204,10 +207,12 @@ def calculate_plan(plan, input_sha256):
                     status, reason = "not_scheduled", "dependent work has no allocation"
                 elif prior["effort_status"] == "uncovered":
                     status, reason = "conflict", "predecessor effort is not fully allocated within the horizon"
+                elif last_known_completion[predecessor] is not None and positions[first] <= last_known_completion[predecessor]:
+                    status = "conflict"
+                    reason = ("a known predecessor requirement completes in or after the dependent start period"
+                              if finish is None else "dependent work must start in a period after predecessor completion")
                 elif finish is None:
                     status, reason = "unknown", "predecessor completion depends on unknown effort"
-                elif positions[first] <= positions[finish]:
-                    status, reason = "conflict", "dependent work must start in a period after predecessor completion"
                 else:
                     status, reason = "satisfied", "predecessor effort is allocated in earlier periods"
                 dependencies.append({"work_item": identifier, "predecessor": predecessor,
