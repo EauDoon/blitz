@@ -277,7 +277,7 @@ def closing_reserve_shortfalls(periods):
     """Group consecutive observed shortfalls; an unknown margin breaks continuity."""
     episodes, unknown = [], []
     current = None
-    for period in periods:
+    for index, period in enumerate(periods):
         label, margin = period["period"], period["cash_above_reserve"]
         if margin is None:
             unknown.append(label)
@@ -285,6 +285,14 @@ def closing_reserve_shortfalls(periods):
             if current is not None:
                 current["end_status"] = "unknown" if margin is None else "recovered"
                 current["following_period"] = label
+                if margin is not None:
+                    previous = periods[index - 1]
+                    with localcontext() as context:
+                        context.prec = 64
+                        current["recovery_change"] = {
+                            "closing_cash_change": period["closing_cash"] - previous["closing_cash"],
+                            "reserve_floor_change": period["reserve_floor"] - previous["reserve_floor"],
+                        }
                 current = None
             continue
         gap = margin.copy_abs()
