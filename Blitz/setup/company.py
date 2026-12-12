@@ -310,6 +310,7 @@ def closing_reserve_shortfalls(periods):
 def calculate_rows(rows, input_sha256):
     """Calculate parsed rows without mutating them; shared by scenario analysis."""
     periods, previous_close = [], None
+    first_below = None
     with localcontext() as context:
         context.prec = 64
         for index, row in enumerate(rows):
@@ -341,8 +342,14 @@ def calculate_rows(rows, input_sha256):
                 warnings.append("opening cash is below the supplied reserve floor")
             if closing is not None and closing < 0:
                 warnings.append("negative closing cash; financing or payment timing must be resolved")
-            if above_reserve is not None and above_reserve < 0:
-                warnings.append("closing cash is below the supplied reserve floor")
+            # A negative close is below every permitted floor, even if its size is unknown.
+            if closing is not None and (closing < 0 or (above_reserve is not None and above_reserve < 0)):
+                if first_below is None:
+                    first_below = row["period"]
+                if row["reserve_floor"] is None:
+                    warnings.append("closing cash is below any nonnegative reserve floor; exact gap unknown")
+                else:
+                    warnings.append("closing cash is below the supplied reserve floor")
             if contribution is not None and contribution < 0:
                 warnings.append("negative contribution before fixed costs and unpaid founder time")
             if units == 0:
@@ -368,7 +375,6 @@ def calculate_rows(rows, input_sha256):
             })
             previous_close = closing
     first_negative = next((p["period"] for p in periods if p["closing_cash"] is not None and p["closing_cash"] < 0), None)
-    first_below = next((p["period"] for p in periods if p["cash_above_reserve"] is not None and p["cash_above_reserve"] < 0), None)
     complete_cash = all(p["closing_cash"] is not None for p in periods)
     complete_reserve = all(p["cash_above_reserve"] is not None for p in periods)
     return {
