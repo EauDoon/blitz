@@ -98,6 +98,23 @@ class CashScenarioTests(unittest.TestCase):
                 {"closing_cash_change": "15", "reserve_floor_change": "0"},
             ])
 
+    def test_delay_never_infers_a_receipt_currency_from_a_later_period(self):
+        self.edit_rows(lambda rows: rows[0].update(currency=""))
+        report = self.run_scenario({"name": "Late", "receipt_delay_periods": 1})
+        late = report["scenarios"][0]
+        destination = late["forecast"]["periods"][1]
+        self.assertIsNone(destination["cash_in"])
+        self.assertIn("cash_receipts", destination["unknown_fields"])
+        self.assertEqual(late["receipts_deferred_beyond_horizon"], 1200)
+        zero = self.run_scenario({"name": "Zero", "receipt_delay_periods": 1, "receipts_multiplier": "0"})
+        self.assertIsNone(zero["scenarios"][0]["forecast"]["periods"][1]["cash_in"])
+        unchanged = self.run_scenario({"name": "Unchanged"})
+        self.assertEqual(unchanged["scenarios"][0]["forecast"], unchanged["baseline"])
+        beyond = {"name": "Beyond", "receipt_delay_periods": 3}
+        self.assertIsNone(self.run_scenario(beyond)["scenarios"][0]["receipts_deferred_beyond_horizon"])
+        self.edit_rows(lambda rows: rows[0].update(currency="USD"))
+        self.assertEqual(self.run_scenario(beyond)["scenarios"][0]["receipts_deferred_beyond_horizon"], 1800)
+
     def test_delay_conserves_receipts_and_exposes_reserve_shortfall(self):
         case = self.run_scenario({"name": "Late", "receipt_delay_periods": 1})["scenarios"][0]
         self.assertEqual(str(case["receipts_deferred_beyond_horizon"]), "1200")

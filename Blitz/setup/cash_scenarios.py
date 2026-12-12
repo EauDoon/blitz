@@ -78,8 +78,12 @@ def compare(raw_input, raw_scenarios):
         for scenario in scenarios:
             delay = scenario["receipt_delay_periods"]
             shifted = [dict(row) for row in rows]
-            receipts = [row["cash_receipts"] * scenario["receipts_multiplier"]
-                        if row["cash_receipts"] is not None else None for row in rows]
+            # A shifted amount cannot inherit a currency from its destination.
+            receipts = [
+                row["cash_receipts"] * scenario["receipts_multiplier"]
+                if row["cash_receipts"] is not None and (not delay or row["currency"]) else None
+                for row in rows
+            ]
             for index, row in enumerate(shifted):
                 if index:
                     row["opening_cash"] = None
