@@ -74,6 +74,32 @@ class CashScenarioTests(unittest.TestCase):
              "peak_gap_period": "P6", "following_period": None, "end_status": "horizon_end"},
         ])
 
+    def test_negative_close_proves_a_shortfall_without_inventing_a_floor(self):
+        def periods(rows):
+            rows[0].update(opening_cash="0", cash_receipts="0", reserve_floor="")
+            del rows[2:]
+        self.edit_rows(periods)
+        report = self.run_scenario({"name": "Identity"})
+        self.assertEqual(report["result"], "incomplete")
+        for forecast in (report["baseline"], report["scenarios"][0]["forecast"]):
+            first = forecast["periods"][0]
+            self.assertEqual(first["closing_cash"], -528)
+            self.assertIsNone(first["cash_above_reserve"])
+            self.assertIs(forecast["closing_below_reserve_within_horizon"], True)
+            self.assertEqual(forecast["first_observed_closing_below_reserve_period"], "Period 1")
+            self.assertEqual(forecast["closing_reserve_shortfalls"]["unknown_periods"], ["Period 1"])
+            self.assertEqual(forecast["closing_reserve_shortfalls"]["episodes"][0]["first_period"], "Period 2")
+        self.assertIsNone(report["scenarios"][0]["summary"]["maximum_closing_reserve_gap"])
+
+        def zero(rows):
+            rows[0].update(opening_cash="528")
+            del rows[1:]
+        self.edit_rows(zero)
+        for floor, expected in (("", None), ("0", False), ("1", True)):
+            self.edit_rows(lambda rows: rows[0].update(reserve_floor=floor))
+            baseline = self.run_scenario({"name": "Identity"})["baseline"]
+            self.assertIs(baseline["closing_below_reserve_within_horizon"], expected)
+
     def test_recovery_reports_cash_movement_and_floor_movement_separately(self):
         def set_periods(rows):
             template = rows[0].copy()
