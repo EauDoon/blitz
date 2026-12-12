@@ -328,27 +328,27 @@
     },
     {
       "path": "ENTRYPOINT.md",
-      "bytes": 2556,
-      "sha256": "acd1ddb3085d977fbb3102e03c7fe48e3c39d52d661214ee82d2a17321a55098",
-      "characters": 2556
+      "bytes": 2882,
+      "sha256": "479d2e223c0809f99a705ab1c824daaa7d920a356b78ee5c274bc685e71888fa",
+      "characters": 2882
     },
     {
       "path": "PLAYBOOK.md",
-      "bytes": 21676,
-      "sha256": "26a50879fa927fa6548d4d6b206cbe94107d4a20f84d4e1831e2541d53841ddb",
-      "characters": 21676
+      "bytes": 22124,
+      "sha256": "46ed613c89a8e48eb03ddb60efbe5da828582f4e41e6d980a6c880783b4d843b",
+      "characters": 22124
     },
     {
       "path": "README.md",
-      "bytes": 6507,
-      "sha256": "f77061415edf4b0ebc29e8001031292a2a22993cfd7c97a62c77d42f86df8d9f",
-      "characters": 6507
+      "bytes": 6448,
+      "sha256": "9d33db7eb5f3be96b2af8bfcd1df6733723821a71225bfb4b0984993e615b512",
+      "characters": 6448
     },
     {
       "path": "START.md",
-      "bytes": 9710,
-      "sha256": "0a69b922f0faf02daaeaf5b53f5c5f2d21a41719e6ac68600c70a69c3902176e",
-      "characters": 9710
+      "bytes": 10570,
+      "sha256": "f440a4028ce0163eb6997fe1f0b5f8d0f0ea52479a9ad7b1a16b3eeccaee997b",
+      "characters": 10570
     },
     {
       "path": "evals/README.md",
@@ -856,27 +856,27 @@
     },
     {
       "path": "profiles/company.md",
-      "bytes": 22024,
-      "sha256": "bc8bf73794117486545b4ea57905d829f6670cf0cae61f8ba74dec2af67ab159",
-      "characters": 22024
+      "bytes": 23651,
+      "sha256": "fd94d08a78fe9e16de796b03abd392ee55a484cce9b47b4ac2704bbf97525c12",
+      "characters": 23651
     },
     {
       "path": "profiles/comprehensive.md",
-      "bytes": 2427,
-      "sha256": "885dfe799db7cafa1b598eea78055a785036740b8224b60f2bda90f903a275c7",
-      "characters": 2427
+      "bytes": 2446,
+      "sha256": "0c31e6a529b5bb425de2b5c165326fc7d4af5ff07fce4c4e39a4da56c39a3151",
+      "characters": 2446
     },
     {
       "path": "profiles/customer-discovery.md",
-      "bytes": 7328,
-      "sha256": "6a5c034d97b78ee3f4e21cf8745456ba930de3c7e84a62654ea47e7d8757f008",
-      "characters": 7328
+      "bytes": 7778,
+      "sha256": "bca388ea998a5064b5943a53c1f86ab1e5db61579531c70068c7596e982acddd",
+      "characters": 7778
     },
     {
       "path": "profiles/lean.md",
-      "bytes": 5918,
-      "sha256": "a997b8cdd6a8a8ff422471a8c633626518aea816577b21da8216a46f6237e4e7",
-      "characters": 5918
+      "bytes": 6713,
+      "sha256": "aa6aa7f3ff91e79a5c19bf39ac161155c2e734e575c8b5caee12bbc787d1553a",
+      "characters": 6713
     },
     {
       "path": "reviews/decisions.md",
@@ -922,9 +922,9 @@
     },
     {
       "path": "setup/Blitz_Project_Instructions.md",
-      "bytes": 7797,
-      "sha256": "cf717cbbfceeeed1418c4328120b2caa100c75640057d72fb5571b3d1a14868b",
-      "characters": 7797
+      "bytes": 7804,
+      "sha256": "8a71bcf63a50f2cb269fc6a0807c06f3b8fb1bb360f44e2853c00f06947d605c",
+      "characters": 7804
     },
     {
       "path": "setup/Blitz_System_Register.md",
@@ -1132,21 +1132,21 @@
     },
     {
       "path": "setup/cash-scenarios.md",
-      "bytes": 2333,
-      "sha256": "b9bf16023eb5af08cc340e8b12fcd5e481006ad89bc8c051f4a475e3d5db059e",
-      "characters": 2333
+      "bytes": 3747,
+      "sha256": "90c4a79c3d60bc54d24aa4b6ad3656c785e5438d2d49c736455c006e97d3dd65",
+      "characters": 3747
     },
     {
       "path": "setup/cash_scenarios.py",
-      "bytes": 6307,
-      "sha256": "1a9869f1df415d5f678d8d9b607cedfaed724563bb4543d137c07193020bff79",
-      "characters": 6307
+      "bytes": 6459,
+      "sha256": "4f7f35abd29d105ad69f84dd0189900e674c2546810fcd22070df60b13707511",
+      "characters": 6459
     },
     {
       "path": "setup/chatgpt.md",
-      "bytes": 9587,
-      "sha256": "f612f586301410f8b1283f5970a789dd377c3a8e02c3fc7ff94481b75a041645",
-      "characters": 9587
+      "bytes": 9746,
+      "sha256": "9142d61410122b417d280090da7b8106bd274e06b4b2882fe8663f0e9aece812",
+      "characters": 9746
     },
     {
       "path": "setup/chatgpt_stage.py",
@@ -1162,21 +1162,21 @@
     },
     {
       "path": "setup/company.py",
-      "bytes": 22398,
-      "sha256": "1109edc28d64c0599c8fe42f42cd78ec815ae93c8a3a9f803871e8ee3899d662",
-      "characters": 22398
+      "bytes": 24398,
+      "sha256": "d5658dbaea4815109332021dfc5604c3ac9a863b4a7ddd2670184550c4259bf8",
+      "characters": 24398
     },
     {
       "path": "setup/delivery-capacity.md",
-      "bytes": 6310,
-      "sha256": "efec2e685226ea100219fde3e4abe003ac44a37e87f3e0bdde7803b1a6d2b138",
-      "characters": 6310
+      "bytes": 7936,
+      "sha256": "f044b8aa6ea8f27f16e70f1d1e298471a02d0ff101e98cae5f21430398f71f2c",
+      "characters": 7936
     },
     {
       "path": "setup/delivery_capacity.py",
-      "bytes": 14423,
-      "sha256": "0795da7c8d649afed6d1dd01722f0495842d105f832e77de0d641620eb91cf64",
-      "characters": 14423
+      "bytes": 16187,
+      "sha256": "4ec47909b4270d4995623bff195ae058f77a35fbccb1a8b1fae1c63ab65f60d7",
+      "characters": 16187
     },
     {
       "path": "setup/export_item.py",
@@ -1228,9 +1228,9 @@
     },
     {
       "path": "setup/operating-contract.md",
-      "bytes": 10897,
-      "sha256": "4408fe5cdc9358865eaaaaf16eca86742587419f2adaa6ff28d5b2e9e06ce234",
-      "characters": 10897
+      "bytes": 12754,
+      "sha256": "6c6ce7aa1c20e2605b669bbb6abc132c7715d6031a8d2836a00e376de624280f",
+      "characters": 12754
     },
     {
       "path": "setup/operator-guide.md",
@@ -1252,9 +1252,9 @@
     },
     {
       "path": "setup/release-guide.md",
-      "bytes": 11466,
-      "sha256": "b8de18191ce81754c8c6d5130ce2eb21d8fee59d5de946f00316f3d0d4ac12f0",
-      "characters": 11466
+      "bytes": 11764,
+      "sha256": "a6b2001fa682b62d89c387e794511a64e5310f8e29f3d7263ddc5dc075efccd9",
+      "characters": 11764
     },
     {
       "path": "setup/runtime.md",
@@ -1270,9 +1270,9 @@
     },
     {
       "path": "setup/skills-guide.md",
-      "bytes": 26129,
-      "sha256": "ce2d9ffa107fc07f1a3aafd3526de6e00a58bdd198723dab2a246f7e071b05c8",
-      "characters": 26129
+      "bytes": 26842,
+      "sha256": "e2bd5dcd73e58cffcc54a1bdbd8df0112f0a73671dbabdf16de78055e68987a4",
+      "characters": 26842
     },
     {
       "path": "setup/source-use.md",
@@ -1402,9 +1402,9 @@
     },
     {
       "path": "skills/blitz/SKILL.md",
-      "bytes": 17837,
-      "sha256": "d655f9cfd3be020123a7e5089aa1b641a63c41f4102834a30b6f58db53e1dc4c",
-      "characters": 17837
+      "bytes": 18468,
+      "sha256": "42d9424cfa27ea695fa9adbe6f385e300967c1f6e1e08df924c79afd87572a7e",
+      "characters": 18468
     },
     {
       "path": "skills/blitz/agents/openai.yaml",
@@ -2662,9 +2662,9 @@
     },
     {
       "path": "skills/gauntlet-verify/SKILL.md",
-      "bytes": 15577,
-      "sha256": "7b5dc2706a06b2c90dbb216baed4c12a3d40157300d4927e39904a1042084a40",
-      "characters": 15577
+      "bytes": 15649,
+      "sha256": "540dc1ef400412382a470337cd48ba55000477f440d9b9041de7b316557f50d3",
+      "characters": 15649
     },
     {
       "path": "skills/gauntlet-verify/agents/openai.yaml",
@@ -3130,9 +3130,9 @@
     },
     {
       "path": "skills/research-protocol/SKILL.md",
-      "bytes": 7184,
-      "sha256": "1a0f453bce76ce7214733b2d110dadfa0448939599b65a80d835639583682bae",
-      "characters": 7184
+      "bytes": 7304,
+      "sha256": "02e417c3bff1dcf06694d4460a83c39f8ae71bcc6a60b400b0e1b2b90c88d0f4",
+      "characters": 7304
     },
     {
       "path": "skills/research-protocol/agents/openai.yaml",
@@ -3196,9 +3196,9 @@
     },
     {
       "path": "skills/viz-dashboards/SKILL.md",
-      "bytes": 5645,
-      "sha256": "4631af9add7b056c03e45e804bc119a85cb1b36fe773ed5099a6fc730ccaa86d",
-      "characters": 5645
+      "bytes": 5685,
+      "sha256": "499aeeff255499e7798384c00b09a80da2a3e08d1fa481bc7dad0f96cac5b9fe",
+      "characters": 5685
     },
     {
       "path": "skills/viz-dashboards/agents/openai.yaml",
@@ -3328,9 +3328,9 @@
     },
     {
       "path": "templates/company-brief.md",
-      "bytes": 3299,
-      "sha256": "fbb46d23be2d9489562cd03e6c5885945b678e64a7bfb3d5edc1afd56c8a499f",
-      "characters": 3299
+      "bytes": 3365,
+      "sha256": "46309683fd26acf86dfa94dff4b7d3d551c5c1600262155c3be57bdacbe7889d",
+      "characters": 3365
     },
     {
       "path": "templates/company-cash.csv",
@@ -3394,9 +3394,9 @@
     },
     {
       "path": "templates/context/09 Open Questions.md",
-      "bytes": 1513,
-      "sha256": "1fcf7af5b752f228ea2f111d53c0562f4b005ba12f57b9b2d0d9e6d5299b33fe",
-      "characters": 1513
+      "bytes": 1667,
+      "sha256": "236a5c0853cd960580ba4e83127bd227856498e53cb2b0b5041788f45ce06b6c",
+      "characters": 1667
     },
     {
       "path": "templates/context/10 Decision Log.md",
@@ -3430,9 +3430,9 @@
     },
     {
       "path": "templates/experiment-card.md",
-      "bytes": 3138,
-      "sha256": "3b57ab6fa1cbe3e5306e9ec481cc1ff961a0017b8a0b3ce8d94e0492eb622130",
-      "characters": 3138
+      "bytes": 3515,
+      "sha256": "7018eb74e2a4fc318b0e559ffa42b9fcd742a47cbf3dcbf1668762412bde7f96",
+      "characters": 3511
     },
     {
       "path": "templates/handoff.md",
@@ -3460,15 +3460,15 @@
     },
     {
       "path": "templates/project-instructions-chatgpt.md",
-      "bytes": 8169,
-      "sha256": "fa77e18bd3d46e5be34616eab052ce5791e4c1c7d8029cd66383e88959f49ef3",
-      "characters": 8169
+      "bytes": 8216,
+      "sha256": "eddf2fbd7fdf39035eee449b071132c94e9f793166b03d20e90edc6a727a62d6",
+      "characters": 8216
     },
     {
       "path": "templates/project-instructions-claude.md",
-      "bytes": 8527,
-      "sha256": "2027094fd048a51fad38965efb829abcbefab8584085e6f654fa8e58857e6475",
-      "characters": 8527
+      "bytes": 8520,
+      "sha256": "16a256bb2a44f1923455d3f14163e058ef558a038df90b559fb6ac0da101d609",
+      "characters": 8520
     },
     {
       "path": "templates/records/claim.md",

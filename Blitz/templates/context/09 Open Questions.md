@@ -1,6 +1,6 @@
 # [PROJECT] 09: Open Questions
 
-As of [DD-MM-YYYY h:mm AM/PM SGT]. Day-1 file (Blitz kit v1.1).
+As of [DD-MM-YYYY h:mm AM/PM SGT]. Use when a material open question needs a durable record. The blank rows below show where a question can go. An unused category has no open item, and an empty question list is valid.
 
 One row per open item. the owner's private checks live in file 08, never here, because this file may travel to a second host. An item closes only when its evidence is read, not when someone restates the claim. IDs are allocated by the scribe. A session that is not the scribe uses a provisional ID ([SESSION]-P1, [SESSION]-P2) and the scribe maps it at merge.
 

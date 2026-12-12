@@ -2,9 +2,9 @@
 
 This guide covers local first use, migration planning and kit verification without access to the source repository. The master archive also contains the [company and department guide](../profiles/company.md), [changelog](../CHANGELOG.md), manifest and component notices.
 
-Blitz connects an initial idea to a bounded offer or internal service, evidence, delivery and an accountable owner. Work directly with an editor and the records, or use an LLM with readable sources and appropriate attached tools. Examples are fictional. A generated folder is preparation, not evidence that the unit can operate.
+Start with one owner, a bounded outcome and the evidence that would settle it. Work directly with an editor and the records, or use an LLM with readable sources and appropriate attached tools. Examples are fictional. A generated folder is preparation, not evidence that the unit can operate.
 
-Aim for an operating unit in one or two days when scope, inputs, capacity and permissions allow. A demonstrated cycle requires actual delivery, named acceptance, reconciled exchange or resource use and a feasible next cycle. The target is not a guarantee; longer delivery or approval cycles take longer. Blitz guarantees no ARR, repeat demand, profitability or product-market fit. Autoscale means prepare repeatable processes and expand with evidence, capacity and authority, not deploy autonomous technical autoscaling.
+For a commissioned company or department operating cycle, aim for one or two days when scope, inputs, capacity and permissions allow. A demonstrated cycle requires actual delivery, named acceptance, reconciled exchange or resource use and a feasible next cycle. The target is not a guarantee; longer delivery or approval cycles take longer. Blitz guarantees no ARR, repeat demand, profitability or product-market fit. Autoscale means prepare repeatable processes and expand with evidence, capacity and authority, not deploy autonomous technical autoscaling.
 
 ## What the archive contains
 
@@ -14,7 +14,9 @@ The source repository also contains the polished root README/artwork, detailed r
 
 ## First use without the repository
 
-Begin with [START](../START.md), which offers company and department paths and an explicit-source prompt. This longer guide is reference material.
+Begin with [START](../START.md) and the [lean profile](../profiles/lean.md). Use existing records or a short note for the owner, intended outcome, smallest authorized test, evidence, and decision to proceed, hold or stop. A planning request finishes with the plan and labeled assumptions. The [operating profile](../profiles/company.md) adds evidence requirements for a paid offer or a department cycle.
+
+### Optional company practice workspace
 
 Use Python 3.12 or later. The setup helpers use the standard library. Commands below run from the parent of the extracted `Blitz/` directory. Substitute a verified Python command if your host uses another name. Preserve the supplied archive and its trusted digest before extracting; use the supported archive verification/extraction instructions in [runtime preparation](runtime.md) where applicable.
 

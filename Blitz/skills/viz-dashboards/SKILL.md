@@ -5,7 +5,7 @@ description: 'Chart and dashboard standard: 0f0f0f canvas, libraries inlined, ne
 
 # Viz and Dashboards
 
-The standard every chart and dashboard in the owner's HTML and Plotly output meets: when a visual earns its place, how it renders without failing silently, and the QA pass before delivery. It does not own the numbers or the structure. metric-pull or the owning domain desk acquires the figures, diagram-design owns structural figures such as architecture and flow, and frontend-taste (its cinematic reference) supplies the visual system when a surface must look premium. Where the built-in dataviz skill also loads (it ships a light palette), this standard wins on canvas, rendering and QA; check which standard loaded before drawing the first chart.
+The standard every chart and dashboard in the owner's HTML and Plotly output meets: when a visual earns its place, how it renders without failing silently, and the QA pass before delivery. It does not own the numbers or the structure. Use metric-pull for on-chain or protocol figures and the relevant domain source for other measures. Use diagram-design for structural figures such as architecture and flow. The cinematic reference in frontend-taste supplies the visual system when a surface must look premium. Where the built-in dataviz skill also loads (it ships a light palette), this standard wins on canvas, rendering and QA; check which standard loaded before drawing the first chart.
 
 Cost and spend dashboards are charts: model or seat costs by model, token spend, vendor or program spend over time. This skill builds them; orchestrator or the owning desk supplies the numbers and the routing call.
 

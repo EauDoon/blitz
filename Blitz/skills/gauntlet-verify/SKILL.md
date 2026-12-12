@@ -30,7 +30,7 @@ Reference mode runs only when all four hold.
 
 Verification mode fires unprompted when all three hold.
 
-1. **The answer rests on facts outside the model across several load-bearing claims.** Heavy research, due diligence, multi-source synthesis. A quick lookup or a single figure does not raise a formation; single numeric series stay with `metric-pull`.
+1. **The answer rests on facts outside the model across several load-bearing claims.** Heavy research, due diligence, multi-source synthesis. A quick lookup or a single figure does not raise a formation; use `metric-pull` for an on-chain or protocol series and the relevant evidence source for other measures.
 2. **The stakes test passes.** The output feeds money, reputation or a public statement.
 3. **The work is still being drafted.** A finished artifact about to ship goes to `cold-read`.
 
@@ -119,7 +119,7 @@ One line at the moment the loop stops: mode, formation, artifact, reference or c
 |---|---|---|
 | `research-protocol` | The research method: scoping, search, grading, the kill tests | It says what must be true; this fields the isolated agents that test it, only when the output feeds money, reputation or a public statement |
 | `cold-read` | The rubric pass on a finished artifact at ship | Finished and shipping versus in flight. A finished artifact goes there even when research-heavy; after a verification run, the at-ship check is still cold-read's |
-| `metric-pull` | Acquiring and reconciling numeric series | A number is pulled there; a claim built on numbers is verified here |
+| `metric-pull` | Acquiring and reconciling on-chain or protocol series | A number is pulled there; a claim built on numbers is verified here |
 | `frontend-taste` (its cinematic reference file) | The dark design system and its tokens | It is the reference for frontend work, this drives the loop toward it |
 | `pitch-architect` | Deck argument spine and structure | Same, for decks |
 | `meta-skill` | The standard a skill is held to | It sets bars, this one chases one |
