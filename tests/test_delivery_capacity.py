@@ -148,6 +148,40 @@ class DeliveryCapacityTests(unittest.TestCase):
                     self.assertEqual(report["assessment"], "conflicts_found" if expected == "conflict" else "unknown")
                     self.assertEqual(json.loads(path.read_text()), plan)
 
+    def test_unknown_positive_effort_still_needs_time_before_the_deadline_and_successor(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "plan.json"
+            for start, due, expected_due, dependency in (
+                (None, "P1", "missed", "conflict"),
+                ("P3", "P1", "missed", "conflict"),
+                ("P2", "P2", "unknown", "conflict"),
+                ("P1", "P1", "unknown", "unknown"),
+            ):
+                with self.subTest(start=start, due=due):
+                    plan = fixture()
+                    plan["work_items"][0]["required_hours"]["checker"] = None
+                    plan["work_items"][0]["due_period"] = due
+                    if start is None:
+                        plan["allocations"].pop(1)
+                    else:
+                        plan["allocations"][1].update(period=start, hours="0.000001")
+                    data = json.dumps(plan).encode()
+                    path.write_bytes(data)
+                    run = subprocess.run([sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"),
+                                          "capacity", str(path)], capture_output=True, text=True)
+                    self.assertEqual(run.returncode, 2, run.stderr)
+                    self.assertEqual(path.read_bytes(), data)
+                    report = json.loads(run.stdout)
+                    task = report["work_items"][0]
+                    self.assertEqual(task["due_status"], expected_due)
+                    self.assertEqual(task["effort_status"], "uncovered" if start is None else "unknown")
+                    self.assertIsNone(task["planned_completion_period"])
+                    for key in ("shortfall_by_due_hours", "required_hours_planned_late", "uncovered_hours"):
+                        self.assertIsNone(task["effort"][1][key])
+                    self.assertEqual(report["summary"]["missed_due_work_items"], ["first"] if expected_due == "missed" else [])
+                    self.assertEqual(report["dependencies"][0]["status"], dependency)
+                    self.assertEqual(report["assessment"], "conflicts_found" if dependency == "conflict" else "unknown")
+
     def test_known_conflict_survives_other_unknown_inputs(self):
         plan = fixture()
         plan["work_items"][0]["required_hours"]["maker"] = None
