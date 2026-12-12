@@ -142,7 +142,7 @@ def calculate_plan(plan, input_sha256):
     loads = {(p, r): Decimal(0) for p in periods for r in resources}
     contributors = {(p, r): [] for p in periods for r in resources}
     assigned = {identifier: {} for identifier in work}
-    last_known_completion = {}
+    last_known_completion, latest_unknown_start = {}, {}
     unknowns, resource_periods, work_results, dependencies = [], [], [], []
     with localcontext() as context:
         context.prec = 64
@@ -166,20 +166,30 @@ def calculate_plan(plan, input_sha256):
                 })
         for identifier, item in work.items():
             effort_rows, completion_indexes, due_checks = [], [], []
+            latest_unknown_start[identifier] = -1
             for r, required in item["required_hours"].items():
                 total, by_due, completion = Decimal(0), Decimal(0), None
+                first_allocation = None
                 for index, p in enumerate(periods):
                     total += assigned[identifier].get((r, p), Decimal(0))
+                    if total and first_allocation is None:
+                        first_allocation = index
                     if index <= positions[item["due_period"]]:
                         by_due = total
                     if required is not None and completion is None and total >= required:
                         completion = index
                 if required is None:
                     unknowns.append({"kind": "required_hours", "work_item": identifier, "resource": r})
+                    # An estimate can be unknown, but a listed requirement must be positive.
+                    if first_allocation is not None:
+                        latest_unknown_start[identifier] = max(latest_unknown_start[identifier], first_allocation)
                 completion_indexes.append(completion)
                 shortfall = max(required - by_due, Decimal(0)) if required is not None else None
                 uncovered = max(required - total, Decimal(0)) if required is not None else None
-                due_checks.append(shortfall == 0 if shortfall is not None else None)
+                if required is None:
+                    due_checks.append(None if by_due else False)
+                else:
+                    due_checks.append(shortfall == 0)
                 effort_rows.append({
                     "resource": r, "required_hours": required, "planned_hours": total,
                     "planned_by_due_hours": by_due,
@@ -192,7 +202,7 @@ def calculate_plan(plan, input_sha256):
             # The last known requirement to finish bounds when the whole item could finish.
             last_known_completion[identifier] = max((i for i in completion_indexes if i is not None), default=None)
             complete = last_known_completion[identifier] if None not in completion_indexes else None
-            known_gap = any(row["uncovered_hours"] is not None and row["uncovered_hours"] > 0 for row in effort_rows)
+            known_gap = any(row["planned_hours"] == 0 or (row["uncovered_hours"] or 0) > 0 for row in effort_rows)
             work_results.append({
                 "id": identifier, "name": item["name"], "owner": item["owner"], "due_period": item["due_period"],
                 "first_planned_period": periods[first] if first is not None else None,
@@ -215,6 +225,8 @@ def calculate_plan(plan, input_sha256):
                     status = "conflict"
                     reason = ("a known predecessor requirement completes in or after the dependent start period"
                               if finish is None else "dependent work must start in a period after predecessor completion")
+                elif positions[first] <= latest_unknown_start[predecessor]:
+                    status, reason = "conflict", "a required predecessor resource has no hours before the dependent start"
                 elif finish is None:
                     status, reason = "unknown", "predecessor completion depends on unknown effort"
                 else:
