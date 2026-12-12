@@ -1132,9 +1132,9 @@
     },
     {
       "path": "setup/cash-scenarios.md",
-      "bytes": 3397,
-      "sha256": "68f1f7ff9364558af9d4a56f3375381b71c0018534cbe1c466185d32e8ad0047",
-      "characters": 3397
+      "bytes": 3747,
+      "sha256": "90c4a79c3d60bc54d24aa4b6ad3656c785e5438d2d49c736455c006e97d3dd65",
+      "characters": 3747
     },
     {
       "path": "setup/cash_scenarios.py",
@@ -1162,9 +1162,9 @@
     },
     {
       "path": "setup/company.py",
-      "bytes": 24099,
-      "sha256": "251e4753426978e2bffa3677ac52130b3322d82088e9962bbafe28531c3b4d58",
-      "characters": 24099
+      "bytes": 24398,
+      "sha256": "d5658dbaea4815109332021dfc5604c3ac9a863b4a7ddd2670184550c4259bf8",
+      "characters": 24398
     },
     {
       "path": "setup/delivery-capacity.md",
