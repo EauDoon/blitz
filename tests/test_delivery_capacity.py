@@ -52,6 +52,50 @@ class DeliveryCapacityTests(unittest.TestCase):
         self.assertEqual(result["dependencies"][0]["status"], "satisfied")
         self.assertEqual(result["work_items"][1]["planned_completion_period"], "P2")
 
+    def test_handoffs_name_all_proven_blockers_at_each_successor_start(self):
+        plan = fixture()
+        plan["resources"][0]["available_hours"]["P2"] = "3"
+        plan["resources"].append({**plan["resources"][1], "id": "reviewer"})
+        plan["work_items"][0].update(due_period="P3", required_hours={"maker": "2", "checker": None, "reviewer": "1"})
+        plan["work_items"].append({**plan["work_items"][1], "id": "later", "due_period": "P3"})
+        assignments = plan["allocations"]
+        assignments[0]["hours"] = "1"
+        assignments[1]["period"] = "P2"
+        assignments.extend([
+            {"work_item": "first", "resource": "reviewer", "period": "P1", "hours": "1"},
+            {"work_item": "first", "resource": "reviewer", "period": "P3", "hours": "1"},
+            {"work_item": "later", "resource": "maker", "period": "P3", "hours": "2"},
+            {"work_item": "first", "resource": "maker", "period": "P2", "hours": "1"},
+        ])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "plan.json"
+            def check(blockers, later_blockers):
+                data = json.dumps(plan).encode()
+                path.write_bytes(data)
+                run = subprocess.run([sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"),
+                                      "capacity", str(path)], capture_output=True, text=True)
+                self.assertEqual(run.returncode, 2, run.stderr)
+                self.assertEqual(path.read_bytes(), data)
+                report = json.loads(run.stdout)
+                self.assertEqual(report["summary"]["dependency_conflicts"], bool(blockers) + bool(later_blockers))
+                for edge, expected in zip(report["dependencies"], [blockers, later_blockers], strict=True):
+                    self.assertEqual(edge["status"], "conflict" if expected else "unknown")
+                    self.assertEqual(edge.get("blocking_resources", []), expected)
+
+            check(["maker", "checker"], [])
+            assignments[1]["period"] = "P1"
+            check(["maker"], [])
+            assignments.pop()
+            check(["maker"], ["maker"])
+            assignments[0]["hours"] = "2"
+            check([], [])
+            assignments.pop(1)
+            check(["checker"], ["checker"])
+            assignments.pop(1)
+            edge = evaluate(plan)["dependencies"][0]
+            self.assertEqual(edge["status"], "not_scheduled")
+            self.assertNotIn("blocking_resources", edge)
+
     def test_shared_load_overload_and_zero_capacity(self):
         plan = fixture()
         plan["work_items"][1]["depends_on"] = []

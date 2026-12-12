@@ -142,7 +142,7 @@ def calculate_plan(plan, input_sha256):
     loads = {(p, r): Decimal(0) for p in periods for r in resources}
     contributors = {(p, r): [] for p in periods for r in resources}
     assigned = {identifier: {} for identifier in work}
-    last_known_completion, latest_unknown_start = {}, {}
+    last_known_completion, earliest_finish = {}, {}
     unknowns, resource_periods, work_results, dependencies = [], [], [], []
     with localcontext() as context:
         context.prec = 64
@@ -166,7 +166,7 @@ def calculate_plan(plan, input_sha256):
                 })
         for identifier, item in work.items():
             effort_rows, completion_indexes, due_checks = [], [], []
-            latest_unknown_start[identifier] = -1
+            earliest_finish[identifier] = {}
             for r, required in item["required_hours"].items():
                 total, by_due, completion = Decimal(0), Decimal(0), None
                 first_allocation = None
@@ -180,9 +180,9 @@ def calculate_plan(plan, input_sha256):
                         completion = index
                 if required is None:
                     unknowns.append({"kind": "required_hours", "work_item": identifier, "resource": r})
-                    # An estimate can be unknown, but a listed requirement must be positive.
-                    if first_allocation is not None:
-                        latest_unknown_start[identifier] = max(latest_unknown_start[identifier], first_allocation)
+                # Positive unknown effort cannot finish before its first allocation.
+                # None means no possible completion in this plan.
+                earliest_finish[identifier][r] = first_allocation if required is None else completion
                 completion_indexes.append(completion)
                 shortfall = max(required - by_due, Decimal(0)) if required is not None else None
                 uncovered = max(required - total, Decimal(0)) if required is not None else None
@@ -217,6 +217,10 @@ def calculate_plan(plan, input_sha256):
             for predecessor in item["depends_on"]:
                 prior = result_by_id[predecessor]
                 finish = prior["planned_completion_period"]
+                blockers = [] if first is None else [
+                    resource for resource, bound in earliest_finish[predecessor].items()
+                    if bound is None or positions[first] <= bound
+                ]
                 if first is None:
                     status, reason = "not_scheduled", "dependent work has no allocation"
                 elif prior["effort_status"] == "uncovered":
@@ -225,14 +229,16 @@ def calculate_plan(plan, input_sha256):
                     status = "conflict"
                     reason = ("a known predecessor requirement completes in or after the dependent start period"
                               if finish is None else "dependent work must start in a period after predecessor completion")
-                elif positions[first] <= latest_unknown_start[predecessor]:
+                elif blockers:
                     status, reason = "conflict", "a required predecessor resource has no hours before the dependent start"
                 elif finish is None:
                     status, reason = "unknown", "predecessor completion depends on unknown effort"
                 else:
                     status, reason = "satisfied", "predecessor effort is allocated in earlier periods"
-                dependencies.append({"work_item": identifier, "predecessor": predecessor,
-                                     "status": status, "reason": reason})
+                edge = {"work_item": identifier, "predecessor": predecessor, "status": status, "reason": reason}
+                if blockers:
+                    edge["blocking_resources"] = blockers
+                dependencies.append(edge)
     bottlenecks = [row for row in resource_periods if row["overload_hours"] is not None and row["overload_hours"] > 0]
     uncovered = [item["id"] for item in work_results if item["effort_status"] == "uncovered"]
     missed = [item["id"] for item in work_results if item["due_status"] == "missed"]
