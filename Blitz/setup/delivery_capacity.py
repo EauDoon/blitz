@@ -177,11 +177,15 @@ def calculate_plan(plan, input_sha256):
                 if required is None:
                     unknowns.append({"kind": "required_hours", "work_item": identifier, "resource": r})
                 completion_indexes.append(completion)
-                due_checks.append(by_due >= required if required is not None else None)
+                shortfall = max(required - by_due, Decimal(0)) if required is not None else None
+                uncovered = max(required - total, Decimal(0)) if required is not None else None
+                due_checks.append(shortfall == 0 if shortfall is not None else None)
                 effort_rows.append({
                     "resource": r, "required_hours": required, "planned_hours": total,
                     "planned_by_due_hours": by_due,
-                    "uncovered_hours": max(required - total, Decimal(0)) if required is not None else None,
+                    "shortfall_by_due_hours": shortfall,
+                    "required_hours_planned_late": shortfall - uncovered if required is not None else None,
+                    "uncovered_hours": uncovered,
                     "excess_planned_hours": max(total - required, Decimal(0)) if required is not None else None,
                 })
             first = min((positions[p] for _, p in assigned[identifier]), default=None)
