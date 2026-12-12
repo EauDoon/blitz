@@ -273,9 +273,44 @@ def forecast(raw_input):
     return calculate_rows(rows, hashlib.sha256(data).hexdigest())
 
 
+def closing_reserve_shortfalls(periods):
+    """Group consecutive observed shortfalls; an unknown margin breaks continuity."""
+    episodes, unknown = [], []
+    current = None
+    for index, period in enumerate(periods):
+        label, margin = period["period"], period["cash_above_reserve"]
+        if margin is None:
+            unknown.append(label)
+        if margin is None or margin >= 0:
+            if current is not None:
+                current["end_status"] = "unknown" if margin is None else "recovered"
+                current["following_period"] = label
+                if margin is not None:
+                    previous = periods[index - 1]
+                    with localcontext() as context:
+                        context.prec = 64
+                        current["recovery_change"] = {
+                            "closing_cash_change": period["closing_cash"] - previous["closing_cash"],
+                            "reserve_floor_change": period["reserve_floor"] - previous["reserve_floor"],
+                        }
+                current = None
+            continue
+        gap = margin.copy_abs()
+        if current is None:
+            current = {"first_period": label, "period_count": 0, "peak_gap": gap,
+                       "peak_gap_period": label, "end_status": "horizon_end", "following_period": None}
+            episodes.append(current)
+        current["last_period"] = label
+        current["period_count"] += 1
+        if gap > current["peak_gap"]:
+            current["peak_gap"], current["peak_gap_period"] = gap, label
+    return {"episodes": episodes, "unknown_periods": unknown}
+
+
 def calculate_rows(rows, input_sha256):
     """Calculate parsed rows without mutating them; shared by scenario analysis."""
     periods, previous_close = [], None
+    first_below = None
     with localcontext() as context:
         context.prec = 64
         for index, row in enumerate(rows):
@@ -307,8 +342,14 @@ def calculate_rows(rows, input_sha256):
                 warnings.append("opening cash is below the supplied reserve floor")
             if closing is not None and closing < 0:
                 warnings.append("negative closing cash; financing or payment timing must be resolved")
-            if above_reserve is not None and above_reserve < 0:
-                warnings.append("closing cash is below the supplied reserve floor")
+            # A negative close is below every permitted floor, even if its size is unknown.
+            if closing is not None and (closing < 0 or (above_reserve is not None and above_reserve < 0)):
+                if first_below is None:
+                    first_below = row["period"]
+                if row["reserve_floor"] is None:
+                    warnings.append("closing cash is below any nonnegative reserve floor; exact gap unknown")
+                else:
+                    warnings.append("closing cash is below the supplied reserve floor")
             if contribution is not None and contribution < 0:
                 warnings.append("negative contribution before fixed costs and unpaid founder time")
             if units == 0:
@@ -334,7 +375,6 @@ def calculate_rows(rows, input_sha256):
             })
             previous_close = closing
     first_negative = next((p["period"] for p in periods if p["closing_cash"] is not None and p["closing_cash"] < 0), None)
-    first_below = next((p["period"] for p in periods if p["cash_above_reserve"] is not None and p["cash_above_reserve"] < 0), None)
     complete_cash = all(p["closing_cash"] is not None for p in periods)
     complete_reserve = all(p["cash_above_reserve"] is not None for p in periods)
     return {
@@ -348,6 +388,7 @@ def calculate_rows(rows, input_sha256):
         "negative_closing_within_horizon": True if first_negative else False if complete_cash else None,
         "first_observed_closing_below_reserve_period": first_below,
         "closing_below_reserve_within_horizon": True if first_below else False if complete_reserve else None,
+        "closing_reserve_shortfalls": closing_reserve_shortfalls(periods),
         "runway_beyond_horizon": "not_estimated",
         "periods": periods, "limits": LIMITS,
         "metric_definitions": {

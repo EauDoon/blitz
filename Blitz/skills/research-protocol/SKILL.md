@@ -5,7 +5,7 @@ description: 'Research method: source grading, adversarial checks, cited synthes
 
 # Research Protocol
 
-The method that makes research produce output the owner can act on without redoing it. The failure this prevents: fluent summaries of unread sources. `deep-research` (Anthropic's coordinator) owns long narrative reports written by parallel research subagents; when it runs, this skill's grading (stage 3) and kill tests (stage 4) go into each researcher's brief. `gauntlet-verify` seats isolated verifiers only when the stakes test below passes. `metric-pull` acquires numeric series.
+The method that makes research produce output the owner can act on without redoing it. The failure this prevents: fluent summaries of unread sources. `deep-research` (Anthropic's coordinator) owns long narrative reports written by parallel research subagents; when it runs, this skill's grading (stage 3) and kill tests (stage 4) go into each researcher's brief. `gauntlet-verify` seats isolated verifiers only when the stakes test below passes. `metric-pull` acquires on-chain and protocol metrics. For an internal measurement, use the authorized record for the stated population, period and definition.
 
 ## Stage 1, scope
 
