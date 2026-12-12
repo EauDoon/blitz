@@ -238,11 +238,32 @@ class DeliveryCapacityTests(unittest.TestCase):
                 if code == 0:
                     self.assertEqual(assess(path)["input_sha256"], hashlib.sha256(data).hexdigest())
 
+    def test_shortfall_splits_late_and_unscheduled_effort_without_excess(self):
+        for required, later, shortfall, late, missing in (
+            ("2", "0.5", "0", "0", "0"),
+            ("2.25", "0.5", "0.25", "0.25", "0"),
+            ("3", "0.5", "1", "0.5", "0.5"),
+            ("3", None, "1", "0", "1"),
+            (None, "0.5", None, None, None),
+        ):
+            with self.subTest(required=required, later=later):
+                plan = fixture()
+                plan["work_items"][1]["required_hours"]["maker"] = required
+                if later:
+                    plan["allocations"].append({"work_item": "next", "resource": "maker", "period": "P3", "hours": later})
+                row = evaluate(plan)["work_items"][1]["effort"][0]
+                self.assertEqual((row["shortfall_by_due_hours"], row["required_hours_planned_late"], row["uncovered_hours"]),
+                                 tuple(Decimal(value) if value is not None else None for value in (shortfall, late, missing)))
+
     def test_packaged_example_identifies_overload_and_late_delivery(self):
         result = assess(ROOT / "Blitz/examples/company/delivery-plan.json")
         self.assertEqual(result["bottlenecks"][0]["overload_hours"], Decimal("3"))
         self.assertEqual(result["summary"]["missed_due_work_items"], ["delivery"])
         self.assertEqual(result["summary"]["dependency_conflicts"], 0)
+        analyst = result["work_items"][1]["effort"][0]
+        self.assertEqual(analyst["shortfall_by_due_hours"], Decimal("2"))
+        self.assertEqual(analyst["required_hours_planned_late"], Decimal("2"))
+        self.assertEqual(analyst["uncovered_hours"], Decimal("0"))
 
 
 if __name__ == "__main__":
