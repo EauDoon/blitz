@@ -52,6 +52,50 @@ class DeliveryCapacityTests(unittest.TestCase):
         self.assertEqual(result["dependencies"][0]["status"], "satisfied")
         self.assertEqual(result["work_items"][1]["planned_completion_period"], "P2")
 
+    def test_handoffs_name_all_proven_blockers_at_each_successor_start(self):
+        plan = fixture()
+        plan["resources"][0]["available_hours"]["P2"] = "3"
+        plan["resources"].append({**plan["resources"][1], "id": "reviewer"})
+        plan["work_items"][0].update(due_period="P3", required_hours={"maker": "2", "checker": None, "reviewer": "1"})
+        plan["work_items"].append({**plan["work_items"][1], "id": "later", "due_period": "P3"})
+        assignments = plan["allocations"]
+        assignments[0]["hours"] = "1"
+        assignments[1]["period"] = "P2"
+        assignments.extend([
+            {"work_item": "first", "resource": "reviewer", "period": "P1", "hours": "1"},
+            {"work_item": "first", "resource": "reviewer", "period": "P3", "hours": "1"},
+            {"work_item": "later", "resource": "maker", "period": "P3", "hours": "2"},
+            {"work_item": "first", "resource": "maker", "period": "P2", "hours": "1"},
+        ])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "plan.json"
+            def check(blockers, later_blockers):
+                data = json.dumps(plan).encode()
+                path.write_bytes(data)
+                run = subprocess.run([sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"),
+                                      "capacity", str(path)], capture_output=True, text=True)
+                self.assertEqual(run.returncode, 2, run.stderr)
+                self.assertEqual(path.read_bytes(), data)
+                report = json.loads(run.stdout)
+                self.assertEqual(report["summary"]["dependency_conflicts"], bool(blockers) + bool(later_blockers))
+                for edge, expected in zip(report["dependencies"], [blockers, later_blockers], strict=True):
+                    self.assertEqual(edge["status"], "conflict" if expected else "unknown")
+                    self.assertEqual(edge.get("blocking_resources", []), expected)
+
+            check(["maker", "checker"], [])
+            assignments[1]["period"] = "P1"
+            check(["maker"], [])
+            assignments.pop()
+            check(["maker"], ["maker"])
+            assignments[0]["hours"] = "2"
+            check([], [])
+            assignments.pop(1)
+            check(["checker"], ["checker"])
+            assignments.pop(1)
+            edge = evaluate(plan)["dependencies"][0]
+            self.assertEqual(edge["status"], "not_scheduled")
+            self.assertNotIn("blocking_resources", edge)
+
     def test_shared_load_overload_and_zero_capacity(self):
         plan = fixture()
         plan["work_items"][1]["depends_on"] = []
@@ -127,6 +171,60 @@ class DeliveryCapacityTests(unittest.TestCase):
         self.assertEqual(result["work_items"][0]["effort_status"], "unknown")
         self.assertIsNone(result["work_items"][0]["planned_completion_period"])
         self.assertEqual(result["dependencies"][0]["status"], "unknown")
+
+    def test_dependency_cli_keeps_a_known_ordering_conflict_with_unknown_predecessor_effort(self):
+        plan = fixture()
+        plan["work_items"][0]["due_period"] = "P3"
+        plan["work_items"][0]["required_hours"]["maker"] = None
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "plan.json"
+            for period, expected in (("P3", "conflict"), ("P2", "conflict"), ("P1", "unknown")):
+                with self.subTest(period=period):
+                    plan["allocations"][1]["period"] = period
+                    path.write_text(json.dumps(plan))
+                    result = subprocess.run([sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"),
+                                             "capacity", str(path)], capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 2, result.stderr)
+                    report = json.loads(result.stdout)
+                    self.assertIsNone(report["work_items"][0]["planned_completion_period"])
+                    self.assertEqual(report["dependencies"][0]["status"], expected)
+                    self.assertEqual(report["summary"]["dependency_conflicts"], int(expected == "conflict"))
+                    self.assertEqual(report["assessment"], "conflicts_found" if expected == "conflict" else "unknown")
+                    self.assertEqual(json.loads(path.read_text()), plan)
+
+    def test_unknown_positive_effort_still_needs_time_before_the_deadline_and_successor(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "plan.json"
+            for start, due, expected_due, dependency in (
+                (None, "P1", "missed", "conflict"),
+                ("P3", "P1", "missed", "conflict"),
+                ("P2", "P2", "unknown", "conflict"),
+                ("P1", "P1", "unknown", "unknown"),
+            ):
+                with self.subTest(start=start, due=due):
+                    plan = fixture()
+                    plan["work_items"][0]["required_hours"]["checker"] = None
+                    plan["work_items"][0]["due_period"] = due
+                    if start is None:
+                        plan["allocations"].pop(1)
+                    else:
+                        plan["allocations"][1].update(period=start, hours="0.000001")
+                    data = json.dumps(plan).encode()
+                    path.write_bytes(data)
+                    run = subprocess.run([sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"),
+                                          "capacity", str(path)], capture_output=True, text=True)
+                    self.assertEqual(run.returncode, 2, run.stderr)
+                    self.assertEqual(path.read_bytes(), data)
+                    report = json.loads(run.stdout)
+                    task = report["work_items"][0]
+                    self.assertEqual(task["due_status"], expected_due)
+                    self.assertEqual(task["effort_status"], "uncovered" if start is None else "unknown")
+                    self.assertIsNone(task["planned_completion_period"])
+                    for key in ("shortfall_by_due_hours", "required_hours_planned_late", "uncovered_hours"):
+                        self.assertIsNone(task["effort"][1][key])
+                    self.assertEqual(report["summary"]["missed_due_work_items"], ["first"] if expected_due == "missed" else [])
+                    self.assertEqual(report["dependencies"][0]["status"], dependency)
+                    self.assertEqual(report["assessment"], "conflicts_found" if dependency == "conflict" else "unknown")
 
     def test_known_conflict_survives_other_unknown_inputs(self):
         plan = fixture()
@@ -218,11 +316,32 @@ class DeliveryCapacityTests(unittest.TestCase):
                 if code == 0:
                     self.assertEqual(assess(path)["input_sha256"], hashlib.sha256(data).hexdigest())
 
+    def test_shortfall_splits_late_and_unscheduled_effort_without_excess(self):
+        for required, later, shortfall, late, missing in (
+            ("2", "0.5", "0", "0", "0"),
+            ("2.25", "0.5", "0.25", "0.25", "0"),
+            ("3", "0.5", "1", "0.5", "0.5"),
+            ("3", None, "1", "0", "1"),
+            (None, "0.5", None, None, None),
+        ):
+            with self.subTest(required=required, later=later):
+                plan = fixture()
+                plan["work_items"][1]["required_hours"]["maker"] = required
+                if later:
+                    plan["allocations"].append({"work_item": "next", "resource": "maker", "period": "P3", "hours": later})
+                row = evaluate(plan)["work_items"][1]["effort"][0]
+                self.assertEqual((row["shortfall_by_due_hours"], row["required_hours_planned_late"], row["uncovered_hours"]),
+                                 tuple(Decimal(value) if value is not None else None for value in (shortfall, late, missing)))
+
     def test_packaged_example_identifies_overload_and_late_delivery(self):
         result = assess(ROOT / "Blitz/examples/company/delivery-plan.json")
         self.assertEqual(result["bottlenecks"][0]["overload_hours"], Decimal("3"))
         self.assertEqual(result["summary"]["missed_due_work_items"], ["delivery"])
         self.assertEqual(result["summary"]["dependency_conflicts"], 0)
+        analyst = result["work_items"][1]["effort"][0]
+        self.assertEqual(analyst["shortfall_by_due_hours"], Decimal("2"))
+        self.assertEqual(analyst["required_hours_planned_late"], Decimal("2"))
+        self.assertEqual(analyst["uncovered_hours"], Decimal("0"))
 
 
 if __name__ == "__main__":

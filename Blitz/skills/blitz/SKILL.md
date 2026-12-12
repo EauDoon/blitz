@@ -27,9 +27,11 @@ Resolve actual installed roles through the latest capability manifest and `setup
 
 ## Execution profile
 
-For an explicitly selected company setup or operating loop, read [the company profile](../../profiles/company.md). Frame, Test, Deliver and Operate describe observed company evidence, separate from item workflow stages. Preserve the same scope gate. A folder or plan is not proof of an operating company; use the brief and local cash tools only where useful, with human decisions and scoped jurisdiction checks before consequential commitments.
+Lean is the default for a bounded request: one owner, one workstream and the requested deliverable. Start with `ENTRYPOINT.md` and `profiles/lean.md`. Use comprehensive for a commissioned full pack or concrete dependencies, recording selection in existing file 00 fields. Keep 00/03/09/10 names and schemas unchanged; create/update only useful state, not empty records. Ordinary work follows the operating contract without stage progression. Instructions and file 00 bootstrap when this router is not installed; do not claim a load. Source, privacy, authority, revision, recovery and verification gates apply in both profiles.
 
-Lean is the default for a bounded request: one owner, one workstream and the requested deliverable. Read `ENTRYPOINT.md` and the relevant profile through the kit. Use comprehensive for a commissioned full pack or concrete dependencies, recording selection in existing file 00 fields. Keep 00/03/09/10 names and schemas unchanged; create/update only useful state, not empty records. Ordinary work follows the operating contract without stage progression. Instructions and file 00 bootstrap when this router is not installed; do not claim a load. Source, privacy, authority, revision, recovery and verification gates apply in both profiles.
+For a one-off initiative, name the owner and intended outcome. If a test is commissioned, choose a reversible test within the owner's authority, set the success and stop criteria in advance, then compare the observed result with them. The owner can proceed, hold or stop there. For a plan, deliver the plan with available evidence and label untested assumptions. Draft outreach only on request. Contact or invite people only with authority for those recipients and that action.
+
+Use [the company profile](../../profiles/company.md) when the owner commissions a paid offer or a department operating cycle. Frame, Test, Deliver and Operate describe evidence for that claim. Verify collection for paid exchange and reconcile authorized resources for a department. A repeatability claim needs evidence from further cycles. Use the brief and cash tools when relevant to the decision.
 
 Meetings, five to eight workstreams, additional formats and capability probes are task-dependent. Written authorized intent can satisfy Firming confirmation; absent confirmation is PROPOSED. For each claim, cite its actual evidence source and readable passage, not merely the task's briefing/context source. Stop at the commissioned outcome after applicable checks and usable necessary recovery state; do not fill stage windows with unrequested work.
 
@@ -68,9 +70,9 @@ The table is for an explicitly selected project-setup, comprehensive stage or me
 
 | Stage | Window | Gate to leave it | Evidence |
 |---|---|---|---|
-| Ingestion | T+0h to T+8h | Proceed, Hold or Walk recorded in file 10 | Source index, missing-input list, named decision owner, bounded budget |
+| Ingestion | T+0h to T+8h | Proceed, Hold or Walk recorded in file 10 | Source index, missing-input list, named decision owner, bounded time or applicable resources |
 | Firming | T+8h to T+24h | The decision controller confirms scope, success measure, constraints, decision rights and open assumptions | Position of record v1 in file 03, mandate statement |
-| Mandate | T+24h to T+48h | Each commissioned output meets its acceptance criteria | Lean: requested deliverable; comprehensive: agreed pack for the project type: venture (one pager, scope, rough economics, GTM hypotheses) or program (charter, scope, budget, stakeholder map, KPI tree), each with one experiment card |
+| Mandate | T+24h to T+48h | Each commissioned output meets its acceptance criteria | Accepted outputs from the commission. For a full pack, select the applicable venture or program menu items for the decision and its dependencies. |
 | Blitzing | T+36h to T+60h | Context integrity and applicable QA pass; any new project skills pass their required release checks | Instructions read back, change-impact register up to date |
 | Delivering | T+60h to T+72h | One request runs end to end, then a recovery drill passes | Handoff record, recovery record |
 
@@ -105,7 +107,8 @@ Select applicable routes without requiring method names after passing the scope 
 | Anything about to leave the owner's hands | cold-read, LITE by default | Findings dispositioned |
 | Text the owner sends or signs | house-style, my-writing-style, anti-slop; write-with-pyramid when it carries an ask | Mechanics and voice pass |
 | An agreement | legal-contract | Clause map with sources |
-| A metric to publish or act on | metric-pull | Two sources, dated |
+| An on-chain or protocol metric to publish or act on | metric-pull | Reconcile independent, dated sources for the same definition and scope |
+| A local workflow or adoption measure | The authorized observation, log or work sample | State the measure, observation window, source and limits. Check material arithmetic against those records. |
 | Project skill build | meta-skill, then skill-package-check | Build pack contract followed |
 | Adopted change | Change-impact register (kit template) | Affected outputs refreshed or marked stale |
 | Cross-host handoff | Handoff template with a source-parity manifest | Recipient states the decisions in force |

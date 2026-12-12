@@ -142,6 +142,7 @@ def calculate_plan(plan, input_sha256):
     loads = {(p, r): Decimal(0) for p in periods for r in resources}
     contributors = {(p, r): [] for p in periods for r in resources}
     assigned = {identifier: {} for identifier in work}
+    last_known_completion, earliest_finish = {}, {}
     unknowns, resource_periods, work_results, dependencies = [], [], [], []
     with localcontext() as context:
         context.prec = 64
@@ -165,27 +166,43 @@ def calculate_plan(plan, input_sha256):
                 })
         for identifier, item in work.items():
             effort_rows, completion_indexes, due_checks = [], [], []
+            earliest_finish[identifier] = {}
             for r, required in item["required_hours"].items():
                 total, by_due, completion = Decimal(0), Decimal(0), None
+                first_allocation = None
                 for index, p in enumerate(periods):
                     total += assigned[identifier].get((r, p), Decimal(0))
+                    if total and first_allocation is None:
+                        first_allocation = index
                     if index <= positions[item["due_period"]]:
                         by_due = total
                     if required is not None and completion is None and total >= required:
                         completion = index
                 if required is None:
                     unknowns.append({"kind": "required_hours", "work_item": identifier, "resource": r})
+                # Positive unknown effort cannot finish before its first allocation.
+                # None means no possible completion in this plan.
+                earliest_finish[identifier][r] = first_allocation if required is None else completion
                 completion_indexes.append(completion)
-                due_checks.append(by_due >= required if required is not None else None)
+                shortfall = max(required - by_due, Decimal(0)) if required is not None else None
+                uncovered = max(required - total, Decimal(0)) if required is not None else None
+                if required is None:
+                    due_checks.append(None if by_due else False)
+                else:
+                    due_checks.append(shortfall == 0)
                 effort_rows.append({
                     "resource": r, "required_hours": required, "planned_hours": total,
                     "planned_by_due_hours": by_due,
-                    "uncovered_hours": max(required - total, Decimal(0)) if required is not None else None,
+                    "shortfall_by_due_hours": shortfall,
+                    "required_hours_planned_late": shortfall - uncovered if required is not None else None,
+                    "uncovered_hours": uncovered,
                     "excess_planned_hours": max(total - required, Decimal(0)) if required is not None else None,
                 })
             first = min((positions[p] for _, p in assigned[identifier]), default=None)
-            complete = max(completion_indexes) if all(index is not None for index in completion_indexes) else None
-            known_gap = any(row["uncovered_hours"] is not None and row["uncovered_hours"] > 0 for row in effort_rows)
+            # The last known requirement to finish bounds when the whole item could finish.
+            last_known_completion[identifier] = max((i for i in completion_indexes if i is not None), default=None)
+            complete = last_known_completion[identifier] if None not in completion_indexes else None
+            known_gap = any(row["planned_hours"] == 0 or (row["uncovered_hours"] or 0) > 0 for row in effort_rows)
             work_results.append({
                 "id": identifier, "name": item["name"], "owner": item["owner"], "due_period": item["due_period"],
                 "first_planned_period": periods[first] if first is not None else None,
@@ -200,18 +217,28 @@ def calculate_plan(plan, input_sha256):
             for predecessor in item["depends_on"]:
                 prior = result_by_id[predecessor]
                 finish = prior["planned_completion_period"]
+                blockers = [] if first is None else [
+                    resource for resource, bound in earliest_finish[predecessor].items()
+                    if bound is None or positions[first] <= bound
+                ]
                 if first is None:
                     status, reason = "not_scheduled", "dependent work has no allocation"
                 elif prior["effort_status"] == "uncovered":
                     status, reason = "conflict", "predecessor effort is not fully allocated within the horizon"
+                elif last_known_completion[predecessor] is not None and positions[first] <= last_known_completion[predecessor]:
+                    status = "conflict"
+                    reason = ("a known predecessor requirement completes in or after the dependent start period"
+                              if finish is None else "dependent work must start in a period after predecessor completion")
+                elif blockers:
+                    status, reason = "conflict", "a required predecessor resource has no hours before the dependent start"
                 elif finish is None:
                     status, reason = "unknown", "predecessor completion depends on unknown effort"
-                elif positions[first] <= positions[finish]:
-                    status, reason = "conflict", "dependent work must start in a period after predecessor completion"
                 else:
                     status, reason = "satisfied", "predecessor effort is allocated in earlier periods"
-                dependencies.append({"work_item": identifier, "predecessor": predecessor,
-                                     "status": status, "reason": reason})
+                edge = {"work_item": identifier, "predecessor": predecessor, "status": status, "reason": reason}
+                if blockers:
+                    edge["blocking_resources"] = blockers
+                dependencies.append(edge)
     bottlenecks = [row for row in resource_periods if row["overload_hours"] is not None and row["overload_hours"] > 0]
     uncovered = [item["id"] for item in work_results if item["effort_status"] == "uncovered"]
     missed = [item["id"] for item in work_results if item["due_status"] == "missed"]
