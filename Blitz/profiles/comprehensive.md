@@ -1,6 +1,6 @@
 # Blitz comprehensive profile, v1.4OAI candidate
 
-Use when the owner commissions a full venture/program operating pack, or recorded task dependencies need coordinated workstreams, multiple owners or delivery formats. Record selection, actual scope and reasons in file 00's existing fields. Switching from lean expands only the authorized commission; a profile does not authorize spending, outreach, installation or publishing.
+Use when the owner commissions a full pack, or recorded task dependencies need coordinated workstreams, multiple owners or delivery formats. Choose the outputs needed for this decision. Record selection, actual scope and reasons in file 00's existing fields. Switching from lean expands only the authorized commission; a profile does not authorize spending, outreach, installation or publishing.
 
 Follow `PLAYBOOK.md`'s five stages, venture/program pack menus, call/capture/debrief procedures and relevant document/tool pipelines. Select outputs against the commission and acceptance criteria. The five to eight workstream map is a planning heuristic when a project genuinely has that many independent outputs or owners; never invent workstreams to reach a count. Meetings and transcripts are used when they occur or when material unresolved coordination requires them.
 

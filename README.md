@@ -1,4 +1,4 @@
-<p align="center"><img src=".github/assets/banner.svg" alt="Blitz. Minimum Viable Initiative kit. Listen, collect, sprint. Reduce cycle time. The cycle is frame, test, deliver, operate. Shown as one offer passing through four gates, each lighting green once it is passed." width="100%"></p>
+<p align="center"><img src=".github/assets/banner.svg" alt="Blitz. Minimum Viable Initiative kit. Listen, collect, sprint. Reduce cycle time. The illustration shows a repeatable operating cycle: frame, test, deliver, operate. Shown as one offer passing through four gates, each lighting green once it is passed." width="100%"></p>
 
 # Blitz
 
@@ -7,11 +7,9 @@
 Listen, collect, sprint.  
 Reduce cycle time.
 
-Autoscale and quickly launch a minimum viable initiative or department that can stand up in minimal time.
+Use Blitz for a bounded change with an accountable owner. Define the outcome, try the smallest reversible test and decide what to do from the evidence. A one-off initiative can finish when its agreed outcome is demonstrated.
 
-Take one offer or internal service from a first test to an accepted delivery. Use the evidence, cash or budget, and available people to decide whether you can deliver it again.
-
-Frame → Test → Deliver → Operate. [Static illustration](docs/assets/blitz-motion-poster.svg).
+For an ongoing service or paid launch, also check delivery, resources and the ability to run another cycle. Frame → Test → Deliver → Operate. [Static illustration](docs/assets/blitz-motion-poster.svg).
 
 [Quick Start](#1-quick-start) · [Run a cycle](#2-run-a-cycle) · [Local tools](#3-local-tools) · [Verification](#4-verification) · [License](#5-license)
 
@@ -20,56 +18,61 @@ Frame → Test → Deliver → Operate. [Static illustration](docs/assets/blitz-
 Paste this into the AI assistant you use for work.
 
 ```text
-Set up Blitz from https://github.com/EauDoon/blitz. Read Blitz/START.md,
-Blitz/profiles/company.md and Blitz/setup/operating-contract.md. Ask for
-copies if needed.
+Set up Blitz from https://github.com/EauDoon/blitz. Read Blitz/START.md
+and Blitz/setup/operating-contract.md. Ask for copies if needed.
 
-Before saving, adapt Blitz to this assistant’s tools, my team, our first
-deliverable, its approver and our permitted sources. Ask only for missing
-context.
+Before saving, adapt Blitz to this assistant’s tools, my intended outcome,
+its owner, the acceptance criteria and permitted sources. Ask only for
+missing context.
 
 Put these rules where the assistant chooses workflows for my Blitz project:
-- To test an offer, frame a customer test with success and stop criteria.
+- When I ask for a plan, deliver it with existing evidence and label untested
+  assumptions. Finish there. Outreach is optional.
+- For a test, name one reversible step, the evidence to collect, the limit
+  on time or resources, and what would make the owner proceed, hold or stop.
 - When I ask what to send after a meeting, draft a reply from my notes.
 - For a weekly operating review, summarize delivery, cash or resources,
   and the next decision.
 - Skip casual questions, minor edits and unrelated or private work.
   Keep reviews read-only.
 
-A match selects a workflow. Get my approval before contacting anyone,
-publishing, changing business records, spending or committing to terms.
-Show me the exact message before sending.
+A match selects a workflow. Draft outreach only when I request it. Contact or
+invite people only when I authorize that action for those recipients. Show me
+the exact message before a requested send. Get my approval before publishing,
+changing business records, spending or committing to terms.
 
 Save the project instructions and tell me where, or give me the text to
 paste. If auto-trigger is unavailable, show me how to ask directly:
 “Use Blitz to [outcome] from [named records].”
 ```
 
-Try asking “Use Blitz to review these delivery notes and this week’s budget. Can we accept one more request on Friday? Flag any missing figures.” Check its answer against your records before deciding.
+Try asking “Use Blitz to plan a one-hour test of a clearer handoff checklist using these anonymized records. What observation would justify adopting it?” Check the proposed test against your authority and records.
 
-Prefer working by hand? Open [Blitz/START.md](Blitz/START.md), choose **company** or **department**, and use your existing records or the [company brief](Blitz/templates/company-brief.md). No installation is needed for this route.
+Working by hand? Open [Blitz/START.md](Blitz/START.md) and use existing notes or the [commission brief](Blitz/templates/commission-brief.md).
 
 ## 2. Run a cycle
 
-Start with one owner and one customer offer or internal service. Aim for one or two days when people, permissions and delivery times allow.
+Start with one owner, one outcome and one reversible test. Agree on what would count as success and what would stop the work before trying it. Use an existing note for the evidence, the owner’s decision and the next action within their authority.
+
+The illustration shows the additional gates for a paid or departmental operating cycle.
 
 <picture>
   <source media="(max-width: 820px)" srcset="docs/assets/workflow-mobile.svg">
-  <img src="docs/assets/workflow.svg" alt="Frame the work, Test observed user behavior, Deliver and verify acceptance, then reconcile company cash or department resources for the next cycle. At each gate the owner checks evidence and authority, then records Proceed, Hold or Walk. Return to the affected gate when evidence changes." width="100%">
+  <img src="docs/assets/workflow.svg" alt="Ongoing operations: Frame the work, Test observed user behavior, Deliver and verify acceptance, then reconcile company cash or department resources for the next cycle. At each gate the owner checks evidence and authority, then records Proceed, Hold or Walk. Return to the affected gate when evidence changes." width="100%">
 </picture>
 
 | Gate | What the owner needs to see |
 | --- | --- |
-| **Frame** | Name the user, payer or sponsor and the promised result. Set the acceptance criteria and the time, cash or staff hours available for a test. |
-| **Test** | Write down what would make you proceed, change course or stop. Run the permitted test and compare actual customer or stakeholder behavior with those criteria. |
-| **Deliver** | Keep the result, who accepted it, what delivery cost and who handles a failure. |
-| **Operate** | For a company, verify payment and reconcile collections and obligations. For a department, reconcile actual spend and staff time against the authorized budget. Check capacity for the next cycle. |
+| **Frame** | Name the owner, who benefits, the intended change, the success and stop criteria, and the time or resources available. |
+| **Test** | With authority to run the test, try the reversible step. Record what actually happened, where the evidence is and how it compares with the criteria. |
+| **Deliver** | For a claimed outcome, check the result against the agreed criteria. Record any acceptance required by the commission and any remaining obligation. A one-off can end here. |
+| **Operate** | When claiming an ongoing operation, verify ownership, obligations and capacity for another cycle. A demonstrated paid cycle also needs verified payment and reconciled cash and costs. A department operating cycle needs recipient and sponsor acceptance and actual use reconciled to authorized resources. |
 
-At each gate the owner records **Proceed, Hold or Walk** for the next commitment. Return to the affected gate when the evidence changes. A plan is preparation. To demonstrate one cycle, keep evidence from all four gates and name the owner who can run the next one. Expand when repeated delivery, capacity and authority support it.
+A plan can finish with assumptions labeled. Running a test establishes an attempt. Claim the outcome only when the evidence meets the agreed criteria. The owner records **Proceed, Hold or Walk** (stop) for the next commitment. Claim repetition only after further observed cycles. [Company and department operating gates](Blitz/profiles/company.md#evidence-gates-for-the-next-commitment)
 
 For a handoff, keep the owner, sources and next action in **00 Read Me First**, adopted positions in **03 Position Of Record**, gaps in **09 Open Questions**, and decisions in **10 Decision Log**. Keep one writer for each set of records. [Company and department guide](Blitz/profiles/company.md) · [First-user walkthrough](docs/FIRST_USER.md)
 
-**Worked example.** A fictional CSV cleanup earns USD 600 and costs USD 78 before fixed costs and founder time. If collection slips, the forecast ends at USD 1,316, below the owner’s USD 1,500 floor. That gap changes the decision about the next job. [Service example and cash schedule](Blitz/examples/company/service-example.md)
+**Paid-launch example.** A fictional CSV cleanup earns USD 600 and costs USD 78 before fixed costs and founder time. If collection slips, the forecast ends at USD 1,316, below the owner’s USD 1,500 floor. That gap changes the decision about the next job. [Service example and cash schedule](Blitz/examples/company/service-example.md)
 
 ### Choose a method for the job
 
@@ -81,7 +84,7 @@ Automatic selection depends on the host discovering the method. This checkout ex
 
 Use the source on `main` for [customer discovery and price tests](Blitz/profiles/customer-discovery.md), cash scenarios, capacity checks and the V2 accounts receivable workspace. For the original tagged kit, [download the v2.1OAI-r1 ZIP](https://github.com/EauDoon/blitz/releases/download/v2.1OAI-r1/Blitz_v2.1OAI-r1.zip), verify it against the [release checksums](https://github.com/EauDoon/blitz/releases/tag/v2.1OAI-r1), extract it and open `Blitz/START.md`.
 
-For a fictional practice workspace, run from the parent of `Blitz/` with **Python 3.12+**. The helpers use the standard library. Directory creation is supported on Windows and Linux. On macOS, copy the [brief](Blitz/templates/company-brief.md) and [cash template](Blitz/templates/company-cash.csv) by hand.
+For the optional fictional **company** practice workspace, run from the parent of `Blitz/` with **Python 3.12+**. The helpers use the standard library. Directory creation is supported on Windows and Linux. On macOS, copy the [brief](Blitz/templates/company-brief.md) and [cash template](Blitz/templates/company-cash.csv) by hand.
 
 ```sh
 python -B Blitz/setup/verify_kit.py
@@ -90,7 +93,7 @@ python -B Blitz/setup/company.py init --out .work/my-company --name "My company"
 python -B Blitz/setup/company.py cash Blitz/examples/company/service-cash.csv
 ```
 
-`init` needs a new directory under an existing parent and creates seven draft files. Keep real records outside the repository. For a department, adapt the brief and record 00, then track budget and staff in the [department resource template](Blitz/templates/context/04%20Economics%20And%20Budget.md).
+`init` creates seven company-specific drafts in a new directory under an existing parent. Keep real records outside the repository. For a department operating cycle, use existing budget and staff records or the [department resource template](Blitz/templates/context/04%20Economics%20And%20Budget.md).
 
 The cash calculation separates earned revenue from collections in one currency. Exit `0` means the calculation completed, even with a shortfall. A blank cash template returns `2` for missing inputs. Invalid input or another handled error returns `1`.
 

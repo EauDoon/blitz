@@ -6,6 +6,8 @@ Use the scope gate in `skills/blitz/SKILL.md` before reading project facts. Unre
 
 Default lean: one owner, one workstream and the requested deliverable. Review, plan, partial/template scope and small edits stay in their commissioned mode. No empty context tree. Use [lean](profiles/lean.md); select [comprehensive](profiles/comprehensive.md) only for a requested pack or concrete dependencies. The [playbook](PLAYBOOK.md) retains stage and measured-pilot mechanics for explicitly selected use, not the ordinary default.
 
+For a bounded initiative, record the owner's intended outcome and, for a commissioned test, its reversible step, evidence and stop/go criteria. A one-off result can finish the work. Select the [company and department gates](profiles/company.md) when the requested claim concerns a paid offer or a department operating cycle.
+
 Use [context acquisition](skills/blitz/references/context-acquisition.md) for missing required inputs and [Operating Loop](skills/blitz/references/operating-loop.md) for uncertain continuation/recovery. Stale tracking is not indecision. Reuse 00/03/09/10 names and schemas only where state is useful. Stop when the requested outcome meets its acceptance criteria, applicable checks finish, necessary recovery state is usable and consequential limits are explicit.
 
 Inside Blitz, [the adapter](setup/source-use.md) maps the exact instructions, readable methods and runtime resources. It preserves Work, existing memory settings and outside configuration. Portable items use their own scoped instructions and [handoff](templates/handoff.md); export alone does not transfer ownership or authorize destination writes. BUILD_PACK applies to actual project skill builds.
