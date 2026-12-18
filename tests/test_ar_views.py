@@ -1,6 +1,6 @@
 """Exercise the offline AR read models against independently constructed postings."""
 from copy import deepcopy
-from decimal import Decimal
+from decimal import Decimal, localcontext
 import json
 from pathlib import Path
 import sys
@@ -114,6 +114,31 @@ class ReceivablesViewsTest(unittest.TestCase):
         self.assertEqual(work_queue(scope, CUTOFF)["items"][0]["status"], "overdue")
         scope["tasks"]["T"]["done"] = CUTOFF
         self.assertEqual(work_queue(scope, CUTOFF)["items"][0]["status"], "needs_assignment")
+
+    def test_promise_review_uses_current_open_and_defers_to_a_dispute(self):
+        scope = sample()
+        scope["promises"]["P"] = dict(invoice="A1", date="2026-02-05", amount=Decimal("7.000001"),
+                                      owner="Desk", due="2026-04-01")
+        before = deepcopy(scope)
+        with localcontext() as ctx:
+            ctx.prec = 4
+            residual, promise = work_queue(scope, CUTOFF)["items"]
+            self.assertEqual(residual["work_amount"], Decimal("55.249999"))
+            self.assertEqual(promise["status"], "upcoming")
+            self.assertEqual(ctx.prec, 4)
+        self.assertEqual(scope, before)
+        scope["disputes"]["D"] = dict(invoice="A1", owner="Desk", reason="Fixture", date=CUTOFF,
+                                      claim_amount=Decimal(20))
+        held = work_queue(scope, CUTOFF)["items"]
+        self.assertEqual([r["kind"] for r in held], ["dispute", "claim_residual", "promise"])
+        self.assertEqual(held[-1]["status"], "on_hold")
+        scope["disputes"]["D"]["resolved"] = CUTOFF
+        for balance in ("7.000001", "7", "0"):
+            scope["invoices"]["A1"]["open"] = Decimal(balance)
+            self.assertEqual([r["kind"] for r in work_queue(scope, CUTOFF)["items"]], ["promise"])
+        scope["invoices"]["A1"]["open"] = Decimal("40")
+        scope["promises"]["P"].update(closed=CUTOFF, outcome="evidence_reversed", basis="X2")
+        self.assertEqual([r["status"] for r in work_queue(scope, CUTOFF)["items"]], ["review_reversed_evidence"])
 
     def test_due_today_and_overdue_promises_remain_distinct(self):
         scope = sample()

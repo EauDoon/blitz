@@ -1,6 +1,6 @@
 """Read models for an already replayed, date-scoped receivables workspace."""
 from collections import defaultdict
-from decimal import Decimal
+from decimal import Decimal, localcontext
 
 from ar_claim_views import exposure
 from receivables import BUCKETS, age_bucket, day
@@ -116,6 +116,7 @@ def work_queue(scope, cutoff):
                 add("claim_residual", case_id, invoice_id, None, invoice["due"], "review_outside_claim",
                     work_amount=amounts["outside_claim"], **amounts)
 
+    assigned = {task["invoice"] for task in scope["tasks"].values() if not task.get("done")}
     for collection, kind, closed_field in (("promises", "promise", "closed"), ("tasks", "task", "done")):
         for case_id, case in scope[collection].items():
             reversed_evidence = (kind == "promise" and case.get("outcome") == "evidence_reversed"
@@ -149,13 +150,22 @@ def work_queue(scope, cutoff):
                         {"application": key, "settlement": app["settlement"], "date": app["reversed"],
                          "amount": app["amount"]} for key, app in support if app["reversed"]]
             add(kind, case_id, invoice_id, case["owner"], due, status, **details)
+            if (kind == "promise" and not reversed_evidence and not holds[invoice_id]
+                    and invoice_id not in assigned and invoice["due"] < cutoff
+                    and invoice["open"] > case["amount"]):
+                # The face of an active promise is the most it can cover. No cash is inferred.
+                with localcontext() as ctx:
+                    ctx.prec = max(ctx.prec, 28)
+                    remainder = invoice["open"] - case["amount"]
+                add("promise_residual", case_id, invoice_id, None, invoice["due"], "review_outside_promise",
+                    work_amount=remainder, promised=case["amount"])
 
     for invoice_id, invoice in scope["invoices"].items():
         if invoice_id not in covered and invoice["open"] and invoice["due"] < cutoff:
             add("invoice", invoice_id, invoice_id, None, invoice["due"], "needs_assignment")
 
     priority = ("review_claim_excess", "resolve_dispute", "review_outside_claim", "review_reversed_evidence", "unconfirmed_past_due", "overdue", "needs_assignment",
-                "due_today", "reconcile_closed_balance", "on_hold", "upcoming")
+                "due_today", "review_outside_promise", "reconcile_closed_balance", "on_hold", "upcoming")
     items.sort(key=lambda row: (priority.index(row["status"]), row["due"], row["invoice"],
                                 row["kind"], row["case"]))
     return {"result": "complete", "as_of": cutoff, "items": items}

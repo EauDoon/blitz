@@ -976,9 +976,9 @@
     },
     {
       "path": "setup/ar-operations.md",
-      "bytes": 18349,
-      "sha256": "1863a3bd6ab1acb164da8fd1ed709ea7d3058e6465f6af05d635735e6189028c",
-      "characters": 18345
+      "bytes": 18885,
+      "sha256": "07c930f3d0122a541eb0c8f74c4c1456b66ea6bef3b4283124c1ed59aebe834b",
+      "characters": 18881
     },
     {
       "path": "setup/ar-payouts.md",
@@ -1108,9 +1108,9 @@
     },
     {
       "path": "setup/ar_views.py",
-      "bytes": 10882,
-      "sha256": "11c791ca6256303151abcb60d5e70962d52e5172a236991f7eba673aca839560",
-      "characters": 10882
+      "bytes": 11669,
+      "sha256": "8fc86d442f23f0aba5db816be4f067ce9af75be912185b01f06f004840dc4714",
+      "characters": 11669
     },
     {
       "path": "setup/ar_vintages.py",
