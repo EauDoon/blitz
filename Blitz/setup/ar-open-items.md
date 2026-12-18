@@ -25,6 +25,18 @@ Read the report in this order:
 
 A complete comparison exits 0. Both endpoint populations must agree at invoice level, and opening plus signed changes must equal closing on every invoice. A valid pair with differences exits 2. Malformed extracts, incompatible scope or dates, and a mismatched head exit 1. An extract-minus-books total of zero can coexist with invoice-level differences.
 
+## Explain changes in overdue balances
+
+Use `books_overdue` to reconcile arrears in the selected currency. Add the four signed changes to `opening` to obtain `closing`. The practice invoices are due on April 2, so neither is overdue that day. By April 8 both have `entered`, adding 80. The temporary payment and reversal remain visible in activity.
+
+Read `opening_overdue`, `closing_overdue` and `overdue_transition` on each invoice. The bridge uses the due date in force at each cutoff. Only open balances past that date count.
+
+- `entered` adds the closing overdue balance. `left` subtracts the opening overdue balance.
+- `increased` and `decreased` show the signed difference for invoices overdue at both cutoffs.
+- `unchanged` means the same positive amount was overdue at both cutoffs. `neither` means zero at both.
+
+For example, extending one invoice can remove 60 from arrears while another invoice adds 60 as it ages. No money needs to change hands. Check the dated activity and terms changes to understand why an invoice moved. The bridge compares the two endpoints only and uses the books even when an extract disagrees.
+
 ## Supply a snapshot
 
 Each UTF-8 JSON object has the same fields as the fixtures. The `source` label identifies a consistent system and population. `as_of` and every `due` use ISO calendar dates. Supply one uppercase three-letter currency and every positive open invoice for that currency across all customers at that cutoff. Each item contains the exact invoice ID, customer, due date and remaining `open` amount. Omit fully settled balances. An explicitly empty snapshot has an empty array, count 0 and total "0".
