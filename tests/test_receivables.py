@@ -17,6 +17,30 @@ def report(obj=None, cutoff="2026-03-01"):
 
 
 class ReceivablesTest(unittest.TestCase):
+    def test_unapplied_candidates_require_an_exact_match_in_both_directions(self):
+        ledger = copy.deepcopy(BASE)
+        target = ledger["invoices"][0]
+        ledger["invoices"].extend([
+            dict(target, id="other", amount="10", customer="Example B"),
+            dict(target, id="eur", amount="10", currency="EUR"),
+            dict(target, id="near", amount="10.000001"),
+            dict(target, id="later", amount="10", issued="2026-02-11", due="2026-02-11"),
+        ])
+
+        def candidate():
+            row = report(ledger)["unapplied"][0]
+            return row["match_status"], row["candidate_count"], row["candidate_invoice"]
+
+        self.assertEqual(candidate(), ("none", 0, None))
+        ledger["invoices"].append(dict(target, id="exact", amount="10.00", issued="2026-02-10", due="2026-02-10"))
+        self.assertEqual(candidate(), ("unique", 1, "exact"))
+        ledger["settlements"].append(dict(ledger["settlements"][1], id="credit", amount="10", allocations={}))
+        # A later credit can match both invoices. It still competes for the earlier one.
+        self.assertEqual(candidate(), ("ambiguous", 1, None))
+        self.assertEqual(report(ledger)["unapplied"][1]["candidate_count"], 2)
+        ledger["settlements"][-1]["date"] = "2026-02-09"
+        self.assertEqual(report(ledger)["unapplied"][1]["candidate_invoice"], "exact")
+
     def test_partial_and_split_payment_credit_and_control_totals(self):
         r=report();c=r["by_currency"]["USD"]
         self.assertEqual((c["invoiced"],c["cash_applied"],c["credit_applied"],c["open"]),(Decimal("225.50"),70,Decimal("5.50"),150))
