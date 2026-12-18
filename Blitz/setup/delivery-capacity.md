@@ -42,6 +42,12 @@ Read `deadline_capacity` by resource and due period. Each row compares cumulativ
 - `unknown` preserves missing availability or unresolved effort. A missing availability makes the cumulative capacity null for that and later deadlines.
 - `within_total_hours` leaves scheduling open. Dependencies, earlier deadlines and the actual allocation still matter.
 
+## Can the work fit after the earliest handoff?
+
+Each work item's `earliest_possible_completion` is an optimistic lower bound independent of the allocations. It gives the item all of each required resource starting one period after its last predecessor could finish. A null result puts completion beyond this horizon. Unknown availability could cover all remaining work, and unknown effort could fit any positive capacity. Other items can compete for those same hours, so a false `deadline_impossible` leaves feasibility open.
+
+For example, raise Week 1 analyst availability to 12 hours and remove the draft allocations. The 19 analyst hours fit the 20 available through Week 2. Discovery still takes at least one period. Delivery cannot use those first-week hours, so even with the whole of Week 2 to itself it needs Week 3. Its `deadline_impossible` is true.
+
 ## Read the report
 
 `resource_periods` gives available and planned hours, signed headroom and overload for every resource/period. `bottlenecks` lists known overloads with contributing work. Unknown availability produces null headroom and overload; a complete-looking total never substitutes zero for it.
@@ -56,6 +62,6 @@ Dependencies are finish-to-start at period boundaries: **all allocations** for d
 
 Each conflicting dependency lists all proven `blocking_resources` in the predecessor's requirement order. This includes uncovered requirements, known effort completed too late, and required resources with no time before the dependent start. Excess allocations after completion do not block a handoff. The conflict count still counts edges, even when several resources block the same start. Other dependency rows omit this field.
 
-`assessment` is `conflicts_found` whenever there is a known overload, uncovered effort, missed due period or dependency conflict. Otherwise it is `unknown` when inputs are missing, or `within_supplied_limits` when the supplied plan satisfies these checks. This last result is not a readiness gate, acceptance decision or proof of operational feasibility: intraperiod concurrency, indivisible shifts, external dependencies, quality and actual execution remain outside the model. The command checks a plan without optimizing it. Only the separate deadline totals test whether the known hours alone rule out a fit.
+`assessment` is `conflicts_found` whenever there is a known overload, uncovered effort, missed due period or dependency conflict. Otherwise it is `unknown` when inputs are missing, or `within_supplied_limits` when the supplied plan satisfies these checks. This last result is not a readiness gate, acceptance decision or proof of operational feasibility: intraperiod concurrency, indivisible shifts, external dependencies, quality and actual execution remain outside the model. The command checks a plan without optimizing it. The deadline totals and optimistic bounds can rule out a fit before any hours are allocated.
 
 `result` describes input completeness separately from conflicts. Exit **0** means all inputs are known, including when conflicts exist; exit **2** means one or more inputs are unknown; exit **1** means invalid input. Inspect `assessment`, not only the process exit code, before reviewing a commitment. `input_sha256` binds the report to the exact input bytes. Retain the report with the source revision and resolve conflicts in the owner's records; the command never changes them.
