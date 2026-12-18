@@ -8,6 +8,16 @@ python -B Blitz/setup/company.py stress Blitz/examples/company/service-cash.csv 
 
 The JSON report includes the original forecast, each scenario's complete period calculations, ending-cash differences, receipts deferred beyond the horizon, and the largest closing reserve gap. Input files remain unchanged. Nothing is saved, adopted, sent or funded by this command.
 
+### Find a temporary drop
+
+A delayed collection can leave ending cash unchanged. If the baseline closes at 2600, 2600 and 2000 and the delayed scenario closes at 2000, 2600 and 2000, both minimum balances are also 2000. The first close still falls 600 below its baseline.
+
+Read each scenario's `closing_cash_comparison`. It compares closes in the same period. `largest_observed_drop` is the largest positive baseline minus scenario difference. `first_peak_period` identifies the earliest tie and `first_return_to_baseline` gives the first later observed close at or above that period's baseline. A return can be temporary. A null return means none was observed after the peak. This difference measures the impact of the scenario, independent of the reserve floor.
+
+Check `periods_compared` and `unknown_periods` first. An unknown close on either side excludes that period, so the observed drop may understate the full impact. With no comparable periods the drop is null. With comparable periods but no observed drop it is zero. Neither case has a peak or return date.
+
+### Supply assumptions
+
 Copy the synthetic scenario file outside the kit and state assumptions with your own evidence. Schema version 1 accepts 1 to 25 uniquely named scenarios. Each may set `receipts_multiplier` and `cash_cost_multiplier` as decimal strings from `0` to `10` (up to six decimal places), and `receipt_delay_periods` as an integer from 0 to 1200. Omitted multipliers are `1`; omitted delay is `0`. Unknown fields and duplicate JSON keys fail rather than silently ignoring a typo.
 
 Receipt delays shift the entire supplied schedule by that many periods, with zero receipts before the shifted schedule begins. Receipts falling after the last period are reported separately, not discarded or added to ending cash. The model assumes no collections arriving from before the supplied horizon. The cost multiplier changes variable, fixed and one-off cash costs. It leaves revenue recognition, contribution, delivery capacity, refunds, financing and tax assumptions unchanged; this is a cash stress test, not a full operating-model simulation.
