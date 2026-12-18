@@ -86,6 +86,8 @@ Review events use `type: qualify-remittance`, a date, a line ID, an action and a
 | `defer`, `dismiss`, `reopen` | Record an exception, close a line, or reopen a dismissed line for further review. These actions preserve the cash and invoice balances. |
 | `correct` | A reversal of any supporting application reopens review. Reconcile the remaining amount on the original receipt with replacement allocations, or use `link` after a separate manual reallocation. The prior entries remain available through the audit and historical views. |
 
+If an overdue invoice has an active promise for less than the open balance, `ar queue` shows an unassigned `promise_residual` row alongside the promise. For example, an open 100 with a promise for 40 leaves at least 60 to review today, even when the promise is due next week. Use `work_amount` for that difference. Each row repeats the same invoice balance in `open`, so never sum those fields across queue rows. A promise leaves the ledger unchanged. An unfinished task or open dispute takes precedence and suppresses this extra row.
+
 One kept promise may cite `applications` containing 1 to 100 distinct cash application IDs. The payments may be installments from different receipts. Each must support the same invoice, follow promise registration, and be applied by the due date. Their combined amount must cover the promise. Once cited, an application cannot support another promise. A later reversal returns the case to the queue for review, even if another reversal was reviewed earlier. For installment evidence the queue shows the remaining supported amount and the dated reversed applications.
 
 ## Record the next operation
