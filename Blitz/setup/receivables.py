@@ -1,4 +1,5 @@
 """Replay a local, supplied invoice ledger through a calendar date. No external actions."""
+from bisect import bisect_left, bisect_right
 from collections import defaultdict
 from datetime import date
 from decimal import Decimal
@@ -53,6 +54,26 @@ def identity(row, seen):
     valid_label(row["customer"], "customer")
     require(isinstance(row["currency"], str) and re.fullmatch(r"[A-Z]{3}", row["currency"]), "invalid currency")
     return ident
+
+
+def _review_unapplied(unapplied, open_items, invoices):
+    """Find exact one-to-one candidates without expanding all equal-amount pairs."""
+    balances, dates = defaultdict(list), defaultdict(list)
+    for item in open_items:
+        key = item["customer"], item["currency"], item["open"]
+        balances[key].append((invoices[item["invoice"]][0]["issued"], item["invoice"]))
+    for group in balances.values():
+        group.sort()
+    # Settlement order is already chronological within every group.
+    for row in unapplied:
+        dates[row["customer"], row["currency"], row["unapplied"]].append(row["date"])
+    for row in unapplied:
+        key = row["customer"], row["currency"], row["unapplied"]
+        group = balances[key]
+        count = bisect_right(group, row["date"], key=lambda pair: pair[0])
+        unique = count == 1 and len(dates[key]) - bisect_left(dates[key], group[0][0]) == 1
+        row.update(candidate_count=count, candidate_invoice=group[0][1] if unique else None,
+                   match_status="unique" if unique else "ambiguous" if count else "none")
 
 
 def reconcile(data, cutoff):
@@ -112,7 +133,7 @@ def reconcile(data, cutoff):
         remainder = total - used
         c["unapplied_cash" if is_pay else "unapplied_credit"] += remainder
         if remainder:
-            unapplied.append({"id": ident, "kind": row["kind"], "customer": row["customer"], "currency": row["currency"], "unapplied": remainder})
+            unapplied.append({"id": ident, "date": row["date"], "kind": row["kind"], "customer": row["customer"], "currency": row["currency"], "unapplied": remainder})
         for i, part in allocations.items():
             (paid if is_pay else credited)[i] += part
             reconciliation.append({"settlement": ident, "invoice": i, "currency":row["currency"], "date": dt.isoformat(), "kind": row["kind"], "amount": part})
@@ -136,6 +157,7 @@ def reconcile(data, cutoff):
             open_items.append(entry)
             if -30 <= days <= 0:
                 schedule.append({"invoice":i,"currency":curr,"customer":customer,"due":due.isoformat(),"open":balance})
+    _review_unapplied(unapplied, open_items, invoices)
     for curr,c in currencies.items():
         require(c["invoiced"] == c["open"]+c["cash_applied"]+c["credit_applied"], "invoice cross-foot failed")
         require(c["cash_received"] == c["cash_applied"]+c["unapplied_cash"], "payment cross-foot failed")
@@ -146,7 +168,7 @@ def reconcile(data, cutoff):
             "open_invoices":open_items,"overdue_review_queue":sorted([r for r in open_items if r["days_past_due"]],key=lambda r:(r["currency"],-r["days_past_due"],-r["open"],r["invoice"])),
             "due_within_30_days":sorted(schedule,key=lambda r:(r["due"],r["currency"],r["invoice"])), "unapplied":unapplied,"allocation_history":reconciliation,
             "excluded_after_cutoff":{"invoices":sum(v[1]>as_of for v in invoices.values()),"settlements":sum(s[0]>as_of for s in settlements)},
-            "limits":"Supplied unverified records only. Open invoices are neither cash nor collection predictions. Unapplied balances are not silently netted. No FX, fees, tax, write-off, refund, reversal, collection message, or external posting."}
+            "limits":"Supplied unverified records only. Open invoices are neither cash nor collection predictions. Exact matches are review candidates only. Unapplied balances are not silently netted. No FX, fees, tax, write-off, refund, reversal, collection message, or external posting."}
 
 
 def assess(path, cutoff):
