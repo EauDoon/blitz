@@ -32,6 +32,16 @@ IDs are lowercase ASCII letters followed by lowercase letters, digits, underscor
 
 Supply availability **net of obligations outside this plan**. Include support, rework and other shared obligations as work items when they consume this plan's capacity. Do not subtract them from availability as well. Use one stable resource ID for the same constrained pool; creating separate IDs for the same person would conceal a bottleneck. Hours cannot move between resources or periods. An equipment resource can use operating hours; all amounts for that resource must describe the same capacity unit.
 
+## Can moving work earlier solve the problem?
+
+In the example, moving the late two analyst hours into Week 2 would worsen an existing overload. By the end of that week, discovery, delivery and support require 6 + 10 + 3 = 19 analyst hours. Only 16 exist across the first two weeks. The plan is short by at least 3 hours even before checking the handoff between discovery and delivery.
+
+Read `deadline_capacity` by resource and due period. Each row compares cumulative required hours through that deadline with all availability through the same period. `work_items_due_this_period` names only the new items. The totals include earlier due work, so never add gaps from different rows. Rescheduling and removing excess allocations do not change these totals.
+
+- `insufficient` means the work cannot all fit by the named deadline with the supplied availability. `known_hours_over_capacity` is a lower bound. It can be zero when known work uses all hours and another required effort is positive but unknown.
+- `unknown` preserves missing availability or unresolved effort. A missing availability makes the cumulative capacity null for that and later deadlines.
+- `within_total_hours` leaves scheduling open. Dependencies, earlier deadlines and the actual allocation still matter.
+
 ## Read the report
 
 `resource_periods` gives available and planned hours, signed headroom and overload for every resource/period. `bottlenecks` lists known overloads with contributing work. Unknown availability produces null headroom and overload; a complete-looking total never substitutes zero for it.
@@ -46,6 +56,6 @@ Dependencies are finish-to-start at period boundaries: **all allocations** for d
 
 Each conflicting dependency lists all proven `blocking_resources` in the predecessor's requirement order. This includes uncovered requirements, known effort completed too late, and required resources with no time before the dependent start. Excess allocations after completion do not block a handoff. The conflict count still counts edges, even when several resources block the same start. Other dependency rows omit this field.
 
-`assessment` is `conflicts_found` whenever there is a known overload, uncovered effort, missed due period or dependency conflict. Otherwise it is `unknown` when inputs are missing, or `within_supplied_limits` when the supplied plan satisfies these checks. This last result is not a readiness gate, acceptance decision or proof of operational feasibility: intraperiod concurrency, indivisible shifts, external dependencies, quality and actual execution remain outside the model. This command checks a plan; it does not optimize or infer that no alternative schedule exists.
+`assessment` is `conflicts_found` whenever there is a known overload, uncovered effort, missed due period or dependency conflict. Otherwise it is `unknown` when inputs are missing, or `within_supplied_limits` when the supplied plan satisfies these checks. This last result is not a readiness gate, acceptance decision or proof of operational feasibility: intraperiod concurrency, indivisible shifts, external dependencies, quality and actual execution remain outside the model. The command checks a plan without optimizing it. Only the separate deadline totals test whether the known hours alone rule out a fit.
 
 `result` describes input completeness separately from conflicts. Exit **0** means all inputs are known, including when conflicts exist; exit **2** means one or more inputs are unknown; exit **1** means invalid input. Inspect `assessment`, not only the process exit code, before reviewing a commitment. `input_sha256` binds the report to the exact input bytes. Retain the report with the source revision and resolve conflicts in the owner's records; the command never changes them.

@@ -1168,15 +1168,15 @@
     },
     {
       "path": "setup/delivery-capacity.md",
-      "bytes": 7936,
-      "sha256": "f044b8aa6ea8f27f16e70f1d1e298471a02d0ff101e98cae5f21430398f71f2c",
-      "characters": 7936
+      "bytes": 9251,
+      "sha256": "1186feedb17260e5924c5d8fa145bb740c39ef65a58a3b09729d3ee6aeeaa613",
+      "characters": 9251
     },
     {
       "path": "setup/delivery_capacity.py",
-      "bytes": 16187,
-      "sha256": "4ec47909b4270d4995623bff195ae058f77a35fbccb1a8b1fae1c63ab65f60d7",
-      "characters": 16187
+      "bytes": 18150,
+      "sha256": "4a2149f36b69c1f59436a02c1daeecd1fc0895c1b72226fc30e369dbf67f8784",
+      "characters": 18150
     },
     {
       "path": "setup/export_item.py",

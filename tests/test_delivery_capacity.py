@@ -44,6 +44,40 @@ def evaluate(value):
 
 
 class DeliveryCapacityTests(unittest.TestCase):
+    def test_cli_deadline_totals_show_what_moving_hours_cannot_fix(self):
+        source = ROOT / "Blitz/examples/company/delivery-plan.json"
+        data = source.read_bytes()
+        result = json.loads(subprocess.check_output([
+            sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"), "capacity", str(source)]))
+        self.assertEqual(source.read_bytes(), data)
+        rows = result["deadline_capacity"]
+        self.assertEqual(rows[1], {
+            "resource": "analyst", "through_period": "Week 2",
+            "work_items_due_this_period": ["delivery", "support"],
+            "known_required_hours": "19", "available_hours": "16",
+            "known_hours_over_capacity": "3", "unknown_requirements": 0, "status": "insufficient"})
+        plan = json.loads(data)
+        plan["allocations"] = []
+        plan["resources"][0]["available_hours"]["Week 3"] = "500"
+        self.assertEqual(evaluate(plan)["deadline_capacity"][1]["known_hours_over_capacity"], Decimal("3"))
+
+    def test_deadline_pressure_distinguishes_unknown_hours_and_exact_fits(self):
+        plan = fixture()
+        self.assertEqual(evaluate(plan)["deadline_capacity"][1]["status"], "within_total_hours")
+        plan["work_items"][1]["required_hours"]["maker"] = None
+        row = evaluate(plan)["deadline_capacity"][1]
+        self.assertEqual((row["status"], row["unknown_requirements"]), ("unknown", 1))
+        plan["resources"][0]["available_hours"]["P2"] = "0"
+        self.assertEqual(evaluate(plan)["deadline_capacity"][1]["status"], "insufficient")
+        plan["work_items"][0]["required_hours"]["maker"] = "2.000001"
+        row = evaluate(plan)["deadline_capacity"][1]
+        self.assertEqual(row["known_hours_over_capacity"], Decimal("0.000001"))
+        self.assertEqual(row["status"], "insufficient")
+        plan["resources"][0]["available_hours"]["P2"] = None
+        first, second = evaluate(plan)["deadline_capacity"][:2]
+        self.assertEqual(first["status"], "insufficient")
+        self.assertEqual((second["status"], second["known_hours_over_capacity"]), ("unknown", None))
+
     def test_complete_plan_checks_every_resource_and_dependency(self):
         result = evaluate(fixture())
         self.assertEqual(result["assessment"], "within_supplied_limits")
