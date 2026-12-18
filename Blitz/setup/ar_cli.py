@@ -193,9 +193,10 @@ def run(args):
         from ar_terms import history
         return {"format": FORMAT, **history(data["view"], args.invoice, args.as_of)}
     if name == "exception-register":
-        from ar_credit_exceptions import register_view
+        from ar_credit_exceptions import combined_conflicts, register_view
+        rows = register_view(data["view"], args.as_of, args.customer)
         return {"result": "complete", "format": FORMAT, "as_of": args.as_of,
-                "authorizations": register_view(data["view"], args.as_of, args.customer)}
+                "authorizations": rows, "combined_conflicts": combined_conflicts(rows)}
     if name == "credit-register":
         from ar_credit_source import credit_register
         return {"result": "complete", "format": FORMAT, "as_of": args.as_of, **credit_register(data["view"], args.customer)}

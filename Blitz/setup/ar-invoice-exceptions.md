@@ -49,6 +49,10 @@ Use one local UTF-8 JSON object, up to 256 KiB. The [practice authorization](../
 
 For an outstanding approval, `ordinary_ceiling_sufficient` means that a change in exposure lets the invoice post normally. Omit the optional invoice field in that case. The unused grant subsequently shows `target_id_used`. A posting check of `above_exception_maximum` means that the result would exceed the approved total. A later qualifying allocation can reduce it. Expired, revoked and replaced-policy authorizations cannot be used. Two separate grants never reserve or pool capacity. The journal checks the latest balance at each posting.
 
+The register also lists `combined_conflicts` for accounts with multiple outstanding approvals. For example, if USD 75 is open, two invoices of USD 3.000001 each fit separate maxima of USD 78.000001. Together they would reach USD 81.000002. Whichever invoice posts last, its maximum is exceeded by USD 3.000001.
+
+For each customer and currency, the check considers active targets in increasing order of their maximum, breaking ties by authorization ID. It reports the first group whose combined exposure exceeds that maximum. This is a lower bound on the conflict if the balance does not otherwise change. A later payment application could change it. An empty list neither reserves capacity nor approves posting. Check each target individually and use the latest journal.
+
 All entries in a failed batch roll back, including an otherwise valid use. An identical request can be replayed after an interrupted response. A new request cannot reuse the same approved invoice. `ar audit WORK --revision N` returns the original authorization or revocation bytes. Keep a trusted head for backup and restore. Upgrade readers and writers together before recording the first exception. Previously recorded journals retain their original hashes. [Workspace recovery](ar-operations.md#verify-and-recover)
 
 An operator supplies the approval and its source. The local journal records attribution and enforces its terms. It does not authenticate a signer, assess a customer, reserve capacity with another system or submit an invoice externally.
