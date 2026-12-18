@@ -42,6 +42,26 @@ class ARWorkflow(unittest.TestCase):
     def view(self, date):
         return self.call("report", self.folder, "--as-of", date)
 
+    def test_overdue_balance_outside_a_later_promise_is_visible_until_assigned(self):
+        self.post([dict(SCENARIO[0], amount="100.000001"),
+                   dict(SCENARIO[8], date="2026-04-02", amount="40"),
+                   dict(SCENARIO[7], invoice="I-101", date="2026-04-04"),
+                   dict(SCENARIO[15], date="2026-04-05")])
+
+        def queue(date):
+            return self.call("queue", self.folder, "--as-of", date)["items"]
+
+        self.assertEqual([row["kind"] for row in queue("2026-04-02")], ["promise"])
+        residual, promise = queue("2026-04-03")
+        self.assertEqual((residual["kind"], residual["status"], residual["owner"], residual["due"]),
+                         ("promise_residual", "review_outside_promise", None, "2026-04-02"))
+        self.assertEqual((residual["work_amount"], residual["open"], residual["case"]),
+                         ("60.000001", "100.000001", "P-101"))
+        self.assertEqual((promise["status"], promise["promised"]), ("upcoming", "40"))
+        self.assertEqual({row["kind"] for row in queue("2026-04-04")}, {"task", "promise"})
+        self.assertEqual(queue("2026-04-05"), [residual, promise])
+        self.assertEqual(self.view("2026-04-05")["by_currency"]["USD"]["open"], "100.000001")
+
     def test_full_workflow_across_processes_and_close(self):
         first = self.post(SCENARIO[:13])
         self.assertEqual(first["events"], 13)
