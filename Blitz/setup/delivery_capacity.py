@@ -11,7 +11,7 @@ from verify_archive import require
 
 LIMITS = [
     "Calculated from supplied, unverified hours; no staffing, scheduling, spending or commitment is authorized.",
-    "This assesses the supplied allocations, not an optimized schedule or a proof that an alternative plan is impossible.",
+    "Deadline totals compare cumulative requirements with all hours through each due period. Passing that test does not establish a feasible schedule.",
     "Periods follow the supplied order. Hours must be comparable within each resource; resources are not interchangeable.",
     "Dependencies require predecessor effort to be fully allocated in an earlier period. Same-period handoffs are not assumed.",
     "Planned completion is conditional on the allocations being delivered; acceptance, quality, leave and support must be accounted for by the owner.",
@@ -135,6 +135,43 @@ def parse_plan(data):
             "work_items": parsed_work, "allocations": parsed_allocations}
 
 
+def _deadline_capacity(periods, resources, work):
+    """Bound deadline pressure independently of the draft allocations."""
+    due = {}
+    for identifier, item in work.items():
+        for resource, hours in item["required_hours"].items():
+            due.setdefault((item["due_period"], resource), []).append((identifier, hours))
+    rows = []
+    for resource, details in resources.items():
+        available, required, unknown = Decimal(0), Decimal(0), 0
+        for period in periods:
+            hours = details["available_hours"][period]
+            available = None if available is None or hours is None else available + hours
+            items = due.get((period, resource))
+            if not items:
+                continue
+            for _, amount in items:
+                if amount is None:
+                    unknown += 1
+                else:
+                    required += amount
+            excess = None if available is None else max(Decimal(0), required - available)
+            status = "unknown"
+            if available is not None:
+                # A missing estimate still describes a strictly positive requirement.
+                if required > available or (required == available and unknown):
+                    status = "insufficient"
+                elif not unknown:
+                    status = "within_total_hours"
+            rows.append({
+                "resource": resource, "through_period": period,
+                "work_items_due_this_period": [identifier for identifier, _ in items],
+                "known_required_hours": required, "unknown_requirements": unknown,
+                "available_hours": available, "known_hours_over_capacity": excess, "status": status,
+            })
+    return rows
+
+
 def calculate_plan(plan, input_sha256):
     """Assess parsed data, preserving it and using exact fixed-point hours."""
     periods, resources, work = (plan[key] for key in ("periods", "resources", "work_items"))
@@ -146,6 +183,7 @@ def calculate_plan(plan, input_sha256):
     unknowns, resource_periods, work_results, dependencies = [], [], [], []
     with localcontext() as context:
         context.prec = 64
+        deadlines = _deadline_capacity(periods, resources, work)
         for allocation in plan["allocations"]:
             identifier, r, p, hours = (allocation[k] for k in ("work_item", "resource", "period", "hours"))
             loads[p, r] += hours
@@ -243,7 +281,8 @@ def calculate_plan(plan, input_sha256):
     uncovered = [item["id"] for item in work_results if item["effort_status"] == "uncovered"]
     missed = [item["id"] for item in work_results if item["due_status"] == "missed"]
     dependency_conflicts = [edge for edge in dependencies if edge["status"] == "conflict"]
-    conflicts = bool(bottlenecks or uncovered or missed or dependency_conflicts)
+    conflicts = bool(bottlenecks or uncovered or missed or dependency_conflicts
+                     or any(row["status"] == "insufficient" for row in deadlines))
     return {
         "schema_version": 1, "result": "incomplete" if unknowns else "complete",
         "assessment": "conflicts_found" if conflicts else "unknown" if unknowns else "within_supplied_limits",
@@ -253,6 +292,7 @@ def calculate_plan(plan, input_sha256):
                     "overloaded_resource_periods": len(bottlenecks), "uncovered_work_items": uncovered,
                     "missed_due_work_items": missed, "dependency_conflicts": len(dependency_conflicts),
                     "unknown_input_count": len(unknowns)},
+        "deadline_capacity": deadlines,
         "bottlenecks": bottlenecks, "resource_periods": resource_periods,
         "work_items": work_results, "dependencies": dependencies, "unknown_inputs": unknowns,
         "limits": LIMITS,
