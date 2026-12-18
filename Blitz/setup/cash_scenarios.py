@@ -65,6 +65,31 @@ def _summary(forecast):
     }
 
 
+def _closing_cash_comparison(baseline, forecast):
+    """Compare paired closes. The two minimum balances can occur on different dates."""
+    unknown = []
+    peak = peak_period = returned = None
+    for original, stressed in zip(baseline["periods"], forecast["periods"], strict=True):
+        period = original["period"]
+        if original["closing_cash"] is None or stressed["closing_cash"] is None:
+            unknown.append(period)
+            continue
+        drop = original["closing_cash"] - stressed["closing_cash"]
+        if peak is None:
+            peak = Decimal(0)
+        if drop > peak:
+            peak, peak_period, returned = drop, period, None
+        elif drop <= 0 and peak_period is not None and returned is None:
+            returned = period
+    return {
+        "periods_compared": len(baseline["periods"]) - len(unknown),
+        "unknown_periods": unknown,
+        "largest_observed_drop": peak,
+        "first_peak_period": peak_period,
+        "first_return_to_baseline": returned,
+    }
+
+
 def compare(raw_input, raw_scenarios):
     data, specification = read_local(raw_input), read_local(raw_scenarios)
     source_hash = hashlib.sha256(data).hexdigest()
@@ -98,6 +123,7 @@ def compare(raw_input, raw_scenarios):
             results.append({
                 "assumptions": scenario,
                 "summary": summary,
+                "closing_cash_comparison": _closing_cash_comparison(baseline, forecast),
                 "ending_cash_difference_from_baseline": ending - base_ending if ending is not None and base_ending is not None else None,
                 "receipts_deferred_beyond_horizon": sum(deferred, Decimal(0)) if all(value is not None for value in deferred) else None,
                 "forecast": forecast,

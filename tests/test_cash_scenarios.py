@@ -149,6 +149,42 @@ class CashScenarioTests(unittest.TestCase):
         self.assertEqual(str(case["ending_cash_difference_from_baseline"]), "-1200")
         self.assertEqual(case["summary"]["first_observed_closing_below_reserve_period"], "Period 1")
 
+    def test_cli_temporary_drop_can_leave_both_minimum_and_ending_cash_unchanged(self):
+        def timing(rows):
+            for index, row in enumerate(rows):
+                row.update(cash_receipts="600" if index == 0 else "0", variable_cash_costs="0",
+                           fixed_cash_costs="600" if index == 2 else "0", one_off_cash_costs="0", tax_cash="0")
+        self.edit_rows(timing)
+        self.run_scenario({"name": "One period late", "receipt_delay_periods": 1})
+        report = json.loads(subprocess.check_output([
+            sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"),
+            "stress", str(self.source), "--scenarios", str(self.spec)]))
+        case = report["scenarios"][0]
+        self.assertEqual(report["baseline_summary"], case["summary"])
+        self.assertEqual(case["ending_cash_difference_from_baseline"], "0")
+        self.assertEqual(case["closing_cash_comparison"], {
+            "periods_compared": 3, "unknown_periods": [], "largest_observed_drop": "600",
+            "first_peak_period": "Period 1", "first_return_to_baseline": "Period 2"})
+
+    def test_drop_keeps_earliest_tie_and_separates_unknown_closes_from_no_drop(self):
+        def comparison(delay):
+            scenario = self.run_scenario({"name": "Delay", "receipt_delay_periods": delay})
+            return scenario["scenarios"][0]["closing_cash_comparison"]
+        no_drop = comparison(0)
+        self.assertEqual(no_drop["largest_observed_drop"], 0)
+        self.assertIsNone(no_drop["first_peak_period"])
+        self.assertIsNone(no_drop["first_return_to_baseline"])
+        self.edit_rows(lambda rows: rows[-1].update(cash_receipts=""))
+        partial = comparison(2)
+        self.assertEqual(partial["largest_observed_drop"], 600)
+        self.assertEqual(partial["first_peak_period"], "Period 1")
+        self.assertEqual(partial["unknown_periods"], ["Period 3"])
+        self.assertIsNone(partial["first_return_to_baseline"])
+        self.edit_rows(lambda rows: rows[0].update(opening_cash=""))
+        unknown = comparison(1)
+        self.assertEqual(unknown["periods_compared"], 0)
+        self.assertIsNone(unknown["largest_observed_drop"])
+
     def test_delay_beyond_horizon_preserves_all_deferred_receipts(self):
         case = self.run_scenario({"name": "Later", "receipt_delay_periods": 1200})["scenarios"][0]
         self.assertEqual(str(case["receipts_deferred_beyond_horizon"]), "1800")
