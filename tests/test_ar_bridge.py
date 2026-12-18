@@ -53,6 +53,8 @@ class OpenItemBridgeTest(unittest.TestCase):
         compared = self.bridge(pin=OLD_HEAD)
         self.assertEqual(compared["opening"]["book_total"], "80")
         self.assertEqual(compared["closing"]["book_total"], "80")
+        self.assertEqual(compared["books_overdue"], dict(opening="0", entered="80", left="0",
+                                                         increased="0", decreased="0", closing="80"))
         self.assertEqual(compared["opening"]["sha256"], hashlib.sha256(self.opening.read_bytes()).hexdigest())
         self.assertEqual(compared["closing"]["sha256"], hashlib.sha256(self.closing.read_bytes()).hexdigest())
         self.assertEqual(compared["activity_changes"], {"issued": "0", "cash_applied": "-15", "credit_applied": "0",
@@ -66,6 +68,37 @@ class OpenItemBridgeTest(unittest.TestCase):
         self.assertEqual(self.bridge(workspace=restored, pin=OLD_HEAD), compared)
         self.bridge(pin="0" * 64, code=1)
         self.assertEqual(self.run_ar("verify", self.book)["head"], OLD_HEAD)
+
+    def test_overdue_population_changes_despite_unchanged_totals_and_no_payments(self):
+        issued, first, last = "2026-05-01", "2026-05-02", "2026-05-03"
+        amount = "60.000001"
+        common = dict(customer="Practice", currency="USD")
+        events = [dict(type="invoice", date=issued, id=key, amount=amount, due=due, **common)
+                  for key, due in [("A", issued), ("B", first)]]
+        events.append(dict(events[0], id="Other", currency="EUR"))
+        self.post(self.write("events.json", events), 0, "issue", "practice")
+        terms = dict(schema_version=1, id="T", date=last, invoice="A", supersedes="A", previous_due=issued,
+                     new_due=last, source="Fixture", reason="Agreed extension", **common)
+        head = self.run_ar("terms-intake", self.book, self.write("terms.json", terms), "--revision", 1,
+                           "--request", "extend", "--actor", "operator", "--evidence", "practice")["head"]
+
+        def snapshot(cutoff, due):
+            items = [dict(invoice=key, customer="Practice", due=when, open=amount)
+                     for key, when in [("A", due), ("B", first)]]
+            return self.write(cutoff + ".json", dict(schema_version=1, as_of=cutoff, currency="USD",
+                              source="Fixture", items=items, item_count=2, open_total="120.000002"))
+
+        opening = snapshot(first, issued)
+        result = self.bridge(opening, snapshot(last, last), pin=head)
+        self.assertEqual(set(result["activity_changes"].values()), {"0"})
+        self.assertEqual(result["books_overdue"], dict(opening=amount, entered=amount, increased="0",
+                                                       decreased="0", left="-60.000001", closing=amount))
+        self.assertEqual([(r["invoice"], r["overdue_transition"], r["opening_overdue"], r["closing_overdue"])
+                          for r in result["invoices"]], [("A", "left", amount, "0"), ("B", "entered", "0", amount)])
+        stale = self.bridge(opening, snapshot(last, issued), pin=head, code=2)
+        self.assertEqual(stale["closing"]["differences"][0]["fields"], ["due"])
+        self.assertEqual(stale["books_overdue"], result["books_overdue"])
+        self.assertEqual(self.run_ar("verify", self.book)["head"], head)
 
     def test_zero_net_substitutions_at_either_endpoint_require_item_level_repair(self):
         head = self.post(FIX / "ar-operations.json", 0, "book", "practice")["head"]
@@ -119,6 +152,7 @@ class OpenItemBridgeTest(unittest.TestCase):
         self.post(self.write("events.json", events), 0, "book", "Synthetic invoice and slips")
         result = self.bridge(first, last)
         row, = result["invoices"]
+        self.assertEqual(row["overdue_transition"], "neither")
         self.assertEqual((row["opening"], row["closing"], result["books_net_change"]), ("0", "0", "0"))
         self.assertEqual([(a["id"], a["kind"]) for a in row["activity"]],
                          [("Transient", "issued"), ("C1", "credit_applied"), ("P1", "cash_applied"),

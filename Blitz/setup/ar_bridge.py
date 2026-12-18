@@ -76,6 +76,32 @@ def interval(scope, opening_day, currency):
     return books, totals
 
 
+def overdue_bridge(rows, opening_day, closing_day):
+    """Explain signed changes in overdue book balances using each cutoff's own terms."""
+    changes = ("entered", "left", "increased", "decreased")
+    totals = dict.fromkeys(("opening", *changes, "closing"), ZERO)
+    for row in rows:
+        # An invoice first issued during the interval has no opening due date.
+        start = row["opening"] if row["opening_due"] and row["opening_due"] < opening_day else ZERO
+        end = row["closing"] if row["closing_due"] < closing_day else ZERO
+        totals["opening"] += start
+        totals["closing"] += end
+        if start == end:
+            transition = "unchanged" if start else "neither"
+        elif not start:
+            transition = "entered"
+        elif not end:
+            transition = "left"
+        else:
+            transition = "increased" if end > start else "decreased"
+        if start != end:
+            totals[transition] += end - start
+        row.update(opening_overdue=start, closing_overdue=end, overdue_transition=transition)
+    require(totals["opening"] + sum(totals[key] for key in changes) == totals["closing"],
+            "overdue balances do not reconcile")
+    return totals
+
+
 def compare(raw_workspace, opening_path, closing_path, expected_head):
     opening_raw, closing_raw = read_local(opening_path), read_local(closing_path)
     opening, closing = parse_snapshot(opening_raw), parse_snapshot(closing_raw)
@@ -89,7 +115,8 @@ def compare(raw_workspace, opening_path, closing_path, expected_head):
     last = compare_endpoint(closing, books, "closing", closing_raw)
     verified = not first["differences"] and not last["differences"]
     visible = [row for key, row in sorted(books.items()) if row["opening"] or row["closing"] or row["activity"]]
+    overdue = overdue_bridge(visible, opening["as_of"], closing["as_of"])
     return {"format": FORMAT, **status(saved), "result": "complete" if verified else "incomplete",
             "source": opening["source"], "currency": opening["currency"], "opening": first, "closing": last,
             "activity_changes": totals, "books_net_change": last["book_total"] - first["book_total"],
-            "invoices": visible}
+            "books_overdue": overdue, "invoices": visible}
