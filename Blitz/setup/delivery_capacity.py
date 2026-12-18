@@ -12,6 +12,7 @@ from verify_archive import require
 LIMITS = [
     "Calculated from supplied, unverified hours; no staffing, scheduling, spending or commitment is authorized.",
     "Deadline totals compare cumulative requirements with all hours through each due period. Passing that test does not establish a feasible schedule.",
+    "Earliest possible completion ignores competing work and assumes favorable unknowns. Only an impossible deadline rules out a fit.",
     "Periods follow the supplied order. Hours must be comparable within each resource; resources are not interchangeable.",
     "Dependencies require predecessor effort to be fully allocated in an earlier period. Same-period handoffs are not assumed.",
     "Planned completion is conditional on the allocations being delivered; acceptance, quality, leave and support must be accounted for by the owner.",
@@ -106,15 +107,15 @@ def parse_plan(data):
             require(dependency in parsed_work, identifier + ": unknown dependency " + dependency)
             children[dependency].append(identifier)
     ready = deque(identifier for identifier, count in remaining.items() if not count)
-    visited = 0
+    order = []
     while ready:
         identifier = ready.popleft()
-        visited += 1
+        order.append(identifier)
         for child in children[identifier]:
             remaining[child] -= 1
             if not remaining[child]:
                 ready.append(child)
-    require(visited == len(parsed_work), "work dependency graph contains a cycle")
+    require(len(order) == len(parsed_work), "work dependency graph contains a cycle")
     allocations = plan["allocations"]
     require(isinstance(allocations, list) and len(allocations) <= 20000, "provide at most 20000 allocations")
     parsed_allocations, seen = [], set()
@@ -132,7 +133,30 @@ def parse_plan(data):
         parsed_allocations.append({"work_item": work_id, "resource": resource_id, "period": period,
                                    "hours": _hours(allocation["hours"], "allocation hours", positive=True)})
     return {"periods": periods, "resources": parsed_resources,
-            "work_items": parsed_work, "allocations": parsed_allocations}
+            "work_items": parsed_work, "dependency_order": order, "allocations": parsed_allocations}
+
+
+def _optimistic_finishes(periods, resources, work, order):
+    """Lower bounds only. Give each item all capacity after its earliest handoff."""
+    finish = {}
+    for identifier in order:
+        item = work[identifier]
+        start = 1 + max((finish[p] for p in item["depends_on"]), default=-1)
+        bounds = []
+        for resource, required in item["required_hours"].items():
+            total = Decimal(0)
+            for index in range(start, len(periods)):
+                hours = resources[resource]["available_hours"][periods[index]]
+                if hours is None:  # The missing capacity could cover all remaining effort.
+                    break
+                total += hours
+                if (total > 0 if required is None else total >= required):
+                    break
+            else:
+                index = len(periods)
+            bounds.append(index)
+        finish[identifier] = max(bounds)
+    return finish
 
 
 def _deadline_capacity(periods, resources, work):
@@ -183,6 +207,7 @@ def calculate_plan(plan, input_sha256):
     unknowns, resource_periods, work_results, dependencies = [], [], [], []
     with localcontext() as context:
         context.prec = 64
+        optimistic = _optimistic_finishes(periods, resources, work, plan["dependency_order"])
         deadlines = _deadline_capacity(periods, resources, work)
         for allocation in plan["allocations"]:
             identifier, r, p, hours = (allocation[k] for k in ("work_item", "resource", "period", "hours"))
@@ -241,7 +266,10 @@ def calculate_plan(plan, input_sha256):
             last_known_completion[identifier] = max((i for i in completion_indexes if i is not None), default=None)
             complete = last_known_completion[identifier] if None not in completion_indexes else None
             known_gap = any(row["planned_hours"] == 0 or (row["uncovered_hours"] or 0) > 0 for row in effort_rows)
+            bound = optimistic[identifier]
             work_results.append({
+                "earliest_possible_completion": periods[bound] if bound < len(periods) else None,
+                "deadline_impossible": bound > positions[item["due_period"]],
                 "id": identifier, "name": item["name"], "owner": item["owner"], "due_period": item["due_period"],
                 "first_planned_period": periods[first] if first is not None else None,
                 "planned_completion_period": periods[complete] if complete is not None else None,
@@ -282,6 +310,7 @@ def calculate_plan(plan, input_sha256):
     missed = [item["id"] for item in work_results if item["due_status"] == "missed"]
     dependency_conflicts = [edge for edge in dependencies if edge["status"] == "conflict"]
     conflicts = bool(bottlenecks or uncovered or missed or dependency_conflicts
+                     or any(item["deadline_impossible"] for item in work_results)
                      or any(row["status"] == "insufficient" for row in deadlines))
     return {
         "schema_version": 1, "result": "incomplete" if unknowns else "complete",
