@@ -118,3 +118,29 @@ def register_view(scope, when, customer=None):
         row = {k: v for k, v in grant.items() if k not in ("sequence", "schema_version", "action")}
         rows.append({**row, "open": open_amount, "status": state, "posting_check": check})
     return rows
+
+
+def combined_conflicts(rows):
+    """Bound exposure for pending targets without changing their individual checks."""
+    accounts = {}
+    for row in rows:
+        if row["status"] == "authorized":
+            accounts.setdefault((row["customer"], row["currency"]), []).append(row)
+    conflicts = []
+    for (customer, currency), grants in sorted(accounts.items()):
+        if len(grants) < 2:
+            continue
+        # Whichever of a prefix posts last must fit all its predecessors
+        # under a maximum no higher than this one. Other invoices only add exposure.
+        ordered = sorted(grants, key=lambda g: (Decimal(g["max_open"]), g["id"]))
+        total = ordered[0]["open"]
+        ids = []
+        for grant in ordered:
+            ids.append(grant["id"])
+            maximum = Decimal(grant["max_open"])
+            total += Decimal(grant["amount"])
+            if total > maximum:
+                conflicts.append({"customer": customer, "currency": currency, "authorizations": ids,
+                                  "resulting_open": total, "maximum": maximum, "shortfall": total - maximum})
+                break
+    return conflicts

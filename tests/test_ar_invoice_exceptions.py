@@ -67,6 +67,26 @@ class InvoiceExceptions(unittest.TestCase):
     def view(self, when=DATE, book=None, customer=ACCOUNT):
         return self.cli("exception-register", book or self.book, "--as-of", when, "--customer", customer)["authorizations"]
 
+    def test_register_identifies_conflicts_even_when_each_grant_fits(self):
+        self.write("exception-intake", grant("C", "third", max_open="95"), "generous")
+        self.write("exception-intake", grant("B", "second", max_open="81.000001"), "second")
+        self.write("exception-intake", grant("A", "first"), "first")
+
+        def review(when=DATE, customer=ACCOUNT):
+            return self.cli("exception-register", self.book, "--as-of", when, "--customer", customer)
+
+        self.assertTrue(all(row["posting_check"] == "within_exception" for row in self.view()))
+        self.assertEqual(review()["combined_conflicts"], [{
+            "customer": ACCOUNT, "currency": "USD", "authorizations": ["A", "B"],
+            "resulting_open": "81.000002", "maximum": "81.000001", "shortfall": "0.000001"}])
+        self.assertEqual(review(customer="Other Fixture")["combined_conflicts"], [])
+        self.assertEqual(review(when="2024-03-14")["combined_conflicts"], [])
+        self.assertEqual(self.cli("verify", self.book)["head"], self.head["head"])
+        self.write("exception-intake", revoke(target="B"), "withdraw")
+        self.assertEqual(review()["combined_conflicts"], [])
+        self.write("exception-intake", grant("D", "fourth", max_open="81.000002"), "exact")
+        self.assertEqual(review()["combined_conflicts"], [])
+
     def test_exact_identity_atomic_batch_last_day_and_clean_restore(self):
         path = FIX / "invoice-exception.json"
         source = b"\xef\xbb\xbf" + path.read_bytes().replace(b"\n", b"\r\n")
