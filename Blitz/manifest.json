@@ -1240,15 +1240,15 @@
     },
     {
       "path": "setup/receivables.md",
-      "bytes": 2004,
-      "sha256": "1d0db8829a4e2cf659b9f59ef50bfb3f92dae2587192904bf266a33e6bafaad3",
-      "characters": 2004
+      "bytes": 2754,
+      "sha256": "0a6ef8792a0e1b603ec13e97eee048ff84e2987c59da385322d720ee54f1e672",
+      "characters": 2754
     },
     {
       "path": "setup/receivables.py",
-      "bytes": 7968,
-      "sha256": "8e40c19c73f3f520ad2cbd9c42ee5cc98a67888aa0cec14c4059ca8480bca300",
-      "characters": 7968
+      "bytes": 9220,
+      "sha256": "a8ebce8f866fca29e1c3e653838f53d973985c2c7ff8adfda12927f9599b9c79",
+      "characters": 9220
     },
     {
       "path": "setup/release-guide.md",
