@@ -970,9 +970,9 @@
     },
     {
       "path": "setup/ar-open-items.md",
-      "bytes": 5784,
-      "sha256": "bbeac2517424c55e2ad658de85f124274e2712cf0c0512ff7d3dd3aae2425914",
-      "characters": 5784
+      "bytes": 6916,
+      "sha256": "5542377193ea1b5cabe4a8c6eecb67df42b4ebf6f450d80bd8f4c588778c0b2f",
+      "characters": 6916
     },
     {
       "path": "setup/ar-operations.md",
@@ -1000,9 +1000,9 @@
     },
     {
       "path": "setup/ar_bridge.py",
-      "bytes": 5125,
-      "sha256": "f7f4c5b451dbbf14a7f99719801749eddfe78382772a852797899d3813f55ffe",
-      "characters": 5125
+      "bytes": 6442,
+      "sha256": "fd70951d7826d1823d0fe905f7f4267355554f5233739d27b51a0b424a271a1e",
+      "characters": 6442
     },
     {
       "path": "setup/ar_claim_views.py",
