@@ -44,6 +44,32 @@ def evaluate(value):
 
 
 class DeliveryCapacityTests(unittest.TestCase):
+    def test_dependency_bound_is_independent_of_draft_and_input_order(self):
+        plan = fixture()
+        plan["allocations"] = []
+        plan["resources"][0]["available_hours"]["P1"] = "20"
+        plan["work_items"][1]["required_hours"]["maker"] = "2.000001"
+        plan["work_items"].append({**plan["work_items"][1], "id": "last",
+                                   "depends_on": ["first", "next"], "due_period": "P3",
+                                   "required_hours": {"checker": "1"}})
+        plan["work_items"].reverse()
+        last, second, first = evaluate(plan)["work_items"]
+        self.assertEqual([row["earliest_possible_completion"] for row in (first, second, last)],
+                         ["P1", "P3", None])
+        self.assertEqual([row["deadline_impossible"] for row in (first, second, last)], [False, True, True])
+        plan["work_items"][1]["required_hours"]["maker"] = "2"
+        self.assertFalse(any(row["deadline_impossible"] for row in evaluate(plan)["work_items"]))
+
+    def test_optimistic_bound_gives_unknowns_the_benefit_of_the_doubt(self):
+        plan = fixture()
+        plan["work_items"][1]["required_hours"]["maker"] = None
+        available = plan["resources"][0]["available_hours"]
+        for hours, period in (("0", "P3"), (None, "P2"), ("0.000001", "P2")):
+            available["P2"] = hours
+            row = evaluate(plan)["work_items"][1]
+            self.assertEqual(row["earliest_possible_completion"], period)
+            self.assertEqual(row["deadline_impossible"], period == "P3")
+
     def test_cli_deadline_totals_show_what_moving_hours_cannot_fix(self):
         source = ROOT / "Blitz/examples/company/delivery-plan.json"
         data = source.read_bytes()
