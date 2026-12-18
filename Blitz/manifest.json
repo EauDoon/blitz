@@ -1132,15 +1132,15 @@
     },
     {
       "path": "setup/cash-scenarios.md",
-      "bytes": 3747,
-      "sha256": "90c4a79c3d60bc54d24aa4b6ad3656c785e5438d2d49c736455c006e97d3dd65",
-      "characters": 3747
+      "bytes": 4840,
+      "sha256": "4c3d5633ef88808991c268382f5a822aec83a3648800a8d16ef5cb8c8e2a5434",
+      "characters": 4840
     },
     {
       "path": "setup/cash_scenarios.py",
-      "bytes": 6459,
-      "sha256": "4f7f35abd29d105ad69f84dd0189900e674c2546810fcd22070df60b13707511",
-      "characters": 6459
+      "bytes": 7570,
+      "sha256": "4a5048dd216f3d16ba4eb06d655f1faf86f960e0557c93f85dac5e740af00723",
+      "characters": 7570
     },
     {
       "path": "setup/chatgpt.md",
