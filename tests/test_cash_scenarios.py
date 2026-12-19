@@ -149,6 +149,36 @@ class CashScenarioTests(unittest.TestCase):
         self.assertEqual(str(case["ending_cash_difference_from_baseline"]), "-1200")
         self.assertEqual(case["summary"]["first_observed_closing_below_reserve_period"], "Period 1")
 
+    def test_cli_distinguishes_new_and_cleared_reserve_gaps_with_matching_headlines(self):
+        def timing(rows):
+            for i, row in enumerate(rows):
+                row.update(opening_cash="100" if i == 0 else "", cash_receipts="20" if i == 1 else "0",
+                           reserve_floor=["150", "110", "120"][i], variable_cash_costs="0",
+                           fixed_cash_costs="0", one_off_cash_costs="0", tax_cash="0")
+        self.edit_rows(timing)
+        self.run_scenario({"name": "One period late", "receipt_delay_periods": 1})
+        report = json.loads(subprocess.check_output([
+            sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"),
+            "stress", str(self.source), "--scenarios", str(self.spec)]))
+        case = report["scenarios"][0]
+        self.assertEqual(report["baseline_summary"], case["summary"])
+        self.assertEqual(case["reserve_gap_comparison"], {
+            "periods_compared": 3, "unknown_periods": [], "changes": [
+                {"period": "Period 2", "change": "new", "baseline_gap": "0", "scenario_gap": "10"}]})
+        self.edit_rows(lambda rows: rows[1].update(reserve_floor="130"))
+        for factor, kind, gap in (("0.5", "larger", 20), ("1.25", "smaller", 5), ("1.5", "cleared", 0)):
+            result = self.run_scenario({"name": "Receipt change", "receipts_multiplier": factor})
+            changes = result["scenarios"][0]["reserve_gap_comparison"]["changes"]
+            self.assertEqual(changes[0], {"period": "Period 2", "change": kind,
+                                          "baseline_gap": 10, "scenario_gap": gap})
+
+    def test_margin_comparison_preserves_unknown_gaps_at_negative_closes(self):
+        self.edit_rows(lambda rows: rows[0].update(opening_cash="0", cash_receipts="0", reserve_floor=""))
+        report = self.run_scenario({"name": "Identity"})
+        self.assertEqual(report["scenarios"][0]["reserve_gap_comparison"],
+                         {"periods_compared": 2, "unknown_periods": ["Period 1"], "changes": []})
+        self.assertTrue(report["baseline"]["closing_below_reserve_within_horizon"])
+
     def test_cli_temporary_drop_can_leave_both_minimum_and_ending_cash_unchanged(self):
         def timing(rows):
             for index, row in enumerate(rows):

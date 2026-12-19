@@ -90,6 +90,29 @@ def _closing_cash_comparison(baseline, forecast):
     }
 
 
+def _reserve_gap_comparison(baseline, forecast):
+    """Compare exact period-end gaps, including changes below the worst gap."""
+    changes, unknown = [], []
+    for original, stressed in zip(baseline["periods"], forecast["periods"], strict=True):
+        period = original["period"]
+        before, after = original["cash_above_reserve"], stressed["cash_above_reserve"]
+        if before is None or after is None:
+            unknown.append(period)
+            continue
+        previous, current = max(Decimal(0), -before), max(Decimal(0), -after)
+        if previous == current:
+            continue
+        if previous == 0:
+            change = "new"
+        elif current == 0:
+            change = "cleared"
+        else:
+            change = "larger" if current > previous else "smaller"
+        changes.append({"period": period, "change": change, "baseline_gap": previous, "scenario_gap": current})
+    return {"periods_compared": len(baseline["periods"]) - len(unknown),
+            "unknown_periods": unknown, "changes": changes}
+
+
 def compare(raw_input, raw_scenarios):
     data, specification = read_local(raw_input), read_local(raw_scenarios)
     source_hash = hashlib.sha256(data).hexdigest()
@@ -124,6 +147,7 @@ def compare(raw_input, raw_scenarios):
                 "assumptions": scenario,
                 "summary": summary,
                 "closing_cash_comparison": _closing_cash_comparison(baseline, forecast),
+                "reserve_gap_comparison": _reserve_gap_comparison(baseline, forecast),
                 "ending_cash_difference_from_baseline": ending - base_ending if ending is not None and base_ending is not None else None,
                 "receipts_deferred_beyond_horizon": sum(deferred, Decimal(0)) if all(value is not None for value in deferred) else None,
                 "forecast": forecast,
