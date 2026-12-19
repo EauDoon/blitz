@@ -12,6 +12,10 @@ The JSON report includes the original forecast, each scenario's complete period 
 
 A delayed collection can leave ending cash unchanged. If the baseline closes at 2600, 2600 and 2000 and the delayed scenario closes at 2000, 2600 and 2000, both minimum balances are also 2000. The first close still falls 600 below its baseline.
 
+Check `reserve_gap_comparison.changes` for shortfalls that the worst gap alone can hide. For example, a baseline has closing gaps of 50, 0 and 0. A delayed receipt changes the second gap to 10. The first shortfall and the largest gap stay the same, but Period 2 now appears as `new` with a baseline gap of 0 and a scenario gap of 10.
+
+Each row compares the two closing shortfalls in the same period. A gap that reaches zero is `cleared`. A gap on both sides can become `larger` or `smaller`. Unchanged gaps are omitted. `unknown_periods` lists periods where either exact gap is missing, even if a negative closing balance proves a breach. Never add gaps across periods to estimate funding needs.
+
 Read each scenario's `closing_cash_comparison`. It compares closes in the same period. `largest_observed_drop` is the largest positive baseline minus scenario difference. `first_peak_period` identifies the earliest tie and `first_return_to_baseline` gives the first later observed close at or above that period's baseline. A return can be temporary. A null return means none was observed after the peak. This difference measures the impact of the scenario, independent of the reserve floor.
 
 Check `periods_compared` and `unknown_periods` first. An unknown close on either side excludes that period, so the observed drop may understate the full impact. With no comparable periods the drop is null. With comparable periods but no observed drop it is zero. Neither case has a peak or return date.
