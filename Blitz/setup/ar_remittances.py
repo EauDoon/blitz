@@ -227,8 +227,10 @@ def review(scope, cutoff, ident, after, limit, groups=False):
     from ar_group_views import indexes as all_indexes, explain as explain_group
     require(1 <= limit <= 100, "limit must be 1–100")
     require(ident is None or after is None, "use an item or an after cursor")
-    index = all_indexes(scope)
     collection = "remittance_groups" if groups else "remittances"
+    require(after is None or after in scope[collection],
+            "unknown cursor for this advice list and cutoff; restart without --after")
+    index = all_indexes(scope)
     if ident is not None:
         lines = [get(scope, collection, ident)]
         more = False
