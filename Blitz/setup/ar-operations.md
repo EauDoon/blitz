@@ -4,6 +4,8 @@ The existing `company.py receivables` command calculates balances from a supplie
 
 ## Start with a synthetic cycle
 
+Keep the journal and its backups in dedicated directories. For example, create a company draft in `practice/plan` and a journal in `practice/books`. The draft initializer refuses to add a directory inside a journal because the extra entry would prevent the journal from reopening.
+
 From a checkout of `main` on Windows or Linux, choose a new local directory outside the kit. The parent directory must already exist. The examples use Python 3.12+ and the standard library.
 
 ```sh
@@ -76,6 +78,8 @@ python -B Blitz/setup/company.py ar report "$practice" --as-of 2026-04-10
 On April 9 the two identified receipts already exist. Staging leaves USD 80 open and USD 25 unapplied. The first line identifies invoice I-102 and USD 10 of unapplied cash on R-101. The second identifies two invoices and USD 15 on R-102; the operator records the supplied 8/7 split. The third remains deferred for missing evidence. After acceptance USD open is 55, unapplied USD cash is zero, and EUR open is still 90.
 
 Use the [advice fixture](../examples/company/remittance-advice.json) for the exact input schema. A file contains 1 to 500 lines. The source and reference together identify one source record across imports, and the CLI computes its file digest. One receipt may support one advice line. Eligible receipts match the original customer, currency, receipt date, and *face amount*. Each suggestion explains its basis. Multiple matching receipts, duplicate advice descriptions or ambiguous invoice balances require a human decision. Without explicit invoice references only one undisputed invoice with exactly the remaining open amount can be suggested. The operator can inspect 1 to 100 lines per page with `--limit` and continue after the returned `next_after` cursor using `--after`. Amount and currency matches alone never post allocations.
+
+To resume a review, keep the same list and cutoff. A cursor must name an entry visible in that list on that date. A typo, an ID from the other list or a later entry returns an error. Omit `--after` to restart at the first page. A valid cursor at the end of the list returns an empty page.
 
 Review events use `type: qualify-remittance`, a date, a line ID, an action and a reason. See the [review fixture](../examples/company/remittance-decisions.json). When applying a decision, use the revision from the review result. The receipt must already be booked with its original effective date. Review unmatched historical cash outside the workspace if recording it would violate the existing chronological or closed-period rules.
 

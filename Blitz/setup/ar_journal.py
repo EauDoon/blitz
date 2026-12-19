@@ -122,14 +122,19 @@ def save(path, raw):
         os.fsync(stream.fileno())
 
 
-def publish_copy(target, entries):
-    out = destination(target, KIT)
+def require_outside_workspace(out):
+    """A new subdirectory would prevent replay of the containing journal."""
     for ancestor in out.parents:
         marker = ancestor / "format"
         # Only read files with the exact marker length; unrelated files named format
         # and device paths do not make a parent a workspace.
         if not marker.is_symlink() and marker.is_file() and marker.stat().st_size == len(FORMAT):
             require(read_local(marker) != FORMAT.encode(), "destination inside an existing AR workspace")
+
+
+def publish_copy(target, entries):
+    out = destination(target, KIT)
+    require_outside_workspace(out)
     with tempfile.TemporaryDirectory(prefix=".blitz-ar-", dir=out.parent) as temp:
         stage = Path(temp) / "ready"
         stage.mkdir(mode=0o700)

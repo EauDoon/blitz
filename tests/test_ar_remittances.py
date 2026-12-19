@@ -44,6 +44,26 @@ class RemittanceWorkflow(unittest.TestCase):
     def balances(self, when="2026-04-11"):
         return self.call("report", self.w, "--as-of", when)["by_currency"]
 
+    def test_continue_only_after_visible_advice_in_the_selected_list(self):
+        self.book("intake", ADVICE, 1)
+        self.book("intake", GROUP, 2)
+        before = self.balances()
+        for when, flags in [
+            ("2026-04-09", ["--after", "ADV-999"]),
+            ("2026-04-09", ["--groups", "--after", "ADV-101"]),
+            ("2026-04-09", ["--after", "GROUP-75"]),
+            ("2026-04-08", ["--after", "ADV-101"]),
+            ("2026-04-08", ["--groups", "--after", "GROUP-75"]),
+        ]:
+            with self.subTest(when=when, flags=flags):
+                error = self.call("remittances", self.w, "--as-of", when, *flags, good=False)
+                self.assertIn("cursor", error["errors"][0])
+        first = self.review("2026-04-09", "--limit", "1")
+        rest = self.review("2026-04-09", "--after", first["next_after"])
+        self.assertEqual([line["id"] for line in rest["lines"]], ["ADV-102", "ADV-201"])
+        self.assertEqual(self.review("2026-04-09", "--groups", "--after", "GROUP-75")["groups"], [])
+        self.assertEqual(self.balances(), before)
+
     def test_fixture_intake_evidence_explanation_and_decisions(self):
         before = self.balances()
         receipt = self.book("intake", ADVICE, 1)
