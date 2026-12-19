@@ -87,9 +87,12 @@ def destination(raw, kit):
 
 
 def initialize(raw_out, name, owner):
+    from ar_journal import require_outside_workspace
+
     name, owner = valid_label(name, "name"), valid_label(owner, "owner")
     kit = guard_local_path(KIT)
     out = destination(raw_out, kit)
+    require_outside_workspace(out)
     sources = {p: read_local(kit / "templates" / p)
                for p in ("company-brief.md", "company-cash.csv")}
     # A stale/incompatible cash template cannot silently become the new interface.
@@ -193,7 +196,7 @@ def initialize(raw_out, name, owner):
                 stream.flush()
                 os.fsync(stream.fileno())
             require(path.read_bytes() == data, "saved byte mismatch:" + name)
-        destination(out, kit)
+        require_outside_workspace(destination(out, kit))
         publish_directory(stage, out)
         published = True
     except BaseException as exc:

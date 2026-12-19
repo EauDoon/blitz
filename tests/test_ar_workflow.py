@@ -42,6 +42,27 @@ class ARWorkflow(unittest.TestCase):
     def view(self, date):
         return self.call("report", self.folder, "--as-of", date)
 
+    def test_company_drafts_leave_journal_and_backup_readable(self):
+        self.post(SCENARIO)
+        before = self.view("2026-04-06")
+        backup = self.root / "backup"
+        self.call("backup", self.folder, backup, "--expect-head", before["head"])
+
+        def draft(path):
+            return subprocess.run(CLI[:-1] + ["init", "--out", str(path), "--name", "Example",
+                                              "--owner", "Practice lead"],
+                                  capture_output=True, text=True, timeout=10)
+
+        for books in (self.folder, backup):
+            with self.subTest(books=books.name):
+                result = draft(books / "plan")
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn("existing AR workspace", json.loads(result.stdout)["errors"][0])
+                self.assertFalse((books / "plan").exists())
+                self.assertEqual(self.call("report", books, "--as-of", "2026-04-06"), before)
+        self.assertEqual(draft(self.root / "plan").returncode, 0)
+        self.assertEqual(self.view("2026-04-06"), before)
+
     def test_overdue_balance_outside_a_later_promise_is_visible_until_assigned(self):
         self.post([dict(SCENARIO[0], amount="100.000001"),
                    dict(SCENARIO[8], date="2026-04-02", amount="40"),

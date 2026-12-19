@@ -976,9 +976,9 @@
     },
     {
       "path": "setup/ar-operations.md",
-      "bytes": 18885,
-      "sha256": "07c930f3d0122a541eb0c8f74c4c1456b66ea6bef3b4283124c1ed59aebe834b",
-      "characters": 18881
+      "bytes": 19457,
+      "sha256": "0fc01491b0a7ac7c3c9391ab68ef7895c67798343221e43df803bce2f6164f27",
+      "characters": 19453
     },
     {
       "path": "setup/ar-payouts.md",
@@ -1072,9 +1072,9 @@
     },
     {
       "path": "setup/ar_journal.py",
-      "bytes": 9687,
-      "sha256": "97be502d472930aab4f66892462740b6d6880a55c99bb1d35505fd97251595a9",
-      "characters": 9687
+      "bytes": 9837,
+      "sha256": "32d30c2dc3e3d3b8220630f1dffa7b94277ee7c92dcce9009bf084112a3b3995",
+      "characters": 9837
     },
     {
       "path": "setup/ar_open_items.py",
@@ -1090,9 +1090,9 @@
     },
     {
       "path": "setup/ar_remittances.py",
-      "bytes": 12375,
-      "sha256": "e786c0329381c5c900d2f0ef891d7de1f70ea3482f150991c239e536ad23ed65",
-      "characters": 12367
+      "bytes": 12519,
+      "sha256": "e328650642064634143695da33a45b836488533240756e65573738e0721b3497",
+      "characters": 12511
     },
     {
       "path": "setup/ar_statement_csv.py",
@@ -1162,9 +1162,9 @@
     },
     {
       "path": "setup/company.py",
-      "bytes": 24398,
-      "sha256": "d5658dbaea4815109332021dfc5604c3ac9a863b4a7ddd2670184550c4259bf8",
-      "characters": 24398
+      "bytes": 24514,
+      "sha256": "12e904847a5e41164f51006b3cef6832565fd3ddf25bfc92facb2c7abcf22153",
+      "characters": 24514
     },
     {
       "path": "setup/delivery-capacity.md",
