@@ -44,6 +44,10 @@ Read `deadline_capacity` by resource and due period. Each row compares cumulativ
 
 ## Can the work fit after the earliest handoff?
 
+Check `handoff_shortfalls` for tasks that cannot fit together even though the cumulative hours look sufficient. Suppose two tasks both depend on a Week 1 delivery and are due in Week 2. One needs two maker hours and the other needs one. With only two hours available in Week 2, they are short by one hour even if Week 1 has spare time.
+
+Each row names the resource, inclusive window and tasks that must fit inside it even under optimistic handoffs. For each resource and deadline, the report shows the largest proven shared gap involving a newly due task, preferring the shorter window on a tie. Tasks that cannot even start by their deadline are handled separately below. Unknown availability prevents a conclusion for that window. Unknown effort still requires positive time, so a known gap of zero with an unknown requirement means there is no room for that work. Windows may overlap. Never sum their gaps or assume an empty list proves feasibility.
+
 Each work item's `earliest_possible_completion` is an optimistic lower bound independent of the allocations. It gives the item all of each required resource starting one period after its last predecessor could finish. A null result puts completion beyond this horizon. Unknown availability could cover all remaining work, and unknown effort could fit any positive capacity. Other items can compete for those same hours, so a false `deadline_impossible` leaves feasibility open.
 
 For example, raise Week 1 analyst availability to 12 hours and remove the draft allocations. The 19 analyst hours fit the 20 available through Week 2. Discovery still takes at least one period. Delivery cannot use those first-week hours, so even with the whole of Week 2 to itself it needs Week 3. Its `deadline_impossible` is true.
