@@ -196,6 +196,59 @@ def _deadline_capacity(periods, resources, work):
     return rows
 
 
+def _handoff_shortfalls(periods, resources, work, positions, optimistic):
+    """Find shared demand forced into a window after a predecessor finishes."""
+    due = {}
+    for identifier, item in work.items():
+        start = 1 + max((optimistic[p] for p in item["depends_on"]), default=-1)
+        end = positions[item["due_period"]]
+        # The prefix check covers unrestricted starts. A task with no
+        # possible period already has its own impossible-deadline flag.
+        if 0 < start <= end:
+            for resource, amount in item["required_hours"].items():
+                due.setdefault((resource, end), []).append((start, identifier, amount))
+
+    rows = []
+    for resource, details in resources.items():
+        by_start = [[] for _ in periods]
+        for end, period in enumerate(periods):
+            added = due.get((resource, end))
+            if not added:
+                continue
+            for start, identifier, amount in added:
+                by_start[start].append((identifier, amount))
+            # Grow the window backwards. All tasks counted here are due by
+            # its end and cannot start before its beginning, even in isolation.
+            available, required, unknown = Decimal(0), Decimal(0), 0
+            identifiers, best = [], None
+            latest_new_start = max(start for start, _, _ in added)
+            for start in range(end, 0, -1):
+                hours = details["available_hours"][periods[start]]
+                if hours is None:
+                    break
+                available += hours
+                if not by_start[start]:
+                    continue
+                for identifier, amount in by_start[start]:
+                    identifiers.append(identifier)
+                    if amount is None:
+                        unknown += 1
+                    else:
+                        required += amount
+                if len(identifiers) < 2 or start > latest_new_start:
+                    continue
+                gap = required - available
+                if gap > 0 or (gap == 0 and unknown):
+                    if best is None or gap > best["known_hours_over_capacity"]:
+                        best = {"resource": resource, "from_period": periods[start], "through_period": period,
+                                "work_items": sorted(identifiers), "known_required_hours": required,
+                                "unknown_requirements": unknown, "available_hours": available,
+                                "known_hours_over_capacity": gap}
+            if best is not None:
+                rows.append(best)
+    return rows
+
+
 def calculate_plan(plan, input_sha256):
     """Assess parsed data, preserving it and using exact fixed-point hours."""
     periods, resources, work = (plan[key] for key in ("periods", "resources", "work_items"))
@@ -209,6 +262,7 @@ def calculate_plan(plan, input_sha256):
         context.prec = 64
         optimistic = _optimistic_finishes(periods, resources, work, plan["dependency_order"])
         deadlines = _deadline_capacity(periods, resources, work)
+        shortfalls = _handoff_shortfalls(periods, resources, work, positions, optimistic)
         for allocation in plan["allocations"]:
             identifier, r, p, hours = (allocation[k] for k in ("work_item", "resource", "period", "hours"))
             loads[p, r] += hours
@@ -309,7 +363,7 @@ def calculate_plan(plan, input_sha256):
     uncovered = [item["id"] for item in work_results if item["effort_status"] == "uncovered"]
     missed = [item["id"] for item in work_results if item["due_status"] == "missed"]
     dependency_conflicts = [edge for edge in dependencies if edge["status"] == "conflict"]
-    conflicts = bool(bottlenecks or uncovered or missed or dependency_conflicts
+    conflicts = bool(bottlenecks or shortfalls or uncovered or missed or dependency_conflicts
                      or any(item["deadline_impossible"] for item in work_results)
                      or any(row["status"] == "insufficient" for row in deadlines))
     return {
@@ -321,7 +375,7 @@ def calculate_plan(plan, input_sha256):
                     "overloaded_resource_periods": len(bottlenecks), "uncovered_work_items": uncovered,
                     "missed_due_work_items": missed, "dependency_conflicts": len(dependency_conflicts),
                     "unknown_input_count": len(unknowns)},
-        "deadline_capacity": deadlines,
+        "deadline_capacity": deadlines, "handoff_shortfalls": shortfalls,
         "bottlenecks": bottlenecks, "resource_periods": resource_periods,
         "work_items": work_results, "dependencies": dependencies, "unknown_inputs": unknowns,
         "limits": LIMITS,

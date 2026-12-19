@@ -44,6 +44,50 @@ def evaluate(value):
 
 
 class DeliveryCapacityTests(unittest.TestCase):
+    def test_cli_identifies_shared_pressure_after_a_handoff(self):
+        plan = fixture()
+        plan["allocations"] = []
+        plan["resources"][0]["available_hours"]["P1"] = "8"
+        plan["work_items"].append({**plan["work_items"][1], "id": "also", "required_hours": {"maker": "1"}})
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "parallel.json"
+            path.write_text(json.dumps(plan), encoding="utf-8")
+            report = json.loads(subprocess.check_output([
+                sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"), "capacity", str(path)]))
+        self.assertFalse(any(row["deadline_impossible"] for row in report["work_items"]))
+        self.assertTrue(all(row["status"] == "within_total_hours" for row in report["deadline_capacity"]))
+        self.assertEqual(report["handoff_shortfalls"], [{
+            "resource": "maker", "from_period": "P2", "through_period": "P2",
+            "work_items": ["also", "next"], "known_required_hours": "3", "unknown_requirements": 0,
+            "available_hours": "2", "known_hours_over_capacity": "1"}])
+        plan["work_items"].reverse()
+        hours = plan["resources"][0]["available_hours"]
+        for amount in ("3", None):
+            hours["P2"] = amount
+            self.assertEqual(evaluate(plan)["handoff_shortfalls"], [])
+        hours["P2"] = "2.999999"
+        self.assertEqual(evaluate(plan)["handoff_shortfalls"][0]["known_hours_over_capacity"], Decimal("0.000001"))
+
+    def test_handoff_shortfalls_combine_different_starts_and_deadlines(self):
+        plan = fixture()
+        plan["allocations"] = []
+        first, second = plan["work_items"]
+        # P2 and P3 each have two hours. The early job consumes all of P2,
+        # and the final job cannot start until P3. The flexible job needs
+        # positive time somewhere in that same window.
+        plan["work_items"].extend([
+            {**second, "id": "final", "due_period": "P3", "depends_on": ["next"]},
+            {**second, "id": "flexible", "due_period": "P3", "required_hours": {"maker": None}},
+        ])
+        plan["resources"][0]["available_hours"]["P1"] = None
+        report = evaluate(plan)
+        row, = report["handoff_shortfalls"]
+        self.assertEqual((row["from_period"], row["through_period"]), ("P2", "P3"))
+        self.assertEqual(row["work_items"], ["final", "flexible", "next"])
+        self.assertEqual((row["known_hours_over_capacity"], row["unknown_requirements"]), (0, 1))
+        plan["work_items"][-1]["depends_on"] = []
+        self.assertEqual(evaluate(plan)["handoff_shortfalls"], [])
+
     def test_dependency_bound_is_independent_of_draft_and_input_order(self):
         plan = fixture()
         plan["allocations"] = []
