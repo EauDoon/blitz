@@ -83,6 +83,34 @@ class ARWorkflow(unittest.TestCase):
         self.assertEqual(queue("2026-04-05"), [residual, promise])
         self.assertEqual(self.view("2026-04-05")["by_currency"]["USD"]["open"], "100.000001")
 
+    def test_invoice_queue_counts_each_balance_once_and_keeps_all_work(self):
+        receipt = self.post(SCENARIO)
+        args = ("queue", self.folder, "--as-of", "2026-04-04")
+        rows = self.call(*args)["items"]
+        self.assertEqual(len(rows), 5)
+        grouped = self.call(*args, "--by-invoice")
+        self.assertEqual(grouped["by_currency"], {
+            "EUR": {"invoice_count": 1, "case_count": 2, "open": "90"},
+            "USD": {"invoice_count": 2, "case_count": 3, "open": "80"}})
+        self.assertEqual([r["invoice"] for r in grouped["invoices"]], ["I-201", "I-102", "I-101"])
+        for row in grouped["invoices"]:
+            shared = {k: row[k] for k in ("invoice", "customer", "currency", "open")}
+            self.assertTrue(all(shared.keys().isdisjoint(c) for c in row["cases"]))
+            self.assertEqual([{**shared, **case} for case in row["cases"]],
+                             [r for r in rows if r["invoice"] == row["invoice"]])
+        empty = self.call("queue", self.folder, "--as-of", "2026-04-01", "--by-invoice")
+        self.assertEqual((empty["invoices"], empty["by_currency"]), ([], {}))
+        self.assertEqual(self.call("verify", self.folder)["head"], receipt["head"])
+
+    def test_invoice_queue_includes_zero_balance_reconciliation_and_excludes_idle_open(self):
+        self.post([dict(SCENARIO[0], amount="20.000001"), dict(SCENARIO[1], due="2026-05-01"),
+                   SCENARIO[3], dict(SCENARIO[7], invoice="I-101", date="2026-04-02"),
+                   dict(SCENARIO[4], amount="20.000001")])
+        queue = self.call("queue", self.folder, "--as-of", "2026-04-04", "--by-invoice")
+        self.assertEqual(queue["by_currency"]["USD"]["open"], "0")
+        self.assertEqual(len(queue["invoices"]), 1)
+        self.assertEqual(queue["invoices"][0]["cases"][0]["status"], "reconcile_closed_balance")
+
     def test_full_workflow_across_processes_and_close(self):
         first = self.post(SCENARIO[:13])
         self.assertEqual(first["events"], 13)

@@ -87,7 +87,25 @@ def report(scope, cutoff, customer=None):
             "open_invoices": open_invoices, "unapplied": unapplied}
 
 
-def work_queue(scope, cutoff):
+def invoice_queue(items):
+    """Keep the most urgent case first and count each queued balance only once."""
+    invoices = {}
+    totals = {}
+    shared = ("invoice", "customer", "currency", "open")
+    for item in items:
+        ident = item["invoice"]
+        currency = item["currency"]
+        if ident not in invoices:
+            invoices[ident] = {**{key: item[key] for key in shared}, "cases": []}
+            bucket = totals.setdefault(currency, {"invoice_count": 0, "case_count": 0, "open": Decimal(0)})
+            bucket["invoice_count"] += 1
+            bucket["open"] += item["open"]
+        totals[currency]["case_count"] += 1
+        invoices[ident]["cases"].append({k: v for k, v in item.items() if k not in shared})
+    return {"invoices": list(invoices.values()), "by_currency": totals}
+
+
+def work_queue(scope, cutoff, by_invoice=False):
     """Show open disputes, unclosed promises, assigned follow-ups and uncovered arrears."""
     day(cutoff)
     holds = defaultdict(list)
@@ -168,7 +186,8 @@ def work_queue(scope, cutoff):
                 "due_today", "review_outside_promise", "reconcile_closed_balance", "on_hold", "upcoming")
     items.sort(key=lambda row: (priority.index(row["status"]), row["due"], row["invoice"],
                                 row["kind"], row["case"]))
-    return {"result": "complete", "as_of": cutoff, "items": items}
+    view = invoice_queue(items) if by_invoice else {"items": items}
+    return {"result": "complete", "as_of": cutoff, **view}
 
 
 def statement(scope, cutoff, customer):

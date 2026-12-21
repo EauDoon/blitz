@@ -37,6 +37,12 @@ def add_parser(commands):
             selector.add_argument("--group", help="inspect one multi-receipt advice")
             action.add_argument("--after")
             action.add_argument("--limit", type=int, default=50)
+            action.add_argument("--needs-review", action="store_true",
+                                help="list only pending, deferred or correction work before paging")
+            action.add_argument("--expect-head", help="require the journal head from the previous page")
+        if name == "queue":
+            action.add_argument("--by-invoice", action="store_true",
+                                help="group cases and count each queued invoice balance once by currency")
         if name == "statement":
             action.add_argument("--customer", required=True)
     terms = actions.add_parser("terms-history", help="inspect the dated invoice due-date history")
@@ -223,7 +229,9 @@ def run(args):
     if name == "remittances":
         grouped = args.groups or args.group is not None
         ident = args.group if grouped else args.line
-        return {**meta, **review(data["view"], args.as_of, ident, args.after, args.limit, grouped)}
+        require(args.expect_head is None or args.expect_head == data["head"], "trusted head mismatch")
+        return {**meta, **review(data["view"], args.as_of, ident, args.after, args.limit,
+                                grouped, args.needs_review)}
     if name == "queue":
-        return {**meta, **work_queue(data["view"], args.as_of)}
+        return {**meta, **work_queue(data["view"], args.as_of, args.by_invoice)}
     return {**meta, **report(data["view"], args.as_of), "closes": data["view"]["closes"]}
