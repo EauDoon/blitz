@@ -12,6 +12,30 @@ Copy the [example](../examples/company/delivery-plan.json) outside reusable sour
 
 A missing effort estimate can leave a predecessor's completion period unknown. If a known requirement already finishes in or after the dependent task's first period, the dependency still reports a conflict. If all known requirements finish earlier, each resource with unknown effort must still have some allocation before the dependent start. Without it the ordering conflicts. With it the ordering remains unresolved.
 
+## Check a plan in a script
+
+Add `--fail-on-conflict` to distinguish a known conflict from a complete,
+conflict-free report without parsing JSON. The report stays byte-for-byte
+the same. A known conflict returns 3 even if another input is missing.
+Unknown inputs alone return 2, invalid input returns 1 and a complete plan
+within the supplied limits returns 0. The switch assesses the original plan.
+
+## Preview excess hours by period
+
+Add `--trim-preview` to see where excess allocations could be removed
+while keeping each task's earliest planned completion. For each work item
+and resource, the calculation keeps the earliest hours up to the stated
+requirement and lists only the surplus in `trim_preview`. An unknown
+requirement never yields a reduction. Each affected period shows individual
+`reductions`, their total `excess_hours` and `remaining_overload_hours`
+after those reductions. Unknown availability leaves the last value null.
+
+For example, a task needs 10 hours and has 12 booked this week and 4 next
+week. If this week is overloaded by 3 hours, trimming the 2 extra hours
+this week still leaves a 1-hour overload. The 4 hours next week cannot
+offset it. This preview never edits the plan. Verify that the stated
+requirement is current before changing any allocation.
+
 ## Schema version 1
 
 The top-level object requires exactly `schema_version`, `periods`, `resources`, `work_items` and `allocations`. Unknown fields and duplicate JSON keys are errors. Files use UTF-8, at most 2 MiB, and the same guarded local-file reader as the cash command.
@@ -68,4 +92,4 @@ Each conflicting dependency lists all proven `blocking_resources` in the predece
 
 `assessment` is `conflicts_found` whenever there is a known overload, uncovered effort, missed due period or dependency conflict. Otherwise it is `unknown` when inputs are missing, or `within_supplied_limits` when the supplied plan satisfies these checks. This last result is not a readiness gate, acceptance decision or proof of operational feasibility: intraperiod concurrency, indivisible shifts, external dependencies, quality and actual execution remain outside the model. The command checks a plan without optimizing it. The deadline totals and optimistic bounds can rule out a fit before any hours are allocated.
 
-`result` describes input completeness separately from conflicts. Exit **0** means all inputs are known, including when conflicts exist; exit **2** means one or more inputs are unknown; exit **1** means invalid input. Inspect `assessment`, not only the process exit code, before reviewing a commitment. `input_sha256` binds the report to the exact input bytes. Retain the report with the source revision and resolve conflicts in the owner's records; the command never changes them.
+`result` describes input completeness separately from conflicts. By default, exit **0** means all inputs are known, including when conflicts exist; exit **2** means one or more inputs are unknown; exit **1** means invalid input. Inspect `assessment`, not only the process exit code, before reviewing a commitment. `input_sha256` binds the report to the exact input bytes. Retain the report with the source revision and resolve conflicts in the owner's records; the command never changes them.

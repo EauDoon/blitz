@@ -418,6 +418,10 @@ def main(argv=None):
     stress.add_argument("--scenarios", required=True, help="scenario JSON; see cash-scenarios.md")
     capacity = commands.add_parser("capacity", help="assess a supplied delivery resource plan")
     capacity.add_argument("input", help="plan JSON; see delivery-capacity.md")
+    capacity.add_argument("--fail-on-conflict", action="store_true",
+                          help="exit 3 on a known conflict, even with incomplete inputs")
+    capacity.add_argument("--trim-preview", action="store_true",
+                          help="show excess allocations by period and overload after trimming")
     ar = commands.add_parser("receivables", help="reconcile a supplied local invoice ledger by currency")
     ar.add_argument("input", help="ledger JSON; see receivables.md")
     ar.add_argument("--as-of", required=True, help="inclusive YYYY-MM-DD cutoff")
@@ -436,8 +440,10 @@ def main(argv=None):
             from cash_scenarios import compare
             result = compare(args.input, args.scenarios)
         elif args.command == "capacity":
-            from delivery_capacity import assess
+            from delivery_capacity import assess, trim_preview
             result = assess(args.input)
+            if args.trim_preview:
+                result["trim_preview"] = trim_preview(result)
         else:
             result = forecast(args.input)
     except (OSError, ValueError, UnicodeError, csv.Error) as exc:
@@ -447,6 +453,8 @@ def main(argv=None):
         print(json.dumps(result, ensure_ascii=True, indent=2))
         return 1
     print(json.dumps(result, default=decimal_string, ensure_ascii=True, indent=2, allow_nan=False))
+    if args.command == "capacity" and args.fail_on_conflict and result["assessment"] == "conflicts_found":
+        return 3
     return 2 if result["result"] == "incomplete" else 0
 
 
