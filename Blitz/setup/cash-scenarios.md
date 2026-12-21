@@ -8,6 +8,14 @@ python -B Blitz/setup/company.py stress Blitz/examples/company/service-cash.csv 
 
 The JSON report includes the original forecast, each scenario's complete period calculations, ending-cash differences, receipts deferred beyond the horizon, and the largest closing reserve gap. Input files remain unchanged. Nothing is saved, adopted, sent or funded by this command.
 
+### Reconcile two saved CSV forecasts
+
+Run `python -B Blitz/setup/company.py cash revised.csv --compare-to prior.csv` with the same period labels in the same order and the same currency. Both files use the ordinary forecast schema. The report retains the revised forecast and adds `variance` with the prior file digest, its completeness and one row per period.
+
+Each row explains the revised close minus the prior close. The signed `impacts` include the difference between effective opening balances, increases in inflows and decreases in outflows. A 200 reduction in receipts and a 200 reduction in one-off costs show up as -200 and +200 even though the closing change is zero. A later period may carry an earlier difference in its opening balance. Avoid adding consecutive closing changes together.
+
+`margin_change` also accounts for changes in the reserve floor. Missing amounts leave the affected comparisons null. A missing currency prevents all money comparisons for that period. Exit 2 means either forecast is incomplete. Mismatched periods, conflicting currencies or inconsistent opening balances reject the comparison with exit 1.
+
 ### Find a temporary drop
 
 A delayed collection can leave ending cash unchanged. If the baseline closes at 2600, 2600 and 2000 and the delayed scenario closes at 2000, 2600 and 2000, both minimum balances are also 2000. The first close still falls 600 below its baseline.
