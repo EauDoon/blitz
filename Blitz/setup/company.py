@@ -270,10 +270,48 @@ def decimal_string(value):
     raise TypeError("unsupported JSON value")
 
 
-def forecast(raw_input):
+def forecast(raw_input, compare_to=None):
     data = read_local(raw_input)
     rows = parse_rows(data)
-    return calculate_rows(rows, hashlib.sha256(data).hexdigest())
+    result = calculate_rows(rows, hashlib.sha256(data).hexdigest())
+    if compare_to is not None:
+        original = read_local(compare_to)
+        previous = parse_rows(original)
+        prior = calculate_rows(previous, hashlib.sha256(original).hexdigest())
+        result["variance"] = cash_variance(previous, prior, rows, result)
+        if prior["result"] == "incomplete":
+            result["result"] = "incomplete"
+    return result
+
+
+def cash_variance(previous, prior, rows, current):
+    """Explain revised minus prior closes using signed individual cash movements."""
+    require([r["period"] for r in previous] == [r["period"] for r in rows],
+            "comparison requires the same periods in the same order")
+    require(not prior["currency"] or not current["currency"] or prior["currency"] == current["currency"],
+            "comparison requires matching currencies")
+    periods = []
+    with localcontext() as context:
+        context.prec = 64
+        for old, new, before, after in zip(previous, rows, prior["periods"], current["periods"], strict=True):
+            currency = old["currency"] and new["currency"]
+
+            def change(left, right, sign=1):
+                if not currency or left is None or right is None:
+                    return None
+                return (right - left) * sign
+
+            impacts = {"opening_cash": change(before["opening_cash"], after["opening_cash"])}
+            for field in INFLOWS + OUTFLOWS:
+                impacts[field] = change(old[field], new[field], -1 if field in OUTFLOWS else 1)
+            closing = change(before["closing_cash"], after["closing_cash"])
+            if closing is not None:
+                require(sum(impacts.values()) == closing, "closing variance does not reconcile")
+            periods.append({"period": new["period"], "currency": currency, "impacts": impacts,
+                            "closing_change": closing,
+                            "reserve_floor_change": change(old["reserve_floor"], new["reserve_floor"]),
+                            "margin_change": change(before["cash_above_reserve"], after["cash_above_reserve"])})
+    return {"prior_sha256": prior["input_sha256"], "prior_result": prior["result"], "periods": periods}
 
 
 def closing_reserve_shortfalls(periods):
@@ -413,6 +451,7 @@ def main(argv=None):
     init.add_argument("--owner", required=True)
     cash = commands.add_parser("cash", help="calculate a supplied CSV forecast; blank means unknown")
     cash.add_argument("input")
+    cash.add_argument("--compare-to", metavar="PRIOR_CSV", help="explain revised minus prior closes by cash field")
     stress = commands.add_parser("stress", help="compare a forecast with local cash scenarios")
     stress.add_argument("input")
     stress.add_argument("--scenarios", required=True, help="scenario JSON; see cash-scenarios.md")
@@ -425,6 +464,7 @@ def main(argv=None):
     ar = commands.add_parser("receivables", help="reconcile a supplied local invoice ledger by currency")
     ar.add_argument("input", help="ledger JSON; see receivables.md")
     ar.add_argument("--as-of", required=True, help="inclusive YYYY-MM-DD cutoff")
+    ar.add_argument("--aging-since", help="explain overdue movements since an earlier YYYY-MM-DD cutoff")
     from ar_cli import add_parser, run as run_ar
     add_parser(commands)
     args = parser.parse_args(argv)
@@ -435,7 +475,7 @@ def main(argv=None):
             result = initialize(args.out, args.name, args.owner)
         elif args.command == "receivables":
             from receivables import assess
-            result = assess(args.input, args.as_of)
+            result = assess(args.input, args.as_of, args.aging_since)
         elif args.command == "stress":
             from cash_scenarios import compare
             result = compare(args.input, args.scenarios)
@@ -445,7 +485,7 @@ def main(argv=None):
             if args.trim_preview:
                 result["trim_preview"] = trim_preview(result)
         else:
-            result = forecast(args.input)
+            result = forecast(args.input, args.compare_to)
     except (OSError, ValueError, UnicodeError, csv.Error) as exc:
         result = {"result": "error", "errors": [str(exc)]}
         if getattr(exc, "cleanup_warning", None):

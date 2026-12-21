@@ -1132,9 +1132,9 @@
     },
     {
       "path": "setup/cash-scenarios.md",
-      "bytes": 5537,
-      "sha256": "beb16efba17ac90e45b5e5411003bf4615f93dabd76bcd15e0fa05acdbdacb62",
-      "characters": 5537
+      "bytes": 6679,
+      "sha256": "e76c270f5b28d2d82778ea69437fcebd681741823edcae617c006902d1056b26",
+      "characters": 6679
     },
     {
       "path": "setup/cash_scenarios.py",
@@ -1162,9 +1162,9 @@
     },
     {
       "path": "setup/company.py",
-      "bytes": 25068,
-      "sha256": "b0c4e19c3fa1649878d55df85a75f7b9219c52091315f4d4339bb026a09a325c",
-      "characters": 25068
+      "bytes": 27515,
+      "sha256": "ff93aa9eeccb68a9d1451ec45b7f279c6be1dc84ab171ae271f7b56fc12a8ee3",
+      "characters": 27515
     },
     {
       "path": "setup/delivery-capacity.md",
@@ -1240,15 +1240,15 @@
     },
     {
       "path": "setup/receivables.md",
-      "bytes": 2754,
-      "sha256": "0a6ef8792a0e1b603ec13e97eee048ff84e2987c59da385322d720ee54f1e672",
-      "characters": 2754
+      "bytes": 3773,
+      "sha256": "ac35ae5b6c2c757349595dcbb1e6912f5f1f273b912766e714bfe0d66b2cddb3",
+      "characters": 3773
     },
     {
       "path": "setup/receivables.py",
-      "bytes": 9220,
-      "sha256": "a8ebce8f866fca29e1c3e653838f53d973985c2c7ff8adfda12927f9599b9c79",
-      "characters": 9220
+      "bytes": 11932,
+      "sha256": "9663e9ab6b7210b9b4bb855e129951148a704571c69cf9f551a37ccdb4be5c87",
+      "characters": 11932
     },
     {
       "path": "setup/release-guide.md",

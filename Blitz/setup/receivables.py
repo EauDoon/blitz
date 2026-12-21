@@ -76,8 +76,52 @@ def _review_unapplied(unapplied, open_items, invoices):
                    match_status="unique" if unique else "ambiguous" if count else "none")
 
 
-def reconcile(data, cutoff):
+def aging_movement(invoices, allocations, paid, credited, currencies, since, as_of):
+    """Bridge overdue balances between two inclusive views of the same ledger."""
+    cash, credit = defaultdict(Decimal), defaultdict(Decimal)
+    start_date = since.isoformat()
+    for row in allocations:
+        if row["date"] > start_date:
+            target = cash if row["kind"] == "payment" else credit
+            target[row["invoice"]] += row["amount"]
+    movements = []
+    fields = ("opening_overdue", "cash_on_opening_overdue", "credit_on_opening_overdue",
+              "newly_overdue", "closing_overdue")
+    totals = {key: dict.fromkeys(fields, Decimal(0)) for key in sorted(currencies)}
+    for ident, (invoice, issued, due, face) in sorted(invoices.items()):
+        if issued > as_of:
+            continue
+        currency = invoice["currency"]
+        bucket = totals[currency]
+        closing = face - paid[ident] - credited[ident]
+        opening = closing + cash[ident] + credit[ident] if issued <= since else Decimal(0)
+        if not opening and not closing:
+            continue
+        if due < since:
+            bucket["opening_overdue"] += opening
+            bucket["cash_on_opening_overdue"] += cash[ident]
+            bucket["credit_on_opening_overdue"] += credit[ident]
+        elif due < as_of:
+            bucket["newly_overdue"] += closing
+        if due < as_of:
+            bucket["closing_overdue"] += closing
+        start = age_bucket((since - due).days) if opening else "not_issued"
+        end = age_bucket((as_of - due).days) if closing else "closed"
+        if start != end or opening != closing:
+            movements.append({"invoice": ident, "currency": currency, "from_bucket": start,
+                              "to_bucket": end, "opening": opening, "closing": closing,
+                              "cash_applied": cash[ident], "credit_applied": credit[ident]})
+    for currency, row in totals.items():
+        require(row["closing_overdue"] == currencies[currency]["overdue"], "overdue total does not reconcile")
+        require(row["opening_overdue"] - row["cash_on_opening_overdue"] - row["credit_on_opening_overdue"]
+                + row["newly_overdue"] == row["closing_overdue"], "overdue movement does not reconcile")
+    return {"since": start_date, "by_currency": totals, "movements": movements}
+
+
+def reconcile(data, cutoff, aging_since=None):
     as_of = day(cutoff)
+    since = day(aging_since) if aging_since is not None else None
+    require(since is None or since < as_of, "aging-since must be earlier than as-of")
     try:
         source = json.loads(data.decode("utf-8-sig"), object_pairs_hook=unique)
     except RecursionError as exc:
@@ -162,14 +206,17 @@ def reconcile(data, cutoff):
         require(c["invoiced"] == c["open"]+c["cash_applied"]+c["credit_applied"], "invoice cross-foot failed")
         require(c["cash_received"] == c["cash_applied"]+c["unapplied_cash"], "payment cross-foot failed")
         require(c["credit_notes"] == c["credit_applied"]+c["unapplied_credit"], "credit cross-foot failed")
-    return {"format":"blitz-receivables.v1","result":"complete","as_of":cutoff,"input_sha256":sha256(data).hexdigest(),
+    result = {"format":"blitz-receivables.v1","result":"complete","as_of":cutoff,"input_sha256":sha256(data).hexdigest(),
             "by_currency":dict(sorted(currencies.items())),"age_buckets":{c:aged[c] for c in sorted(currencies)},
             "customer_exposure":{c:[{"customer":k,"open":v} for k,v in sorted(exposures[c].items(),key=lambda kv:(-kv[1],kv[0]))] for c in sorted(currencies)},
             "open_invoices":open_items,"overdue_review_queue":sorted([r for r in open_items if r["days_past_due"]],key=lambda r:(r["currency"],-r["days_past_due"],-r["open"],r["invoice"])),
             "due_within_30_days":sorted(schedule,key=lambda r:(r["due"],r["currency"],r["invoice"])), "unapplied":unapplied,"allocation_history":reconciliation,
             "excluded_after_cutoff":{"invoices":sum(v[1]>as_of for v in invoices.values()),"settlements":sum(s[0]>as_of for s in settlements)},
             "limits":"Supplied unverified records only. Open invoices are neither cash nor collection predictions. Exact matches are review candidates only. Unapplied balances are not silently netted. No FX, fees, tax, write-off, refund, reversal, collection message, or external posting."}
+    if since is not None:
+        result["aging_movement"] = aging_movement(invoices, reconciliation, paid, credited, currencies, since, as_of)
+    return result
 
 
-def assess(path, cutoff):
-    return reconcile(read_local(path), cutoff)
+def assess(path, cutoff, aging_since=None):
+    return reconcile(read_local(path), cutoff, aging_since)
