@@ -382,6 +382,35 @@ def calculate_plan(plan, input_sha256):
     }
 
 
+def trim_preview(report):
+    """Keep the earliest required hours for each work item and resource."""
+    remaining = {(item["id"], row["resource"]): row["required_hours"]
+                 for item in report["work_items"] for row in item["effort"]}
+    rows = []
+    # resource_periods follows the plan's chronology, regardless of allocation order.
+    with localcontext() as context:
+        context.prec = 64
+        for period in report["resource_periods"]:
+            reductions = []
+            for allocation in period["work_items"]:
+                key = (allocation["work_item"], period["resource"])
+                if remaining[key] is None:
+                    continue
+                kept = min(remaining[key], allocation["hours"])
+                remaining[key] -= kept
+                excess = allocation["hours"] - kept
+                if excess:
+                    reductions.append({"work_item": key[0], "hours": excess.normalize()})
+            if reductions:
+                total = sum(row["hours"] for row in reductions)
+                overload = period["overload_hours"]
+                rows.append({"resource": period["resource"], "period": period["period"],
+                             "excess_hours": total.normalize(), "reductions": reductions,
+                             "remaining_overload_hours": (max(Decimal(0), overload - total).normalize()
+                                                          if overload is not None else None)})
+    return rows
+
+
 def assess(raw_input):
     data = read_local(raw_input)
     return calculate_plan(parse_plan(data), hashlib.sha256(data).hexdigest())

@@ -401,6 +401,59 @@ class DeliveryCapacityTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 evaluate(plan)
 
+    def capacity_cli(self, value, *options):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "plan.json"
+            data = json.dumps(value).encode()
+            path.write_bytes(data)
+            run = subprocess.run([sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"),
+                                  "capacity", str(path), *options], capture_output=True)
+            self.assertEqual(path.read_bytes(), data)
+            self.assertEqual(run.stderr, b"")
+            return run.returncode, run.stdout
+
+    def test_conflict_exit_code_preserves_report_and_default_status(self):
+        for missing, conflict in ((False, False), (False, True), (True, False), (True, True)):
+            plan = fixture()
+            if missing:
+                plan["resources"][1]["available_hours"]["P3"] = None
+            if conflict:
+                plan["resources"][0]["available_hours"]["P2"] = "1"
+            code, output = self.capacity_cli(plan)
+            self.assertEqual(code, 2 if missing else 0)
+            self.assertEqual(self.capacity_cli(plan, "--fail-on-conflict"), (3 if conflict else code, output))
+        self.assertEqual(self.capacity_cli({}, "--fail-on-conflict"), self.capacity_cli({}))
+
+    def test_trim_preview_preserves_completion_and_does_not_borrow_future_excess(self):
+        plan = fixture()
+        plan["allocations"][-1]["hours"] = "2.000001"
+        plan["allocations"].insert(0, {**plan["allocations"][-1], "period": "P3", "hours": "4"})
+        plan["resources"][0]["available_hours"]["P2"] = "1"
+        plan["resources"][0]["available_hours"]["P3"] = None
+        default = json.loads(self.capacity_cli(plan)[1])
+        code, raw = self.capacity_cli(plan, "--trim-preview", "--fail-on-conflict")
+        self.assertEqual(code, 3)
+        result = json.loads(raw)
+        rows = result.pop("trim_preview")
+        self.assertEqual(default, result)
+        self.assertEqual(rows, [
+            {"resource": "maker", "period": "P2", "excess_hours": "0.000001",
+             "remaining_overload_hours": "1", "reductions": [{"work_item": "next", "hours": "0.000001"}]},
+            {"resource": "maker", "period": "P3", "excess_hours": "4",
+             "remaining_overload_hours": None, "reductions": [{"work_item": "next", "hours": "4"}]}])
+        plan["work_items"][1]["required_hours"]["maker"] = None
+        self.assertEqual(json.loads(self.capacity_cli(plan, "--trim-preview")[1])["trim_preview"], [])
+
+    def test_trim_preview_aggregates_only_hours_beyond_each_requirement(self):
+        plan = fixture()
+        plan["allocations"][0]["hours"] = "3"
+        plan["allocations"].append({**plan["allocations"][0], "work_item": "other", "hours": "2"})
+        plan["work_items"].append({**plan["work_items"][0], "id": "other", "required_hours": {"maker": "1"}})
+        preview = json.loads(self.capacity_cli(plan, "--trim-preview")[1])["trim_preview"]
+        self.assertEqual(len(preview), 1)
+        self.assertEqual(preview[0]["remaining_overload_hours"], "1")
+        self.assertEqual(preview[0]["reductions"], [{"work_item": key, "hours": "1"} for key in ("first", "other")])
+
     def test_file_hash_read_only_cli_and_exit_contract(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "plan.json"
