@@ -64,6 +64,48 @@ class RemittanceWorkflow(unittest.TestCase):
         self.assertEqual(self.review("2026-04-09", "--groups", "--after", "GROUP-75")["groups"], [])
         self.assertEqual(self.balances(), before)
 
+    def test_needs_review_filters_before_paging_and_restores_unresolved_reversals(self):
+        self.book("intake", ADVICE, 1)
+        receipt = self.book("post", DECISIONS, 2)
+        args = ("remittances", self.w, "--as-of", "2026-04-10", "--needs-review")
+        filtered = self.call(*args, "--limit", 1, "--expect-head", receipt["head"])
+        self.assertEqual((filtered["review_count"], filtered["next_after"]), (1, None))
+        self.assertEqual(filtered["lines"], self.review()["lines"][2:])
+        self.assertNotIn("review_count", self.review())
+        for flags in [("--line", "ADV-201"), ("--after", "ADV-101")]:
+            self.call(*args, *flags, good=False)
+        self.book("post", [dict(SCENARIO[13], date="2026-04-11", application="A-101")], 3)
+        self.call(*args, "--expect-head", receipt["head"], good=False)
+        self.assertEqual(self.call(*args)["lines"], filtered["lines"])
+        first = self.review("2026-04-11", "--needs-review", "--limit", 1)
+        self.assertEqual((first["review_count"], first["next_after"]), (2, "ADV-101"))
+        self.assertEqual(first["lines"][0]["unresolved_reversals"], ["A-101"])
+        second = self.review("2026-04-11", "--needs-review", "--after", "ADV-101")
+        self.assertEqual((second["review_count"], second["next_after"]), (2, None))
+        self.assertEqual(second["lines"], filtered["lines"])
+        self.assertEqual(self.review("2026-04-11", "--needs-review", "--after", "ADV-201")["lines"], [])
+        self.assertEqual(self.call("verify", self.w)["head"], first["head"])
+
+    def test_mixed_closed_group_only_reopens_for_unreviewed_correction(self):
+        self.book("intake", GROUP, 1)
+        _, event = GROUP_DECISIONS
+        first = event["decisions"][0]
+        dismiss = {"member": "second", "action": "dismiss", "reason": "Outside the fixture"}
+        self.book("post", [dict(event, decisions=[first, dismiss])], 2)
+        options = ("--groups", "--needs-review")
+        self.assertEqual(self.review("2026-04-09", *options)["review_count"], 1)
+        self.assertEqual(self.grouped()["status"], "partially_accepted")
+        self.assertEqual(self.review("2026-04-10", *options)["groups"], [])
+        self.book("post", [dict(SCENARIO[13], date="2026-04-11", application="A-101")], 3)
+        result = self.review("2026-04-11", *options)
+        self.assertEqual(result["groups"], [self.grouped()])
+        self.assertEqual(result["groups"][0]["status"], "needs_correction")
+        self.assertEqual(result["groups"][0]["members"][1]["status"], "dismissed")
+        correction = dict(first, action="correct",
+                          allocations=[{"id": "restored", "invoice": "I-101", "amount": "20"}])
+        self.book("post", [dict(event, date="2026-04-12", decisions=[correction])], 4)
+        self.assertEqual(self.review("2026-04-12", *options)["review_count"], 0)
+
     def test_fixture_intake_evidence_explanation_and_decisions(self):
         before = self.balances()
         receipt = self.book("intake", ADVICE, 1)

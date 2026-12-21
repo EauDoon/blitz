@@ -4,6 +4,7 @@ from decimal import Decimal
 import re
 
 from ar_events import apply_receipt, get, label, register
+from ar_group_views import REVIEWABLE
 from company import valid_label
 from receivables import amount, day, fields
 from verify_archive import require
@@ -204,7 +205,7 @@ def explain(scope, line, receipts, invoices, advice_counts, overcommitted):
                                     "invoices", "input_sha256", "settlement", "applications")}
     result.update(status=status, last_action=line["actions"][-1] if line["actions"] else None)
     if status == "accepted":
-        pending = sorted(set(reversed_ids(scope, line)) - set(line.get("reviewed_reversals", [])))
+        pending = sorted(unreviewed_reversals(scope, line))
         result.update(reason="review_reversed_applications" if pending else "explicitly_accepted",
                       unresolved_reversals=pending)
         return result
@@ -223,20 +224,42 @@ def explain(scope, line, receipts, invoices, advice_counts, overcommitted):
     return dict(result, reason=reason, suggestion=targets)
 
 
-def review(scope, cutoff, ident, after, limit, groups=False):
+def unreviewed_reversals(scope, line):
+    return set(reversed_ids(scope, line)) - set(line.get("reviewed_reversals", []))
+
+
+def outstanding(scope, row, groups):
+    # A mixed group can have accepted and dismissed members with no open work.
+    lines = row["members"].values() if groups else (row,)
+    for line in lines:
+        if line["status"] in REVIEWABLE:
+            return True
+        if line["status"] == "accepted" and unreviewed_reversals(scope, line):
+            return True
+    return False
+
+
+def review(scope, cutoff, ident, after, limit, groups=False, needs_review=False):
     from ar_group_views import indexes as all_indexes, explain as explain_group
     require(1 <= limit <= 100, "limit must be 1–100")
     require(ident is None or after is None, "use an item or an after cursor")
     collection = "remittance_groups" if groups else "remittances"
-    require(after is None or after in scope[collection],
+    require(not needs_review or ident is None, "--needs-review applies to lists only")
+    visible = scope[collection]
+    meta = {}
+    if needs_review:
+        visible = {key: row for key, row in visible.items() if outstanding(scope, row, groups)}
+        meta["review_count"] = len(visible)
+    require(after is None or after in visible,
             "unknown cursor for this advice list and cutoff; restart without --after")
+    # Matching still accounts for all claims, including other pages and advice types.
     index = all_indexes(scope)
     if ident is not None:
         lines = [get(scope, collection, ident)]
         more = False
     else:
-        keys = sorted(i for i in scope[collection] if after is None or i > after)
-        lines = [scope[collection][i] for i in keys[:limit]]
+        keys = sorted(i for i in visible if after is None or i > after)
+        lines = [visible[i] for i in keys[:limit]]
         more = len(keys) > limit
     if groups:
         items = [explain_group(scope, row, index) for row in lines]
@@ -244,4 +267,4 @@ def review(scope, cutoff, ident, after, limit, groups=False):
         items = [explain(scope, row, index["receipts"], index["invoices"], index["advice_counts"],
                          index["overcommitted"]) for row in lines]
     return {"result": "complete", "as_of": cutoff, ("groups" if groups else "lines"): items,
-            "next_after": lines[-1]["id"] if more else None}
+            "next_after": lines[-1]["id"] if more else None, **meta}

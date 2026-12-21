@@ -976,9 +976,9 @@
     },
     {
       "path": "setup/ar-operations.md",
-      "bytes": 19457,
-      "sha256": "0fc01491b0a7ac7c3c9391ab68ef7895c67798343221e43df803bce2f6164f27",
-      "characters": 19453
+      "bytes": 20654,
+      "sha256": "511df0a96e96bb3ab32f30d6e925e60c17903f23b339b4fe72e0e41aeca54fc3",
+      "characters": 20648
     },
     {
       "path": "setup/ar-payouts.md",
@@ -1018,9 +1018,9 @@
     },
     {
       "path": "setup/ar_cli.py",
-      "bytes": 14763,
-      "sha256": "d3ca63454f5ed5928971e18004925742a2bcc53e13a3a4e444f58ad6de6f0af3",
-      "characters": 14763
+      "bytes": 15415,
+      "sha256": "ae4f89a1e9bb8c66c21268bd4ba11e3e7282f1c916cbaad1812a23023624fd03",
+      "characters": 15415
     },
     {
       "path": "setup/ar_close.py",
@@ -1090,9 +1090,9 @@
     },
     {
       "path": "setup/ar_remittances.py",
-      "bytes": 12519,
-      "sha256": "e328650642064634143695da33a45b836488533240756e65573738e0721b3497",
-      "characters": 12511
+      "bytes": 13405,
+      "sha256": "970fa279ca1c791141027de0ab365177905fb928e937a5dcade3030f4214a688",
+      "characters": 13397
     },
     {
       "path": "setup/ar_statement_csv.py",
@@ -1108,9 +1108,9 @@
     },
     {
       "path": "setup/ar_views.py",
-      "bytes": 11669,
-      "sha256": "8fc86d442f23f0aba5db816be4f067ce9af75be912185b01f06f004840dc4714",
-      "characters": 11669
+      "bytes": 12556,
+      "sha256": "59cf03a520aa07b3214f67bfa31a7ad33445eb3fcf24010004e5de0ea698eb09",
+      "characters": 12556
     },
     {
       "path": "setup/ar_vintages.py",
