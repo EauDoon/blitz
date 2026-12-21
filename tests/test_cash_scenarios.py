@@ -41,6 +41,61 @@ class CashScenarioTests(unittest.TestCase):
             writer.writeheader()
             writer.writerows(rows)
 
+    def test_cli_compares_revisions_and_keeps_offsetting_and_carried_changes(self):
+        prior = self.root / "prior.csv"
+        prior.write_bytes(self.source.read_bytes())
+
+        def revise(rows):
+            rows[0].update(cash_receipts="400", one_off_cash_costs="0")
+            rows[1]["fixed_cash_costs"] = "300.000001"
+            rows[2]["reserve_floor"] = "1520"
+        self.edit_rows(revise)
+        original = self.source.read_bytes(), prior.read_bytes()
+        command = [sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"), "cash", str(self.source)]
+        default = json.loads(subprocess.check_output(command))
+        output = json.loads(subprocess.check_output(command + ["--compare-to", str(prior)]))
+        comparison = output.pop("variance")
+        self.assertEqual(output, default)
+        self.assertEqual(comparison["prior_sha256"], hashlib.sha256(original[1]).hexdigest())
+        first, second, third = comparison["periods"]
+        self.assertEqual(first["closing_change"], "0")
+        self.assertEqual(first["impacts"]["cash_receipts"], "-200")
+        self.assertEqual(first["impacts"]["one_off_cash_costs"], "200")
+        self.assertEqual(second["impacts"]["fixed_cash_costs"], "-50.000001")
+        self.assertEqual(third["impacts"]["opening_cash"], "-50.000001")
+        self.assertEqual(third["margin_change"], "-70.000001")
+        self.assertEqual(original, (self.source.read_bytes(), prior.read_bytes()))
+
+    def test_cli_revision_requires_aligned_periods_and_known_units_for_deltas(self):
+        prior = self.root / "prior.csv"
+        original = self.source.read_bytes()
+        command = [sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"), "cash", str(self.source),
+                   "--compare-to", str(prior)]
+        prior.write_bytes(original)
+        for edit in (lambda rows: rows.reverse(), lambda rows: rows.pop(),
+                     lambda rows: [r.update(currency="EUR") for r in rows]):
+            self.source.write_bytes(original)
+            self.edit_rows(edit)
+            result = subprocess.run(command, capture_output=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertNotIn("variance", json.loads(result.stdout))
+        self.source.write_bytes(original)
+        self.edit_rows(lambda rows: rows[0].update(cash_receipts="", fixed_cash_costs="151"))
+        result = subprocess.run(command, capture_output=True)
+        self.assertEqual(result.returncode, 2)
+        rows = json.loads(result.stdout)["variance"]["periods"]
+        self.assertIsNone(rows[0]["impacts"]["cash_receipts"])
+        self.assertEqual(rows[0]["impacts"]["fixed_cash_costs"], "99")
+        self.assertIsNone(rows[-1]["closing_change"])
+        prior.write_bytes(self.source.read_bytes())
+        self.source.write_bytes(original)
+        result = subprocess.run(command, capture_output=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIsNone(json.loads(result.stdout)["variance"]["periods"][0]["closing_change"])
+        self.edit_rows(lambda rows: rows[0].update(currency=""))
+        result = subprocess.run(command, capture_output=True)
+        self.assertIsNone(json.loads(result.stdout)["variance"]["periods"][0]["impacts"]["fixed_cash_costs"])
+
     def test_identity_matches_baseline_and_keeps_rows_immutable(self):
         result = self.run_scenario({"name": "Unchanged"})
         self.assertEqual(result["scenarios"][0]["summary"], result["baseline_summary"])

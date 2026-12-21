@@ -66,6 +66,37 @@ class ReceivablesTest(unittest.TestCase):
     def test_dup_keys_and_nested_input(self):
         with self.assertRaisesRegex(ValueError,"duplicate"):reconcile(b'{"schema_version":1,"schema_version":1}',"2026-01-01")
         with self.assertRaises(ValueError):reconcile(b'['*1500+b']'*1500,"2026-01-01")
+    def test_cli_explains_overdue_changes_by_invoice_and_currency(self):
+        cmd = [sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"), "receivables", str(EXAMPLE),
+               "--as-of", "2026-03-15"]
+        baseline = json.loads(subprocess.check_output(cmd))
+        result = json.loads(subprocess.check_output(cmd + ["--aging-since", "2026-03-01"]))
+        movement = result.pop("aging_movement")
+        self.assertEqual(result, baseline)
+        self.assertEqual(movement["by_currency"]["USD"], {
+            "opening_overdue": "70.00", "cash_on_opening_overdue": "70",
+            "credit_on_opening_overdue": "0", "newly_overdue": "80.00", "closing_overdue": "80.00"})
+        self.assertEqual(movement["by_currency"]["EUR"]["newly_overdue"], "45")
+        self.assertEqual([(r["invoice"], r["from_bucket"], r["to_bucket"]) for r in movement["movements"]],
+                         [("i1", "1_30", "closed"), ("i2", "not_due", "1_30"), ("i3", "not_due", "1_30")])
+        for date in ("2026-03-15", "2026-03-16"):
+            self.assertEqual(subprocess.run(cmd + ["--aging-since", date], capture_output=True).returncode, 1)
+
+    def test_aging_protects_inclusive_cutoffs_and_separates_credits_from_collections(self):
+        data = json.dumps(BASE).encode()
+        rolled = reconcile(data, "2026-03-10", "2026-02-10")["aging_movement"]
+        usd = rolled["by_currency"]["USD"]
+        self.assertEqual(usd["opening_overdue"], Decimal("75.50"))
+        self.assertEqual(usd["cash_on_opening_overdue"], 0)
+        self.assertEqual(usd["credit_on_opening_overdue"], Decimal("5.50"))
+        self.assertEqual(usd["newly_overdue"], 0)
+        self.assertEqual(usd["closing_overdue"], 70)
+        self.assertEqual(rolled["movements"][1]["to_bucket"], "due_today")
+        entered = reconcile(data, "2026-03-15", "2025-12-31")["aging_movement"]
+        self.assertEqual(entered["by_currency"]["USD"]["newly_overdue"], 80)
+        self.assertEqual([r["invoice"] for r in entered["movements"]], ["i2", "i3"])
+        self.assertEqual(entered["movements"][0]["from_bucket"], "not_issued")
+
     def test_cli(self):
         v=subprocess.run([sys.executable,"-B",str(ROOT/"Blitz/setup/company.py"),"receivables",str(EXAMPLE),"--as-of","2026-03-01"],text=True,capture_output=True)
         self.assertEqual(v.returncode,0,v.stderr);self.assertEqual(json.loads(v.stdout)["by_currency"]["USD"]["open"],"150.00")
