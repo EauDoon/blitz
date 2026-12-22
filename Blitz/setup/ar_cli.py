@@ -41,6 +41,9 @@ def add_parser(commands):
                                 help="list only pending, deferred or correction work before paging")
             action.add_argument("--expect-head", help="require the journal head from the previous page")
         if name == "queue":
+            owners = action.add_mutually_exclusive_group()
+            owners.add_argument("--owner", help="show only cases assigned to this exact owner")
+            owners.add_argument("--unassigned", action="store_true", help="show cases with no assigned owner")
             action.add_argument("--by-invoice", action="store_true",
                                 help="group cases and count each queued invoice balance once by currency")
         if name == "statement":
@@ -233,5 +236,6 @@ def run(args):
         return {**meta, **review(data["view"], args.as_of, ident, args.after, args.limit,
                                 grouped, args.needs_review)}
     if name == "queue":
-        return {**meta, **work_queue(data["view"], args.as_of, args.by_invoice)}
+        return {**meta, **work_queue(data["view"], args.as_of, args.by_invoice,
+                                     owner=args.owner, unassigned=args.unassigned)}
     return {**meta, **report(data["view"], args.as_of), "closes": data["view"]["closes"]}

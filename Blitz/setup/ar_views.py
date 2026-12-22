@@ -105,7 +105,7 @@ def invoice_queue(items):
     return {"invoices": list(invoices.values()), "by_currency": totals}
 
 
-def work_queue(scope, cutoff, by_invoice=False):
+def work_queue(scope, cutoff, by_invoice=False, *, owner=None, unassigned=False):
     """Show open disputes, unclosed promises, assigned follow-ups and uncovered arrears."""
     day(cutoff)
     holds = defaultdict(list)
@@ -186,8 +186,17 @@ def work_queue(scope, cutoff, by_invoice=False):
                 "due_today", "review_outside_promise", "reconcile_closed_balance", "on_hold", "upcoming")
     items.sort(key=lambda row: (priority.index(row["status"]), row["due"], row["invoice"],
                                 row["kind"], row["case"]))
+    # Build dispute and assignment context across the full ledger before selecting a handoff.
+    selection = {}
+    if owner is not None:
+        require(owner.strip() and not unassigned, "provide one nonblank queue owner")
+        items = [item for item in items if item["owner"] == owner]
+        selection = {"owner": owner}
+    elif unassigned:
+        items = [item for item in items if item["owner"] is None]
+        selection = {"unassigned": True}
     view = invoice_queue(items) if by_invoice else {"items": items}
-    return {"result": "complete", "as_of": cutoff, **view}
+    return {"result": "complete", "as_of": cutoff, **selection, **view}
 
 
 def statement(scope, cutoff, customer):
