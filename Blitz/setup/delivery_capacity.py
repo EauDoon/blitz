@@ -136,7 +136,7 @@ def parse_plan(data):
             "work_items": parsed_work, "dependency_order": order, "allocations": parsed_allocations}
 
 
-def _optimistic_finishes(periods, resources, work, order):
+def _optimistic_finishes(periods, resources, work, order, floor=None):
     """Lower bounds only. Give each item all capacity after its earliest handoff."""
     finish = {}
     for identifier in order:
@@ -155,7 +155,7 @@ def _optimistic_finishes(periods, resources, work, order):
             else:
                 index = len(periods)
             bounds.append(index)
-        finish[identifier] = max(bounds)
+        finish[identifier] = max(max(bounds), floor.get(identifier, -1) if floor else -1)
     return finish
 
 
@@ -411,6 +411,37 @@ def trim_preview(report):
     return rows
 
 
-def assess(raw_input):
+def delay_preview(plan, report, identifier, period):
+    """Propagate one completion floor without moving any planned allocations."""
+    periods = plan["periods"]
+    require(identifier in plan["work_items"], "unknown work item for delay")
+    require(period in periods, "unknown period for delay")
+    positions = {value: index for index, value in enumerate(periods)}
+    original = {item["id"]: item for item in report["work_items"]}
+    earliest = original[identifier]["earliest_possible_completion"]
+    require(earliest is not None and positions[period] > positions[earliest],
+            "choose a period later than the earliest possible completion")
+    with localcontext() as context:
+        context.prec = 64
+        shifted = _optimistic_finishes(periods, plan["resources"], plan["work_items"],
+                                       plan["dependency_order"], {identifier: positions[period]})
+    affected = []
+    for key in plan["dependency_order"]:
+        item = original[key]
+        bound = shifted[key]
+        after = periods[bound] if bound < len(periods) else None
+        if after != item["earliest_possible_completion"]:
+            affected.append({"work_item": key, "before": item["earliest_possible_completion"],
+                             "after": after, "due_period": item["due_period"],
+                             "newly_impossible": not item["deadline_impossible"] and bound > positions[item["due_period"]]})
+    return {"work_item": identifier, "not_before": period, "affected": affected,
+            "basis": "Optimistic completion bounds only. Null means beyond the supplied periods."}
+
+
+def assess(raw_input, delay=None):
     data = read_local(raw_input)
-    return calculate_plan(parse_plan(data), hashlib.sha256(data).hexdigest())
+    plan = parse_plan(data)
+    report = calculate_plan(plan, hashlib.sha256(data).hexdigest())
+    if delay:
+        report["delay_preview"] = delay_preview(plan, report, *delay)
+    return report

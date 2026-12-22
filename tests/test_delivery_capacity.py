@@ -44,6 +44,24 @@ def evaluate(value):
 
 
 class DeliveryCapacityTests(unittest.TestCase):
+    def test_cli_delay_preview_propagates_without_changing_the_plan(self):
+        plan = fixture()
+        plan["work_items"].append(dict(plan["work_items"][1], id="last", depends_on=["next"], due_period="P3"))
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "plan.json"
+            path.write_text(json.dumps(plan))
+            original = path.read_bytes()
+            cli = [sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"), "capacity", str(path)]
+            report = json.loads(subprocess.check_output(cli + ["--delay", "first", "P2"]))
+            preview = report.pop("delay_preview")
+            self.assertEqual([(r["work_item"], r["before"], r["after"]) for r in preview["affected"]],
+                             [("first", "P1", "P2"), ("next", "P2", "P3"), ("last", "P3", None)])
+            self.assertTrue(all(r["newly_impossible"] for r in preview["affected"]))
+            self.assertEqual(report, json.loads(subprocess.check_output(cli)))
+            for target in (["missing", "P2"], ["first", "P1"], ["first", "P4"]):
+                self.assertEqual(subprocess.run(cli + ["--delay", *target], capture_output=True).returncode, 1)
+            self.assertEqual(path.read_bytes(), original)
+
     def test_cli_identifies_shared_pressure_after_a_handoff(self):
         plan = fixture()
         plan["allocations"] = []

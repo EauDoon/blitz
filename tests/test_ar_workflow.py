@@ -42,6 +42,23 @@ class ARWorkflow(unittest.TestCase):
     def view(self, date):
         return self.call("report", self.folder, "--as-of", date)
 
+    def test_queue_handoff_preserves_other_owners_holds_and_unassigned_amounts(self):
+        batch = copy.deepcopy(SCENARIO[:9])
+        batch[6]["owner"], batch[7]["owner"] = "North", "South"
+        self.post(batch)
+        args = ("queue", self.folder, "--as-of", "2026-04-04")
+        baseline = self.call(*args)
+        result = self.call(*args, "--owner", "South", "--by-invoice")
+        self.assertEqual(result["owner"], "South")
+        self.assertEqual(result["by_currency"], {"EUR": {"case_count": 1, "invoice_count": 1, "open": "90"}})
+        case, = result["invoices"][0]["cases"]
+        self.assertEqual((case["status"], case["blocking_disputes"]), ("on_hold", ["D-201"]))
+        self.assertEqual(self.call(*args, "--owner", "south")["items"], [])
+        self.assertEqual([row["kind"] for row in self.call(*args, "--unassigned")["items"]],
+                         ["invoice", "promise_residual"])
+        self.call(*args, "--owner", " ", good=False)
+        self.assertEqual(self.call(*args), baseline)
+
     def test_company_drafts_leave_journal_and_backup_readable(self):
         self.post(SCENARIO)
         before = self.view("2026-04-06")
