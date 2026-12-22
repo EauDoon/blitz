@@ -976,9 +976,9 @@
     },
     {
       "path": "setup/ar-operations.md",
-      "bytes": 20654,
-      "sha256": "511df0a96e96bb3ab32f30d6e925e60c17903f23b339b4fe72e0e41aeca54fc3",
-      "characters": 20648
+      "bytes": 21046,
+      "sha256": "cfe7407e2c9ed065f37830a3a4aecdda659bd53111699b1aac15d6404530e113",
+      "characters": 21040
     },
     {
       "path": "setup/ar-payouts.md",
@@ -1018,9 +1018,9 @@
     },
     {
       "path": "setup/ar_cli.py",
-      "bytes": 15415,
-      "sha256": "ae4f89a1e9bb8c66c21268bd4ba11e3e7282f1c916cbaad1812a23023624fd03",
-      "characters": 15415
+      "bytes": 15764,
+      "sha256": "d7da42a8854c375bac8b8d3f69d4daaf1bea98f715baf26e728bc3ed46319a3a",
+      "characters": 15764
     },
     {
       "path": "setup/ar_close.py",
@@ -1108,9 +1108,9 @@
     },
     {
       "path": "setup/ar_views.py",
-      "bytes": 12556,
-      "sha256": "59cf03a520aa07b3214f67bfa31a7ad33445eb3fcf24010004e5de0ea698eb09",
-      "characters": 12556
+      "bytes": 13059,
+      "sha256": "d4cf4cfcddde5e77f59cf703f178a071d0625dbbcf8097d085fa9be73739260e",
+      "characters": 13059
     },
     {
       "path": "setup/ar_vintages.py",
@@ -1162,21 +1162,21 @@
     },
     {
       "path": "setup/company.py",
-      "bytes": 27515,
-      "sha256": "ff93aa9eeccb68a9d1451ec45b7f279c6be1dc84ab171ae271f7b56fc12a8ee3",
-      "characters": 27515
+      "bytes": 27705,
+      "sha256": "a4100276917882196cc2a4c71f701568b3e418855469e0f59017a09eee30f5dd",
+      "characters": 27705
     },
     {
       "path": "setup/delivery-capacity.md",
-      "bytes": 12372,
-      "sha256": "aefb1a526d411863684cc9c92eec95f8ececc8006be0b0c3900d4887031ef887",
-      "characters": 12372
+      "bytes": 12990,
+      "sha256": "b3a29729c6e1a3e5a60711fdbba9303ec539afe3c71e47d75d7f14af566aacf2",
+      "characters": 12990
     },
     {
       "path": "setup/delivery_capacity.py",
-      "bytes": 23914,
-      "sha256": "1ed537ad6bca82545d1e97ac3c3438c675f4ba556a075b033ef0b90c50b058e4",
-      "characters": 23914
+      "bytes": 25733,
+      "sha256": "ead71005957ce85e03addfb8c3bb17f7e95f7537f79a108074423a9c3bc7a0c7",
+      "characters": 25733
     },
     {
       "path": "setup/export_item.py",
