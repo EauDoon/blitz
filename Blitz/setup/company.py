@@ -457,6 +457,8 @@ def main(argv=None):
     stress.add_argument("--scenarios", required=True, help="scenario JSON; see cash-scenarios.md")
     capacity = commands.add_parser("capacity", help="assess a supplied delivery resource plan")
     capacity.add_argument("input", help="plan JSON; see delivery-capacity.md")
+    capacity.add_argument("--delay", nargs=2, metavar=("WORK_ITEM", "PERIOD"),
+                          help="preview downstream deadlines if completion cannot precede PERIOD")
     capacity.add_argument("--fail-on-conflict", action="store_true",
                           help="exit 3 on a known conflict, even with incomplete inputs")
     capacity.add_argument("--trim-preview", action="store_true",
@@ -481,7 +483,7 @@ def main(argv=None):
             result = compare(args.input, args.scenarios)
         elif args.command == "capacity":
             from delivery_capacity import assess, trim_preview
-            result = assess(args.input)
+            result = assess(args.input, args.delay)
             if args.trim_preview:
                 result["trim_preview"] = trim_preview(result)
         else:

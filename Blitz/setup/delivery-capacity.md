@@ -12,6 +12,17 @@ Copy the [example](../examples/company/delivery-plan.json) outside reusable sour
 
 A missing effort estimate can leave a predecessor's completion period unknown. If a known requirement already finishes in or after the dependent task's first period, the dependency still reports a conflict. If all known requirements finish earlier, each resource with unknown effort must still have some allocation before the dependent start. Without it the ordering conflicts. With it the ordering remains unresolved.
 
+## Check a delayed handoff
+
+Add `--delay first P2` to a plan where task `first` could finish in P1.
+The preview assumes it cannot finish before P2. A successor that needs
+a full period can now finish no earlier than P3. Read `delay_preview.affected`
+for changed completion bounds and newly impossible deadlines. Null means
+the earliest finish falls outside the supplied periods. The calculation keeps
+the same favorable assumptions for unknown hours and ignores competition.
+It leaves allocations, baseline assessment and exit status unchanged for
+a valid request. Choose a known task and a later period in the plan.
+
 ## Check a plan in a script
 
 Add `--fail-on-conflict` to distinguish a known conflict from a complete,
