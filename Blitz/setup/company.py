@@ -455,8 +455,11 @@ def main(argv=None):
     stress = commands.add_parser("stress", help="compare a forecast with local cash scenarios")
     stress.add_argument("input")
     stress.add_argument("--scenarios", required=True, help="scenario JSON; see cash-scenarios.md")
+    stress.add_argument("--buffer", help="test extra opening cash against every closing reserve floor")
     capacity = commands.add_parser("capacity", help="assess a supplied delivery resource plan")
     capacity.add_argument("input", help="plan JSON; see delivery-capacity.md")
+    capacity.add_argument("--move", action="append", nargs=5, metavar=("WORK_ITEM", "RESOURCE", "FROM", "TO", "HOURS"),
+                          help="preview shifting one allocation between periods")
     capacity.add_argument("--delay", action="append", nargs=2, metavar=("WORK_ITEM", "PERIOD"),
                           help="preview completion floors together, repeat for distinct work items")
     capacity.add_argument("--availability", action="append", nargs=3, metavar=("RESOURCE", "PERIOD", "HOURS"),
@@ -482,10 +485,10 @@ def main(argv=None):
             result = assess(args.input, args.as_of, args.aging_since)
         elif args.command == "stress":
             from cash_scenarios import compare
-            result = compare(args.input, args.scenarios)
+            result = compare(args.input, args.scenarios, args.buffer)
         elif args.command == "capacity":
             from delivery_capacity import assess, trim_preview
-            result = assess(args.input, args.delay, args.availability)
+            result = assess(args.input, args.delay, args.availability, args.move)
             if args.trim_preview:
                 result["trim_preview"] = trim_preview(result)
         else:

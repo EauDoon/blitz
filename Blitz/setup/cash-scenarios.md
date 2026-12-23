@@ -41,3 +41,17 @@ Exit codes match `cash`: 0 for complete calculations (including shortfalls), 2 f
 A negative closing balance is below every permitted reserve floor. With a blank floor, the horizon flag and first observed breach still identify this shortfall. The exact gap remains unknown, the period stays in `unknown_periods`, and the input remains incomplete. A zero or positive close alone cannot establish a breach when the floor is missing.
 
 In both `cash` and each `stress` forecast, `closing_reserve_shortfalls.episodes` groups consecutive closes below the supplied reserve. Each episode identifies its first and last observed periods, the number of closes below reserve and the first period with the largest gap. A close at or above the reserve records recovery. For that transition, `recovery_change` shows the change in closing cash and in the reserve floor since the last close below reserve. For example, if closing cash falls from 100 to 95 while the floor drops from 120 to 90, the reported changes are -5 and -30. The closing margin recovered even though cash fell. An unknown margin interrupts the episode, even when a later period is also below reserve. A shortfall still open at the last close ends with `horizon_end`. The separate `unknown_periods` list identifies gaps in coverage even when there are no observed shortfalls.
+
+## Test an opening cash buffer
+
+Add `--buffer 500` to the example stress command. The `buffer_preview` tests
+the same extra opening cash against each path. The first path has a null
+scenario name and represents the baseline. The greatest closing reserve gap
+across all paths gives the minimum shared buffer. Ties list all binding paths,
+with the first peak period on each. The combined downside example still has
+a gap of 40.8 in Period 3. A buffer of 540.8 covers every supplied close.
+
+Use a nonnegative decimal in the input currency. An incomplete forecast
+leaves overall coverage, minimum buffer and remaining gap unknown. This
+calculation assumes a constant increment throughout the horizon, excludes
+intraperiod cash needs and leaves all forecasts and input files unchanged.

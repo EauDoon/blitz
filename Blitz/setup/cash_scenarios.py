@@ -4,7 +4,7 @@ from decimal import Decimal, localcontext
 import hashlib
 import json
 
-from company import calculate_rows, parse_rows, read_local, valid_label
+from company import calculate_rows, parse_number, parse_rows, read_local, valid_label
 from verify_archive import require
 
 COST_FIELDS = ("variable_cash_costs", "fixed_cash_costs", "one_off_cash_costs")
@@ -113,7 +113,30 @@ def _reserve_gap_comparison(baseline, forecast):
             "unknown_periods": unknown, "changes": changes}
 
 
-def compare(raw_input, raw_scenarios):
+def buffer_preview(report, raw):
+    """Test a single opening increment against each alternative path, including the original."""
+    amount = parse_number(raw, "buffer", "stress")
+    require(amount is not None, "buffer amount is required")
+    paths = [(None, report["baseline"], report["baseline_summary"])]
+    paths.extend((s["assumptions"]["name"], s["forecast"], s["summary"]) for s in report["scenarios"])
+    results = []
+    with localcontext() as context:
+        context.prec = 64
+        for name, forecast, summary in paths:
+            gap = summary["maximum_closing_reserve_gap"]
+            period = next((row["period"] for row in forecast["periods"]
+                           if gap and row["cash_above_reserve"] == -gap), None)
+            results.append({"scenario": name, "required_buffer": gap, "peak_gap_period": period,
+                            "remaining_gap": max(Decimal(0), gap - amount) if gap is not None else None})
+        complete = report["result"] == "complete" and all(row["required_buffer"] is not None for row in results)
+        required = max(row["required_buffer"] for row in results) if complete else None
+        return {"extra_opening_cash": amount, "paths": results, "minimum_shared_buffer": required,
+                "binding_paths": [row for row in results if required and row["required_buffer"] == required],
+                "remaining_gap": max(Decimal(0), required - amount) if complete else None,
+                "covers_all_closing_floors": amount >= required if complete else None}
+
+
+def compare(raw_input, raw_scenarios, buffer=None):
     data, specification = read_local(raw_input), read_local(raw_scenarios)
     source_hash = hashlib.sha256(data).hexdigest()
     rows, scenarios = parse_rows(data), parse_scenarios(specification)
@@ -152,7 +175,7 @@ def compare(raw_input, raw_scenarios):
                 "receipts_deferred_beyond_horizon": sum(deferred, Decimal(0)) if all(value is not None for value in deferred) else None,
                 "forecast": forecast,
             })
-    return {
+    report = {
         "result": "complete" if baseline["result"] == "complete" and all(item["forecast"]["result"] == "complete" for item in results) else "incomplete",
         "schema_version": 1,
         "input_sha256": source_hash,
@@ -169,3 +192,6 @@ def compare(raw_input, raw_scenarios):
             "Input files are read only; no forecast is saved or adopted and no external action occurs.",
         ],
     }
+    if buffer is not None:
+        report["buffer_preview"] = buffer_preview(report, buffer)
+    return report
