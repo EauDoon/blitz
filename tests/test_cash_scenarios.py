@@ -24,6 +24,30 @@ class CashScenarioTests(unittest.TestCase):
         self.source.write_bytes((ROOT / "Blitz/examples/company/service-cash.csv").read_bytes())
         self.spec = self.root / "scenarios.json"
 
+    def test_buffer_tests_one_opening_increment_across_alternative_paths(self):
+        spec = ROOT / "Blitz/examples/company/cash-scenarios.json"
+        cli = [sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"), "stress",
+               str(self.source), "--scenarios", str(spec)]
+        report = json.loads(subprocess.check_output(cli + ["--buffer", "500"]))
+        preview = report.pop("buffer_preview")
+        self.assertEqual(report, json.loads(subprocess.check_output(cli)))
+        self.assertEqual([r["required_buffer"] for r in preview["paths"]], ["0", "184", "0", "540.8"])
+        self.assertEqual(preview["binding_paths"][0]["peak_gap_period"], "Period 3")
+        self.assertEqual(preview["remaining_gap"], "40.8")
+        self.assertFalse(preview["covers_all_closing_floors"])
+        self.assertTrue(compare(self.source, spec, "540.80")["buffer_preview"]["covers_all_closing_floors"])
+        for bad in ("", "-1", "0.0000001", "NaN"):
+            with self.assertRaises(ValueError):
+                compare(self.source, spec, bad)
+
+    def test_missing_reserve_never_becomes_a_guarantee(self):
+        self.edit_rows(lambda rows: rows[1].update(reserve_floor=""))
+        preview = compare(self.source, ROOT / "Blitz/examples/company/cash-scenarios.json", "900")["buffer_preview"]
+        self.assertIsNone(preview["covers_all_closing_floors"])
+        self.assertIsNone(preview["minimum_shared_buffer"])
+        self.assertIsNone(preview["remaining_gap"])
+        self.assertEqual(preview["binding_paths"], [])
+
     def run_scenario(self, scenario):
         self.spec.write_text(json.dumps({"schema_version": 1, "scenarios": [scenario]}))
         before = self.source.read_bytes()

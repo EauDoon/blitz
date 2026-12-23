@@ -44,6 +44,35 @@ def evaluate(value):
 
 
 class DeliveryCapacityTests(unittest.TestCase):
+    def test_move_preserves_effort_and_rejects_conflicting_handoffs(self):
+        path = ROOT / "Blitz/examples/company/delivery-plan.json"
+        before = path.read_bytes()
+        cli = [sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"), "capacity", str(path)]
+        move = ["--move", "support", "analyst", "Week 2", "Week 1", "2"]
+        result = json.loads(subprocess.check_output(cli + move))
+        preview = result.pop("move_preview")
+        self.assertEqual(result, json.loads(subprocess.check_output(cli)))
+        self.assertEqual([r["after_overload"] for r in preview["changes"]], ["0", "1"])
+        self.assertEqual(preview["revised_work"]["effort"][0]["planned_hours"], "3")
+        for args in (move + move, move[:-1] + ["0"], move[:-1] + ["3.000001"],
+                     move[:-2] + ["Week 2", "1"], ["--move", "delivery"] + move[2:]):
+            self.assertEqual(subprocess.run(cli + args, capture_output=True).returncode, 1)
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_move_merges_existing_slot_and_reports_lateness_and_missing_hours(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "plan.json"
+            plan = fixture()
+            plan["resources"][0]["available_hours"]["P3"] = None
+            plan["allocations"][-1]["hours"] = "1.25"
+            plan["allocations"].append({**plan["allocations"][-1], "period": "P3", "hours": "0.75"})
+            path.write_text(json.dumps(plan))
+            preview = assess(path, move=[("next", "maker", "P2", "P3", "1.25")])["move_preview"]
+            self.assertIsNone(preview["changes"][1]["after_overload"])
+            self.assertEqual(preview["revised_work"]["first_planned_period"], "P3")
+            self.assertEqual(preview["revised_work"]["due_status"], "missed")
+            self.assertEqual(preview["revised_work"]["effort"][0]["planned_hours"], Decimal("2"))
+
     def test_multiple_delay_floors_are_order_independent_and_validated(self):
         path = ROOT / "Blitz/examples/company/delivery-plan.json"
         cli = [sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"), "capacity", str(path)]

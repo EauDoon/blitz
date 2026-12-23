@@ -474,13 +474,49 @@ def availability_preview(plan, report, changes):
             "handoff_shortfalls": revised["handoff_shortfalls"]}
 
 
-def assess(raw_input, delay=None, availability=None):
+def move_preview(plan, report, moves):
+    """Reassign hours without changing total effort or breaking a handoff."""
+    require(len(moves) == 1, "supply exactly one allocation move")
+    item, resource, origin, target, raw = moves[0]
+    hours = _hours(raw, "move hours", positive=True)
+    require(target in plan["periods"] and origin != target, "choose a different known destination period")
+    allocations = {(row["work_item"], row["resource"], row["period"]): dict(row) for row in plan["allocations"]}
+    source, destination = (item, resource, origin), (item, resource, target)
+    require(source in allocations and allocations[source]["hours"] >= hours,
+            "move must draw from an existing allocation with enough hours")
+    with localcontext() as context:
+        context.prec = 64
+        allocations[source]["hours"] -= hours
+        if not allocations[source]["hours"]:
+            del allocations[source]
+        slot = allocations.setdefault(destination, {"work_item": item, "resource": resource,
+                                                    "period": target, "hours": Decimal(0)})
+        slot["hours"] += hours
+        require(slot["hours"] < 10**12, "destination hours exceed the allocation limit")
+    require(len(allocations) <= 20000, "move exceeds the allocation count limit")
+    revised = calculate_plan({**plan, "allocations": list(allocations.values())}, report["input_sha256"])
+    for before, after in zip(report["dependencies"], revised["dependencies"], strict=True):
+        if before["status"] != after["status"] and after["status"] in ("conflict", "unknown"):
+            raise ValueError("move disrupts dependency from " + after["predecessor"] + " to " + after["work_item"])
+    changes = [{"period": a["period"], "before_planned": a["planned_hours"], "after_planned": b["planned_hours"],
+                "before_overload": a["overload_hours"], "after_overload": b["overload_hours"]}
+               for a, b in zip(report["resource_periods"], revised["resource_periods"], strict=True)
+               if a["resource"] == resource and a["period"] in (origin, target)]
+    return {"work_item": item, "resource": resource, "from": origin, "to": target, "hours": hours,
+            "changes": changes, "assessment": revised["assessment"], "summary": revised["summary"],
+            "revised_work": next(row for row in revised["work_items"] if row["id"] == item),
+            "dependencies": [row for row in revised["dependencies"] if item in (row["work_item"], row["predecessor"])]}
+
+
+def assess(raw_input, delay=None, availability=None, move=None):
     data = read_local(raw_input)
     plan = parse_plan(data)
     report = calculate_plan(plan, hashlib.sha256(data).hexdigest())
     if delay:
         # Retain the original single-pair Python call.
         report["delay_preview"] = delay_preview(plan, report, [delay] if isinstance(delay[0], str) else delay)
+    if move:
+        report["move_preview"] = move_preview(plan, report, move)
     if availability:
         report["availability_preview"] = availability_preview(plan, report, availability)
     return report
