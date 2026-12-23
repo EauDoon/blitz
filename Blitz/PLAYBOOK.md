@@ -4,7 +4,7 @@ The stage-by-stage method. Source: Blitz Master Plan v0.2, section 6, with the o
 
 ## 0. Ordinary work and selected stage workflows
 
-Start at `ENTRYPOINT.md` and [the operating contract](setup/operating-contract.md). Lean is the default: one owner, one workstream and the requested deliverable. Ordinary work uses that contract directly; it does not enter the setup steps, create a stage card, fill empty records or acquire the deadlines below. Select comprehensive only for a commissioned full pack or concrete dependencies. Record profile/reason in existing file 00 fields when persistence is useful. The four core record names and schemas are unchanged.
+Start at [the operating contract](setup/operating-contract.md). A host without the Blitz router reads `ENTRYPOINT.md` first. Lean is the default: one owner, one workstream and the requested deliverable. Ordinary work uses that contract directly; it does not enter the setup steps, create a stage card, fill empty records or acquire the deadlines below. Select comprehensive only for a commissioned full pack or concrete dependencies. Record profile/reason in existing file 00 fields when persistence is useful. The four core record names and schemas are unchanged.
 
 Sections 1 to 7 describe an explicitly selected project-setup, full-pack or measured-pilot workflow. Use only applicable steps within its commission; hour windows and measurement records require explicit measured-pilot selection. Source, privacy, authority, revision, recovery and acceptance safeguards continue to apply in every profile. A full pack does not itself authorize project settings changes, publication or a new skill installation. Read `profiles/lean.md` or `profiles/comprehensive.md` for the selected scope.
 

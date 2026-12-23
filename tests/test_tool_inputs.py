@@ -61,6 +61,8 @@ class ToolInputTests(unittest.TestCase):
         def implicit(call):
             if any(keyword.arg == "encoding" for keyword in call.keywords):
                 return False
+            if any(keyword.arg in ("text", "universal_newlines") for keyword in call.keywords):
+                return True  # a subprocess whose pipes carry text
             if isinstance(call.func, ast.Attribute):
                 return (call.func.attr == "read_text" and not call.args
                         or call.func.attr == "write_text" and len(call.args) == 1)

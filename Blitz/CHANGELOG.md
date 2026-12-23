@@ -12,6 +12,7 @@ Contract redlines (`legal-contract`):
 
 - `amend.py track` moved text past a tab or line break in the same Word run. "Fee: USD 100, tab, due monthly" became "Fee: tab, due monthly, USD 250". It also refused a change next to a tab, and deleted a footnote reference inside the changed text. Text and references now stay in place, also in links, content controls and earlier insertions. LibreOffice confirms the result on 60 synthetic changes; Microsoft Word was not tested.
 - `structure_gate.py` exited 0 on `STRUCTURE FAIL`, and `page_gate.py` accepted a file that it could not read. Both now exit 1.
+- Both copies now match every row on the original text. Before, the redline searched text that an earlier row had changed, so it could refuse a plan that the clean copy accepted. A deleted paragraph that ends a table cell stays as an empty one, which Word needs.
 - The plan file is read as UTF-8 on Windows, so a curly quote or a currency sign reaches the contract unchanged.
 
 Tools:
@@ -22,7 +23,7 @@ Tools:
 - `chatgpt_stage.py` publishes its output in one step, so an interrupted copy leaves nothing behind.
 - An empty line in a cash CSV is skipped. A row with the wrong number of fields or a bad period label names its line.
 - `verify_kit.py` names leftover cache files and says to delete them.
-- `run_all.py` runs up to four suites at the same time, prints the output of a suite that fails and names skipped tests. `tools/run_tests.py` does the same for the repository tests.
+- `run_all.py` runs up to four suites at the same time, prints the output of a suite that fails and gives the number of skipped tests. An interrupt stops the suites that are running. `tools/run_tests.py` does the same for the repository tests.
 - The `meta-skill` scripts read and write UTF-8 on Windows.
 
 The 25 method identities, four record names, schemas and calculations are unchanged. Published v2.1OAI-r1 archives remain unchanged.

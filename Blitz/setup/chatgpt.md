@@ -31,7 +31,7 @@ Each source package carries `agents/openai.yaml`; invocation policy and listing 
 
 ## Profile-aware setup
 
-Use `ENTRYPOINT.md` and choose lean/comprehensive against the commission. Lean starts with one owner, one workstream and the requested deliverable. Keep the existing 00/03/09/10 names and schemas; small tasks may keep the relevant fields inline until persistence is needed. Only applicable capability rows need observations. Instructions and file 00 can bootstrap a run without router installation or broad staging. Source-based automatic routing needs observed positive/negative cases on the named host; native-load/install gates apply only to a native installation claim. Never mark an unexecuted check passed.
+Without an installed router, start at `ENTRYPOINT.md`. Choose lean/comprehensive against the commission. Lean starts with one owner, one workstream and the requested deliverable. Keep the existing 00/03/09/10 names and schemas; small tasks may keep the relevant fields inline until persistence is needed. Only applicable capability rows need observations. Instructions and file 00 can bootstrap a run without router installation or broad staging. Source-based automatic routing needs observed positive/negative cases on the named host; native-load/install gates apply only to a native installation claim. Never mark an unexecuted check passed.
 
 ## Project setup
 

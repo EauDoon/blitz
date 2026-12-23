@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -50,14 +51,16 @@ class RunnerChecks(unittest.TestCase):
             self.assertIn('cause',printed.getvalue())
             with self.assertRaises(ValueError): runner.run_checks(checks,kit,root/'none',jobs=0)
 
-    def test_interrupt_starts_no_further_suite(self):
+    def test_interrupt_stops_running_and_queued_suites(self):
+        """Guard for the parallel runner: a serial run stopped at once, and this one must too."""
         with tempfile.TemporaryDirectory() as raw:
             root=Path(raw); kit=root/'kit'; kit.mkdir()
-            ran='import pathlib,time; time.sleep(.3); pathlib.Path(%r).touch()'
-            checks=[(str(n),['-c',ran%str(root/f'ran-{n}')]) for n in range(6)]
+            checks=[('quick',['-c','pass']),('long',['-c','import time; time.sleep(60)']),
+                    ('queued',['-c','import time; time.sleep(60)'])]
+            started=time.monotonic()
             with patch.object(runner.json,'dumps',side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
-                runner.run_checks(checks,kit,root/'results',jobs=1)
-            self.assertLess(len(list(root.glob('ran-*'))),4)
+                runner.run_checks(checks,kit,root/'results',jobs=2)
+            self.assertLess(time.monotonic()-started,30)
 
     def test_skipped_tests_are_named_beside_the_result(self):
         with tempfile.TemporaryDirectory() as raw:

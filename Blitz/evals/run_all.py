@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import threading
 
 SUITES = {
     'repairs': ['evals/test_oai_repairs.py'],
@@ -25,16 +26,43 @@ SUITES = {
 }
 
 
-def run_check(name, args, kit, temp, timeout):
+class Running:
+    """The suite processes of one run, so that an interrupt can stop them."""
+
+    def __init__(self):
+        self.lock, self.processes, self.stopped = threading.Lock(), set(), False
+
+    def add(self, process):
+        with self.lock:
+            self.processes.add(process)
+            if self.stopped:
+                process.kill()
+
+    def stop(self):
+        with self.lock:
+            self.stopped = True
+            for process in self.processes:
+                process.kill()
+
+
+def run_check(name, args, kit, temp, timeout, running):
     """Run one suite in its own process and temporary directory; return its row and output."""
     temp.mkdir()
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', PYTHONUTF8='1',
                TEMP=str(temp), TMP=str(temp), TMPDIR=str(temp))
     row = {'name': name, 'command': [sys.executable, '-B', *args], 'cwd': str(kit), 'exit': None}
     try:
-        process = subprocess.run(row['command'], cwd=kit, env=env, capture_output=True,
-                                 text=True, encoding='utf-8', errors='replace', timeout=timeout)
-        output = process.stdout + process.stderr
+        with subprocess.Popen(row['command'], cwd=kit, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              text=True, encoding='utf-8', errors='replace') as process:
+            running.add(process)
+            try:
+                stdout, stderr = process.communicate(timeout=timeout)
+            except subprocess.TimeoutExpired as exc:
+                process.kill()
+                if os.name == 'nt':  # as in subprocess.run: only a second call returns the output there
+                    exc.stdout, exc.stderr = process.communicate()
+                raise
+        output = stdout + stderr
         row.update(exit=process.returncode, result='pass' if process.returncode == 0 else 'fail')
         skipped = re.search(r'^(?:OK|FAILED) \(.*?skipped=(\d+)', output, re.M)
         if skipped:
@@ -63,14 +91,14 @@ def run_checks(checks, kit, out, timeout=180, jobs=1):
     out.mkdir(parents=True, exist_ok=False)
     temp = out / 'temp'
     temp.mkdir()
-    done = {}
+    done, running = {}, Running()
     with ThreadPoolExecutor(max_workers=min(jobs, len(checks))) as pool:
-        running = {pool.submit(run_check, name, args, kit, temp / str(index), timeout): index
-                   for index, (name, args) in enumerate(checks)}
+        order = {pool.submit(run_check, name, args, kit, temp / str(index), timeout, running): index
+                 for index, (name, args) in enumerate(checks)}
         try:
-            for future in as_completed(running):
+            for future in as_completed(order):
                 row, output = future.result()
-                done[running[future]] = row
+                done[order[future]] = row
                 (out / row['output']).write_text(output, encoding='utf-8')
                 # Rewrite the receipt after every suite, in registered order, so an
                 # interrupted run stays visibly incomplete.
@@ -83,7 +111,8 @@ def run_checks(checks, kit, out, timeout=180, jobs=1):
                 if row['result'] != 'pass':
                     print(output, flush=True)  # a hosted runner discards the output file
         except BaseException:
-            pool.shutdown(wait=False, cancel_futures=True)  # an interrupt starts no further suite
+            pool.shutdown(wait=False, cancel_futures=True)
+            running.stop()
             raise
     return 0 if all(r['result']=='pass' for r in done.values()) else 1
 

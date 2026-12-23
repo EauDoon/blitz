@@ -171,6 +171,16 @@ def _para_by_text(doc, text):
         raise SystemExit(f"paragraph {text[:50]!r} found {len(ps)} times, need exactly 1")
     return ps[0]
 
+def _props(el):
+    """A copy of w:rPr or w:pPr for new text, without the revision marks and section break of the original."""
+    new = copy.deepcopy(el)
+    for tag in ('rPrChange', 'pPrChange', 'sectPr', 'numberingChange'):
+        for old in list(new.iter(q(tag))):
+            old.getparent().remove(old)
+    for mark in new.xpath('self::w:rPr/w:ins | self::w:rPr/w:del | w:rPr/w:ins | w:rPr/w:del', namespaces=NS):
+        mark.getparent().remove(mark)
+    return new
+
 def _mark(tag, rev, author, date):
     el = etree.Element(q(tag)); el.set(q('id'), str(rev)); el.set(q('author'), author); el.set(q('date'), date)
     return el
@@ -183,10 +193,11 @@ def paragraph_ops(doc, ops, tracked):
             anchor = _para_by_text(doc, op['insert_after'])
             new = copy.deepcopy(anchor)
             runs = [r for r in new.iter(q('r'))]
-            rpr = copy.deepcopy(runs[0].find(q('rPr'))) if runs and runs[0].find(q('rPr')) is not None else None
+            rpr = _props(runs[0].find(q('rPr'))) if runs and runs[0].find(q('rPr')) is not None else None
             for el in list(new):
-                if el.tag != q('pPr'):
-                    new.remove(el)
+                new.remove(el)
+            if anchor.find(q('pPr')) is not None:
+                new.append(_props(anchor.find(q('pPr'))))
             r = etree.SubElement(new, q('r'))
             if rpr is not None:
                 r.append(rpr)
@@ -205,8 +216,13 @@ def paragraph_ops(doc, ops, tracked):
             anchor.addnext(new)
         elif 'delete' in op:
             p = _para_by_text(doc, op['delete'])
-            if not tracked:
-                p.getparent().remove(p)
+            cell = p.getparent()
+            if not tracked and cell.tag == q('tc') and [e.tag for e in cell if e is not p][-1:] != [q('p')]:
+                for el in list(p):  # a cell must end with a paragraph, so keep this one empty
+                    if el.tag != q('pPr'):
+                        p.remove(el)
+            elif not tracked:
+                cell.remove(p)
             else:
                 ids, author, date = tracked
                 ppr = p.find(q('pPr'))
@@ -221,8 +237,9 @@ def paragraph_ops(doc, ops, tracked):
                 for r in own:
                     d = _mark('del', ids[0], author, date); ids[0] += 1
                     r.getparent().replace(r, d); d.append(r)
-                    for t in r.findall(q('t')):
-                        t.tag = q('delText')
+                    for tag, deleted in (('t', 'delText'), ('instrText', 'delInstrText')):
+                        for el in r.findall(q(tag)):
+                            el.tag = q(deleted)
         else:
             raise SystemExit(f'unknown paragraph op {op}')
 
@@ -269,25 +286,30 @@ def keep_chain(doc, cfg):
             trpr.append(etree.Element(q('cantSplit')))
     return len(chain), texts[i], texts[j - 1]
 
-def do_apply(inp, out, plan):
-    doc = Docx(inp)
-    if any(n.startswith('_xmlsignatures/') for n in doc.names):
-        raise SystemExit('this file carries a digital signature; editing invalidates it. Stop and ask.')
+def locate(doc, plan):
+    """Match every row on the unedited text, so the clean copy and the redline take the same rows.
+    Returns (row, chars, start), last position of a paragraph first: an edit leaves the earlier positions valid."""
     found = []
     for rp in plan.get('replacements', []):
         hits = find_matches(doc, rp['old'])
         if len(hits) != 1:
             raise SystemExit(f"row {rp.get('id')}: old text found {len(hits)} times, need exactly 1: {rp['old'][:60]!r}")
-        found.append((rp, hits[0]))
-    # apply from the end of each paragraph backwards, on the character map captured before any edit
-    found.sort(key=lambda x: (id(x[1][1]), -x[1][3]))
-    last = {}
-    for rp, (name, p, chars, i) in found:
-        n = len(rp['old'])
-        if id(p) in last and i + n > last[id(p)]:
-            raise SystemExit(f"row {rp.get('id')} overlaps another row in the same paragraph; merge them into one row")
-        last[id(p)] = i
-        replace_span(chars, i, n, rp['new'])
+        _, p, chars, i = hits[0]
+        text_span(chars, i, len(rp['old']))
+        found.append((rp, p, chars, i))
+    found.sort(key=lambda x: (id(x[1]), -x[3]))
+    for (late, p, _, start), (early, other, _, i) in zip(found, found[1:]):
+        if p is other and i + len(early['old']) > start:
+            raise SystemExit(f"row {early.get('id')} overlaps row {late.get('id')} in the same paragraph; merge them into one row")
+    return [(rp, chars, i) for rp, _, chars, i in found]
+
+def do_apply(inp, out, plan):
+    doc = Docx(inp)
+    if any(n.startswith('_xmlsignatures/') for n in doc.names):
+        raise SystemExit('this file carries a digital signature; editing invalidates it. Stop and ask.')
+    found = locate(doc, plan)
+    for rp, chars, i in found:
+        replace_span(chars, i, len(rp['old']), rp['new'])
     paragraph_ops(doc, plan.get('paragraphs', []), tracked=None)
     spacer_ops(doc, plan.get('spacers', []))
     info = None
@@ -341,11 +363,7 @@ def do_track(inp, out, plan, author, layout=False):
         raise SystemExit('this file carries a digital signature; editing invalidates it. Stop and ask.')
     next_id = doc.max_id() + 1
     date = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    for rp in plan.get('replacements', []):
-        hits = find_matches(doc, rp['old'])
-        if len(hits) != 1:
-            raise SystemExit(f"row {rp.get('id')}: old text found {len(hits)} times, need exactly 1")
-        _, _, chars, i = hits[0]
+    for rp, chars, i in locate(doc, plan):
         runs = [isolate(t, lo, hi) for t, (lo, hi) in text_span(chars, i, len(rp['old'])).items()]
         # Mark each run where it stands. A note reference, comment mark or earlier deletion inside the span
         # keeps its place, so accepting gives the clean copy and rejecting gives the original.
@@ -362,9 +380,16 @@ def do_track(inp, out, plan, author, layout=False):
         nr = etree.SubElement(ins, q('r'))
         rpr = runs[0].find(q('rPr'))
         if rpr is not None:
-            nr.append(copy.deepcopy(rpr))
+            nr.append(_props(rpr))
         nt = etree.SubElement(nr, q('t')); set_t(nt, rp['new'])
         dels[0].addnext(ins)
+    # a split run copies its formatting revision; give the copy an id of its own
+    seen = set()
+    for root in doc.xml.values():
+        for change in root.iter(q('rPrChange')):
+            if change.get(q('id')) in seen:
+                change.set(q('id'), str(next_id)); next_id += 1
+            seen.add(change.get(q('id')))
     ids = [next_id]
     paragraph_ops(doc, plan.get('paragraphs', []), tracked=(ids, author, date))
     next_id = ids[0]
