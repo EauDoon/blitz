@@ -81,7 +81,11 @@ def load_package(path):
         err("cannot open zip: %s" % exc)
         return None, {}
 
-    bad = zf.testzip()
+    try:
+        bad = zf.testzip()
+    except Exception as exc:  # damaged compressed data raises zlib.error, which testzip lets through
+        err("corrupt data in zip: %s" % exc)
+        return None, {}
     if bad is not None:
         err("corrupt member in zip: %s" % bad)
 
@@ -241,7 +245,9 @@ def check(path):
 
     root, files = load_package(path)
     if not files:
-        return 1
+        if not errors:
+            err("no files in the package: %s" % path)
+        return finish()
 
     md_paths = [p for p in files if p.lower().endswith("skill.md")]
     if "SKILL.md" not in files:
@@ -302,7 +308,7 @@ def selftest():
         d = tempfile.mkdtemp()
         folder = os.path.join(d, name)
         os.makedirs(folder)
-        with open(os.path.join(folder, "SKILL.md"), "w") as fh:
+        with open(os.path.join(folder, "SKILL.md"), "w", encoding="utf-8") as fh:
             fh.write("---\nname: %s\n%s\n---\n\n# Demo\n\nBody.\n" % (name, desc_line))
         return folder
 

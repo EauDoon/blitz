@@ -1,5 +1,32 @@
 # Changelog
 
+## Router, contract redline and platform fixes, 23-12-2026 (source)
+
+Router:
+
+- A company workspace made by `company.py init` now says "This is a Blitz project" in file 00 and holds the stage table that the router reads. The router's scope gate declined these workspaces before.
+- The router states where each method lives, which copy wins when the host has its own, and what to do when a method names a skill that the kit does not hold. `website-cloner` was missing from the routing matrix and is now in it.
+- An ordinary request needs two files before its methods, the router and the operating contract. The entry page no longer sends a reader who came from the router back to it.
+
+Contract redlines (`legal-contract`):
+
+- `amend.py track` moved text past a tab or line break in the same Word run. "Fee: USD 100, tab, due monthly" became "Fee: tab, due monthly, USD 250". It also refused a change next to a tab. Text now stays in place, and a tracked paragraph deletion covers linked and previously inserted text.
+- `structure_gate.py` exited 0 on `STRUCTURE FAIL`, and `page_gate.py` accepted a file that it could not read. Both now exit 1.
+- The plan file is read as UTF-8 on Windows, so a curly quote or a currency sign reaches the contract unchanged.
+
+Tools:
+
+- A ZIP with damaged compressed data ended the archive opener, the item exporter, the skill package checks and the identity scan with a traceback. Each now reports a failure. The two openers also refuse compression methods that the kit never writes.
+- `build-check.py` gave no message when it could not read a package. It now says why.
+- `init`, `ar init`, backup, restore and the source compilers work on macOS through its exclusive rename.
+- `chatgpt_stage.py` publishes its output in one step, so an interrupted copy leaves nothing behind.
+- An empty line in a cash CSV is skipped, and a malformed row names its line.
+- `verify_kit.py` names leftover cache files and says to delete them.
+- `run_all.py` runs up to four suites at the same time and prints the output of a suite that fails. `tools/run_tests.py` does the same for the repository tests.
+- The `meta-skill` scripts read and write UTF-8 on Windows.
+
+The 25 method identities, four record names, schemas and calculations are unchanged. Published v2.1OAI-r1 archives remain unchanged.
+
 ## Revised invoice due dates, 03-12-2026 (source)
 
 Operators can record a revised due date for an open invoice. Statements preserve original terms, aging and queues pick up changes on their effective dates, and open-item comparisons distinguish the due date at each cutoff. [Operator guide](setup/ar-invoice-terms.md).

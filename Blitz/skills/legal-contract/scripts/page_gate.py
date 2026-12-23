@@ -1,10 +1,18 @@
 import sys, re, subprocess
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
+if len(args) != 2:
+    sys.exit('usage: page_gate.py ORIGINAL.pdf AMENDED.pdf [--start=REGEX] [--stop=REGEX]')
 opt = {a.split('=')[0]: a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--') and '=' in a}
 START = re.compile(opt.get('--start') or r'^(IN WITNESS|SIGNED,? (SEALED|by|BY|for|FOR)|Signed,? (sealed|by|for)|EXECUTED (by|BY|as|AS)|Executed (by|as))')
 STOP = re.compile(opt.get('--stop') or r'^(List of|LIST OF|Schedule|SCHEDULE|Annex|ANNEX|Appendix|APPENDIX|Inventory|INVENTORY)')
 def pages(pdf):
-    x = subprocess.run(['pdftotext', '-layout', pdf, '-'], capture_output=True, text=True).stdout
+    try:
+        r = subprocess.run(['pdftotext', '-layout', '-enc', 'UTF-8', pdf, '-'], capture_output=True, encoding='utf-8', errors='replace')
+    except FileNotFoundError:
+        sys.exit('PAGE FAIL: pdftotext not found; install poppler-utils')
+    if r.returncode != 0:
+        sys.exit(f'PAGE FAIL: pdftotext could not read {pdf!r}: {r.stderr.strip()}')
+    x = r.stdout
     pg = [[l.strip() for l in p.split('\n') if l.strip()] for p in x.split('\f')]
     pg = [p for p in pg if p]
     norm = lambda l: re.sub(r'\d+', '#', l)

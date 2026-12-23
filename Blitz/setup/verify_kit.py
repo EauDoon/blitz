@@ -28,7 +28,7 @@ from pathlib import Path, PurePosixPath
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from frontmatter import parse_skill_frontmatter
-from verify_archive import (MAX_FILE, MAX_FILES, MAX_TOTAL, guard_local_path, load_json,
+from verify_archive import (IGNORED_PART, MAX_FILE, MAX_FILES, MAX_TOTAL, guard_local_path, load_json,
                             require, safe_relative, unique_paths, validate_manifest, validate_payload)
 
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -97,7 +97,10 @@ def check_integrity(fails):
         missing = set(listed) - set(actual)
         extra = set(actual) - {*listed, "manifest.json"}
         require(not missing, "missing " + ", ".join(sorted(missing)))
-        require(not extra, "not in manifest " + ", ".join(sorted(extra)))
+        caches = [rel for rel in extra if any(IGNORED_PART.fullmatch(p.casefold()) for p in PurePosixPath(rel).parts)]
+        hint = (". Interpreter or desktop caches are not kit files: delete " + ", ".join(sorted(caches))
+                + " and run Python with -B") if caches else ""
+        require(not extra, "not in manifest " + ", ".join(sorted(extra)) + hint)
         unique_paths(list(actual))
         for rel, row in listed.items():
             # Reads are bounded by the already checked stable local snapshot.

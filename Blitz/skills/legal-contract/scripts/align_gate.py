@@ -1,7 +1,13 @@
 import sys, re, subprocess, html
 HEAD = re.compile(r"^(?=(?:.*[A-Z]){2})[A-Z0-9 /&,\.\-\(\)'’]+$")  # short bold caps headings, not the ) of a signature block
 def pairs(pdf, split):
-    x = subprocess.run(['pdftotext', '-bbox-layout', pdf, '-'], capture_output=True, text=True).stdout
+    try:
+        r = subprocess.run(['pdftotext', '-bbox-layout', '-enc', 'UTF-8', pdf, '-'], capture_output=True, encoding='utf-8', errors='replace')
+    except FileNotFoundError:
+        sys.exit('ALIGN FAIL: pdftotext not found; install poppler-utils')
+    if r.returncode != 0:
+        sys.exit(f'ALIGN FAIL: pdftotext could not read {pdf!r}: {r.stderr.strip()}')
+    x = r.stdout
     out = []
     for pn, (w, body) in enumerate(re.findall(r'<page width="([\d.]+)" height="[\d.]+">(.*?)</page>', x, re.S), 1):
         cut = float(w) * split
@@ -16,6 +22,8 @@ def pairs(pdf, split):
             if near:
                 out.append((ht, pn, round(hy - near[1], 1), ' '.join(near[2].split()[:4])))
     return out
+if len(sys.argv) not in (3, 4):
+    sys.exit('usage: align_gate.py ORIGINAL.pdf AMENDED.pdf [SPLIT]')
 split = float(sys.argv[3]) if len(sys.argv) > 3 else 0.7
 a, b = pairs(sys.argv[1], split), pairs(sys.argv[2], split)
 if [p[0] for p in a] != [p[0] for p in b]:
