@@ -1132,15 +1132,15 @@
     },
     {
       "path": "setup/cash-scenarios.md",
-      "bytes": 6679,
-      "sha256": "e76c270f5b28d2d82778ea69437fcebd681741823edcae617c006902d1056b26",
-      "characters": 6679
+      "bytes": 7461,
+      "sha256": "40bd7a783dc83c2a45ef2851852f41be79a38225a3c214b84caf293820b8d83f",
+      "characters": 7461
     },
     {
       "path": "setup/cash_scenarios.py",
-      "bytes": 8699,
-      "sha256": "2188b376f8752b15fd5911e97b2d5d3e927ac4f29668df010b2fa8f304eb543f",
-      "characters": 8699
+      "bytes": 10380,
+      "sha256": "14c7f38f698e582bee28e58cdf4da65a5cdff8ff00350dddfe8e99f82b9a56c3",
+      "characters": 10380
     },
     {
       "path": "setup/chatgpt.md",
@@ -1162,21 +1162,21 @@
     },
     {
       "path": "setup/company.py",
-      "bytes": 27952,
-      "sha256": "0a90f091ef9158e63cc9cd21875fec8350656971703919ef7220c14ccd75321e",
-      "characters": 27952
+      "bytes": 28282,
+      "sha256": "bce77256ea7925e00ef9831e8bb42af32b856a48a9335a3697c63d7de879e649",
+      "characters": 28282
     },
     {
       "path": "setup/delivery-capacity.md",
-      "bytes": 13938,
-      "sha256": "526ea9bb626bc52eae19a895cea46224faa289096cbcee712aab94c9c128a2d8",
-      "characters": 13938
+      "bytes": 14604,
+      "sha256": "4559f7833b90dc67e1ec84a736c62dbaf08a40c0930799b8aa7d3ad25d343e98",
+      "characters": 14604
     },
     {
       "path": "setup/delivery_capacity.py",
-      "bytes": 28491,
-      "sha256": "e5310a910e017e151291abdeca2e00dca9c9149167cb8d11070ad9dd85dbe536",
-      "characters": 28491
+      "bytes": 31109,
+      "sha256": "390252005083a092e5a1fe76369d58d13ee868c2cabe842621fc18cd7cd40e70",
+      "characters": 31109
     },
     {
       "path": "setup/export_item.py",

@@ -120,3 +120,15 @@ resource and period pairs. Each amount replaces the hours in that cell.
 A null completion means beyond the horizon, and losing an impossibility
 flag leaves feasibility open. Staffing and delay previews each start from
 the original plan. The baseline and exit status stay unchanged.
+
+## Preview a transfer of hours
+
+Add `--move support analyst "Week 2" "Week 1" 2` to the example capacity command.
+The analyst now has 8 and 9 hours planned. Week 2 still has one hour of overload.
+The `move_preview` lists both loads, revised timing, due status and related dependencies.
+
+Supply one work item, resource, source period, destination period and positive
+hour amount. Existing destination hours are combined. The command rejects
+overdraws and changes that introduce a dependency conflict or uncertainty.
+An unknown capacity stays unknown. Each preview uses the original plan
+independently. The file, main assessment and conflict exit code are unchanged.
