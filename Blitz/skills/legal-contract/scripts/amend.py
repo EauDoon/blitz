@@ -130,7 +130,7 @@ def replace_span(chars, i, n, new):
 # ---------- apply ----------
 
 def blank(p):
-    return not p.xpath('.//w:t[normalize-space(.)!=""] | .//w:tab | .//w:br | .//w:fldChar | .//w:fldSimple | .//w:bookmarkStart | .//w:drawing | .//w:pict', namespaces=NS)
+    return not p.xpath('.//w:t[normalize-space(.)!=""] | .//w:delText | .//w:tab | .//w:br | .//w:fldChar | .//w:fldSimple | .//w:bookmarkStart | .//w:drawing | .//w:pict', namespaces=NS)
 
 def spacer_ops(doc, ops):
     body = doc.xml['word/document.xml']
@@ -217,7 +217,8 @@ def paragraph_ops(doc, ops, tracked):
         elif 'delete' in op:
             p = _para_by_text(doc, op['delete'])
             cell = p.getparent()
-            if not tracked and cell.tag == q('tc') and [e.tag for e in cell if e is not p][-1:] != [q('p')]:
+            others = [e.tag for e in cell if e is not p and e.tag in (q('p'), q('tbl'), q('sdt'))]
+            if not tracked and cell.tag in (q('tc'), q('sdtContent')) and others[-1:] in ([], [q('tbl')]):
                 for el in list(p):  # a cell must end with a paragraph, so keep this one empty
                     if el.tag != q('pPr'):
                         p.remove(el)
@@ -383,13 +384,6 @@ def do_track(inp, out, plan, author, layout=False):
             nr.append(_props(rpr))
         nt = etree.SubElement(nr, q('t')); set_t(nt, rp['new'])
         dels[0].addnext(ins)
-    # a split run copies its formatting revision; give the copy an id of its own
-    seen = set()
-    for root in doc.xml.values():
-        for change in root.iter(q('rPrChange')):
-            if change.get(q('id')) in seen:
-                change.set(q('id'), str(next_id)); next_id += 1
-            seen.add(change.get(q('id')))
     ids = [next_id]
     paragraph_ops(doc, plan.get('paragraphs', []), tracked=(ids, author, date))
     next_id = ids[0]
@@ -397,6 +391,13 @@ def do_track(inp, out, plan, author, layout=False):
         spacer_ops(doc, plan.get('spacers', []))
         if plan.get('keep') is not None:
             keep_chain(doc, plan['keep'])
+    # a split run or a cloned spacer copies a formatting revision; give each copy an id of its own
+    seen = set()
+    for root in doc.xml.values():
+        for change in root.iter(q('rPrChange')):
+            if change.get(q('id')) in seen:
+                change.set(q('id'), str(next_id)); next_id += 1
+            seen.add(change.get(q('id')))
     doc.save(out)
     print(f"tracked {len(plan.get('replacements', []))} replacement(s) and {len(plan.get('paragraphs', []))} paragraph op(s) under {author!r}, revision ids up to {next_id - 1}" + (', layout applied' if layout else ''))
 

@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 import threading
 
 SUITES = {
@@ -51,30 +52,29 @@ def run_check(name, args, kit, temp, timeout, running):
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', PYTHONUTF8='1',
                TEMP=str(temp), TMP=str(temp), TMPDIR=str(temp))
     row = {'name': name, 'command': [sys.executable, '-B', *args], 'cwd': str(kit), 'exit': None}
-    try:
-        with subprocess.Popen(row['command'], cwd=kit, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                              text=True, encoding='utf-8', errors='replace') as process:
+    # A file, not a pipe: a pipe stays open as long as any child of the suite holds it.
+    with tempfile.TemporaryFile() as log:
+        note = ''
+        try:
+            process = subprocess.Popen(row['command'], cwd=kit, env=env, stdout=log, stderr=subprocess.STDOUT)
             running.add(process)
             try:
-                stdout, stderr = process.communicate(timeout=timeout)
-            except subprocess.TimeoutExpired as exc:
-                process.kill()
-                if os.name == 'nt':  # as in subprocess.run: only a second call returns the output there
-                    exc.stdout, exc.stderr = process.communicate()
-                raise
-        output = stdout + stderr
-        row.update(exit=process.returncode, result='pass' if process.returncode == 0 else 'fail')
-        skipped = re.search(r'^(?:OK|FAILED) \(.*?skipped=(\d+)', output, re.M)
-        if skipped:
-            row['skipped'] = int(skipped[1])  # these tests did not run; say so beside the result
-    except subprocess.TimeoutExpired as exc:
-        def decode(value):
-            return value.decode('utf-8', errors='replace') if isinstance(value, bytes) else value or ''
-        output = decode(exc.stdout) + decode(exc.stderr) + '\nTIMEOUT\n'
-        row['result'] = 'timeout'
-    except OSError as exc:
-        output = str(exc)
-        row['result'] = 'error'
+                process.wait(timeout)
+            finally:
+                process.kill()  # does nothing to a finished process
+                process.wait()
+            row.update(exit=process.returncode, result='pass' if process.returncode == 0 else 'fail')
+        except subprocess.TimeoutExpired:
+            note = '\nTIMEOUT\n'
+            row['result'] = 'timeout'
+        except OSError as exc:
+            note = str(exc)
+            row['result'] = 'error'
+        log.seek(0)
+        output = log.read().decode('utf-8', errors='replace').replace('\r\n', '\n') + note
+    skipped = re.search(r'^(?:OK|FAILED) \(.*?skipped=(\d+)', output, re.M)
+    if skipped:
+        row['skipped'] = int(skipped[1])  # these tests did not run; say so beside the result
     row.update(output=name+'.txt', python=sys.version)
     return row, output
 

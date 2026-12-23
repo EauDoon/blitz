@@ -52,10 +52,10 @@ class RunnerChecks(unittest.TestCase):
             with self.assertRaises(ValueError): runner.run_checks(checks,kit,root/'none',jobs=0)
 
     def test_interrupt_stops_running_and_queued_suites(self):
-        """Guard for the parallel runner: a serial run stopped at once, and this one must too."""
+        """Guard for the parallel runner: it must stop at once, also when a suite started a child of its own."""
         with tempfile.TemporaryDirectory() as raw:
             root=Path(raw); kit=root/'kit'; kit.mkdir()
-            checks=[('quick',['-c','pass']),('long',['-c','import time; time.sleep(60)']),
+            checks=[('quick',['-c','pass']),('long',['-c','import subprocess,sys; subprocess.run([sys.executable,"-c","import time; time.sleep(40)"],cwd=sys.prefix)']),
                     ('queued',['-c','import time; time.sleep(60)'])]
             started=time.monotonic()
             with patch.object(runner.json,'dumps',side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
