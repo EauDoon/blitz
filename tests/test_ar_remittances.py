@@ -372,7 +372,7 @@ class RemittanceWorkflow(unittest.TestCase):
     def test_round_two_single_advice_retains_its_original_head_and_restore(self):
         self.book("intake", ADVICE, 1)
         self.book("post", DECISIONS, 2)
-        # Generated independently by merged round-two main ae115cb.
+        # Generated independently by merged round-two main 6586632.
         pin = "23eaced279a2df4614cd3f380b90c43d413ce1c1354f69ae298258cb3ee9fadd"
         self.assertEqual(self.call("verify", self.w, "--expect-head", pin)["events"], 23)
         backup, restored = self.root / "single-backup", self.root / "single-restored"
