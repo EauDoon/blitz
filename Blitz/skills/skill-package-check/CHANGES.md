@@ -1,5 +1,9 @@
 # skill-package-check adaptation record
 
+## Unreleased, 23-12-2026
+
+Modified by EauDoon. `references/build-check.py` exited 1 without a message when the path was not a package, was empty or was not a readable ZIP; it now prints the reason. A package with damaged compressed data gives a `FAIL` line in both checkers instead of a traceback. A `SKILL.md` with Windows line ends and a multi-line description is no longer rejected. Self-test files are written as UTF-8.
+
 ## v2.1OAI-r1 fix 2, 04-11-2026
 
 Modified by EauDoon. `references/build-check.py` now fails an unquoted description that starts with YAML syntax: ``[ ] { } , & * ! | > % @ ` ``, or `-` or `?` before a space. PyYAML rejects most of these, and `&anchor text` or `!!str text` silently load different words. It also fails a description that opens a quote and has text after the closing quote (`'Use this' when asked`). A `|` or `>` block scalar header is now recognised: its indented text is the value, so `: ` and `#` inside it are no longer reported, and an empty block fails. The selftest adds a leading indicator, an early closing quote and a valid `>-` block scalar, and reports `9/9`. A comment after a closing quote (`'text' # note`) loads correctly but still fails; remove the comment.

@@ -1,6 +1,8 @@
 """Handled failures for hostile or mistaken tool input; synthetic data only."""
+import ast
 import hashlib
 import json
+import os
 import shutil
 from pathlib import Path
 import subprocess
@@ -54,6 +56,37 @@ class ToolInputTests(unittest.TestCase):
         mistaken = run(updater, "--check")
         self.assertEqual(manifest.read_bytes(), marker, "an unknown argument rewrote the manifest")
         self.assertEqual(mistaken.returncode, 2)
+
+    def test_report_streams_are_utf8_on_a_legacy_console(self):
+        script = ROOT / "Blitz/skills/meta-skill/scripts/generate_report.py"
+        data = json.dumps({"history": [{"iteration": 1, "passed": 1}], "original_description": "Owner\u2019s \u20ac5"}, ensure_ascii=False)
+        result = subprocess.run([sys.executable, "-B", "-X", "utf8=0", str(script), "-"], input=data.encode("utf-8"),
+                                capture_output=True, env=dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0"))
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
+        self.assertIn("Owner\u2019s \u20ac5", result.stdout.decode("utf-8"))
+
+    def test_shipped_python_names_its_text_encoding(self):
+        """Windows otherwise reads and writes a legacy code page, which corrupts or rejects UTF-8 text."""
+        def implicit(call):
+            if any(keyword.arg == "encoding" for keyword in call.keywords):
+                return False
+            if any(keyword.arg in ("text", "universal_newlines") for keyword in call.keywords):
+                return True  # a subprocess whose pipes carry text
+            if isinstance(call.func, ast.Attribute):
+                return (call.func.attr == "read_text" and not call.args
+                        or call.func.attr == "write_text" and len(call.args) == 1)
+            if not isinstance(call.func, ast.Name) or call.func.id != "open":
+                return False
+            modes = [*call.args[1:2], *(k.value for k in call.keywords if k.arg == "mode")]
+            return not (modes and isinstance(modes[0], ast.Constant) and "b" in modes[0].value)
+
+        found = []
+        for path in sorted([*(ROOT / "Blitz/setup").rglob("*.py"), *(ROOT / "Blitz/skills").rglob("*.py"),
+                            *(ROOT / "tools").rglob("*.py")]):
+            tree = ast.parse(path.read_text(encoding="utf-8-sig"))
+            found += [f"{path.relative_to(ROOT).as_posix()}:{node.lineno}" for node in ast.walk(tree)
+                      if isinstance(node, ast.Call) and implicit(node)]
+        self.assertEqual(found, [])
 
 
 if __name__ == "__main__":

@@ -77,6 +77,22 @@ class CompanyChecks(unittest.TestCase):
         self.assertEqual(cash["result"], "incomplete")
         self.assertIsNone(cash["periods"][0]["closing_cash"])
 
+    def test_initialized_record_passes_the_router_scope_gate(self):
+        """The router accepts file 00 by this sentence and reads one table row per workstream."""
+        output = self.base / "company"
+        self.assertEqual(self.cli("init", "--out", output, "--name", "Synthetic", "--owner", "Test | Owner")[0], 0)
+        record = (output / "context/00 Read Me First.md").read_text(encoding="utf-8")
+        gate = (KIT / "skills/blitz/SKILL.md").read_text(encoding="utf-8")
+        sentence = "This is a Blitz project"
+        self.assertIn(sentence, gate)
+        self.assertIn(sentence, record)
+        template = (KIT / "templates/context/00 Read Me First.md").read_text(encoding="utf-8")
+        header = next(line for line in template.splitlines() if line.startswith("| Workstream |"))
+        lines = record.splitlines()
+        row = lines[lines.index(header) + 2]
+        self.assertEqual(row.replace("\\|", "").count("|"), header.count("|"))
+        self.assertIn("Ingestion", row)
+
     def test_existing_file_and_directory_are_untouched(self):
         for kind in ("file", "directory"):
             with self.subTest(kind=kind):
@@ -286,6 +302,21 @@ class CompanyChecks(unittest.TestCase):
                 path.write_text(content, encoding="utf-8")
                 code, _ = self.cli("cash", path)
                 self.assertEqual(code, 1)
+
+    def test_empty_lines_are_skipped_and_bad_rows_name_their_line(self):
+        path = self.base / "cash.csv"
+        self.cash([row(), row("Period 2", opening_cash="")])
+        filled = path.read_text(encoding="utf-8")
+        header, first, second = filled.splitlines()
+        path.write_text("\n".join([header, "", first, second, "", ""]), encoding="utf-8")
+        code, result = self.cli("cash", path)
+        self.assertEqual((code, len(result["periods"])), (0, 2))
+        for bad, message in ((first + ",1", "CSV line 4: "), ("," * (len(company.COLUMNS) - 1), "CSV line 4: period")):
+            with self.subTest(bad=bad):
+                path.write_text("\n".join([header, "", second, bad]), encoding="utf-8")
+                code, result = self.cli("cash", path)
+                self.assertEqual(code, 1)
+                self.assertIn(message, json.dumps(result))
 
     def test_utf8_bom_and_reordered_complete_header_supported(self):
         path = self.base / "cash.csv"

@@ -84,7 +84,7 @@ Automatic selection depends on the host discovering the method. This checkout ex
 
 Use the source on `main` for [customer discovery and price tests](Blitz/profiles/customer-discovery.md), cash scenarios, capacity checks and the V2 accounts receivable workspace. For the original tagged kit, [download the v2.1OAI-r1 ZIP](https://github.com/EauDoon/blitz/releases/download/v2.1OAI-r1/Blitz_v2.1OAI-r1.zip), verify it against the [release checksums](https://github.com/EauDoon/blitz/releases/tag/v2.1OAI-r1), extract it and open `Blitz/START.md`.
 
-For the optional fictional **company** practice workspace, run from the parent of `Blitz/` with **Python 3.12+**. The helpers use the standard library. Directory creation is supported on Windows and Linux. On macOS, copy the [brief](Blitz/templates/company-brief.md) and [cash template](Blitz/templates/company-cash.csv) by hand.
+For the optional fictional **company** practice workspace, run from the parent of `Blitz/` with **Python 3.12+**. The helpers use the standard library. Directory creation works on Windows, Linux and macOS. If your system has no `python` command, use `python3`.
 
 ```sh
 python -B Blitz/setup/verify_kit.py
@@ -109,7 +109,7 @@ Share only the rows, columns or files approved for the recipient. Inspect the ac
 
 ## 4. Verification
 
-[Verify Blitz](https://github.com/EauDoon/blitz/actions/workflows/verify.yml) checks the kit, runs registered evaluations and regression tests, scans tracked content and history, and tests reproducible packaging on Linux with Python 3.12 and 3.13. The [verification guide](docs/VERIFICATION.md) gives local commands and explains what they establish. For customer discovery, pair the [100 frozen cases](tests/evals/customer-discovery/README.md) with the [corrected scoring guide](tests/evals/customer-discovery-scoring-v3/README.md) when evaluating behavior.
+[Verify Blitz](https://github.com/EauDoon/blitz/actions/workflows/verify.yml) checks the kit, runs registered evaluations and regression tests, scans tracked content and history, and tests reproducible packaging on Linux with Python 3.12 and 3.13. It also runs the kit suites and regression tests on Windows and macOS. The [verification guide](docs/VERIFICATION.md) gives local commands and explains what they establish. For customer discovery, pair the [100 frozen cases](tests/evals/customer-discovery/README.md) with the [corrected scoring guide](tests/evals/customer-discovery-scoring-v3/README.md) when evaluating behavior.
 
 For contributions, describe the user problem, use synthetic examples and include the checks you ran. [Repository instructions](AGENTS.md)
 

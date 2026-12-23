@@ -60,7 +60,7 @@ Before granting broader or unattended action, try representative cases and excep
 
 ## Create the practice records
 
-A one-off initiative can stay in existing notes. For an optional fictional **company** practice workspace, use Python 3.12+ from the parent of the extracted `Blitz/` directory:
+A one-off initiative can stay in existing notes. For an optional fictional **company** practice workspace, use Python 3.12+ from the parent of the extracted `Blitz/` directory. If your system has no `python` command, use `python3`:
 
 ```sh
 python -B Blitz/setup/verify_kit.py

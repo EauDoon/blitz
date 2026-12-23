@@ -29,10 +29,15 @@ START_DEFAULT = r'^(IN WITNESS|SIGNED,? (SEALED|by|BY|for|FOR)|Signed,? (sealed|
 class Docx:
     def __init__(self, path):
         self.path = path
-        z = zipfile.ZipFile(path)
-        self.names = z.namelist()
-        self.raw = {n: z.read(n) for n in self.names}
-        self.xml = {n: etree.fromstring(self.raw[n]) for n in self.names if TEXT_PARTS.match(n)}
+        try:
+            with zipfile.ZipFile(path) as z:
+                self.names = z.namelist()
+                self.raw = {n: z.read(n) for n in self.names}
+            self.xml = {n: etree.fromstring(self.raw[n]) for n in self.names if TEXT_PARTS.match(n)}
+        except Exception as e:  # damaged data raises zipfile, zlib, lxml and other types
+            raise SystemExit(f'{path!r} does not open as a .docx ({e}); pasted or extracted text is not a base file')
+        if 'word/document.xml' not in self.xml:
+            raise SystemExit(f'{path!r} has no word/document.xml; it is not a Word document')
 
     def save(self, out):
         zo = zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED)
@@ -105,31 +110,27 @@ def set_t(t, text):
     if text.startswith(' ') or text.endswith(' ') or '  ' in text:
         t.set('{http://www.w3.org/XML/1998/namespace}space', 'preserve')
 
+def text_span(chars, i, n):
+    """The span chars[i:i+n] as {w:t: (start, end)} in document order; refused unless every character is plain text."""
+    span = {}
+    for t, k, _ in chars[i:i + n]:
+        if t.tag != q('t'):
+            raise SystemExit('replacement span starts on or crosses a tab, break or field; split the change in two')
+        span[t] = (span.get(t, (k, 0))[0], k + 1)
+    return span
+
 def replace_span(chars, i, n, new):
     """Replace chars[i:i+n] with new, writing into the first w:t of the span and blanking the rest."""
-    span = chars[i:i + n]
-    first_t = span[0][0]
-    if first_t.tag != q('t'):
-        raise SystemExit('replacement span starts on a tab or break; widen the old text to start on a word')
-    # group span positions by t element
-    by_t = {}
-    for t, k, _ in span:
-        by_t.setdefault(t, []).append(k)
-    for t, ks in by_t.items():
-        if t.tag != q('t'):
-            raise SystemExit('replacement span crosses a tab, break or field; split the change in two')
+    for t, (lo, hi) in text_span(chars, i, n).items():
         txt = t.text or ''
-        lo, hi = min(ks), max(ks) + 1
-        if t is first_t:
-            set_t(t, txt[:lo] + new + txt[hi:])
-        else:
-            set_t(t, txt[:lo] + txt[hi:])
+        set_t(t, txt[:lo] + new + txt[hi:])
+        new = ''
 
 
 # ---------- apply ----------
 
 def blank(p):
-    return not p.xpath('.//w:t[normalize-space(.)!=""] | .//w:tab | .//w:br | .//w:fldChar | .//w:fldSimple | .//w:bookmarkStart | .//w:drawing | .//w:pict', namespaces=NS)
+    return not p.xpath('.//w:t[normalize-space(.)!=""] | .//w:delText | .//w:tab | .//w:br | .//w:fldChar | .//w:fldSimple | .//w:bookmarkStart | .//w:drawing | .//w:pict', namespaces=NS)
 
 def spacer_ops(doc, ops):
     body = doc.xml['word/document.xml']
@@ -170,6 +171,16 @@ def _para_by_text(doc, text):
         raise SystemExit(f"paragraph {text[:50]!r} found {len(ps)} times, need exactly 1")
     return ps[0]
 
+def _props(el):
+    """A copy of w:rPr or w:pPr for new text, without the revision marks and section break of the original."""
+    new = copy.deepcopy(el)
+    for tag in ('rPrChange', 'pPrChange', 'sectPr', 'numberingChange'):
+        for old in list(new.iter(q(tag))):
+            old.getparent().remove(old)
+    for mark in new.xpath('self::w:rPr/w:ins | self::w:rPr/w:del | w:rPr/w:ins | w:rPr/w:del', namespaces=NS):
+        mark.getparent().remove(mark)
+    return new
+
 def _mark(tag, rev, author, date):
     el = etree.Element(q(tag)); el.set(q('id'), str(rev)); el.set(q('author'), author); el.set(q('date'), date)
     return el
@@ -182,10 +193,11 @@ def paragraph_ops(doc, ops, tracked):
             anchor = _para_by_text(doc, op['insert_after'])
             new = copy.deepcopy(anchor)
             runs = [r for r in new.iter(q('r'))]
-            rpr = copy.deepcopy(runs[0].find(q('rPr'))) if runs and runs[0].find(q('rPr')) is not None else None
+            rpr = _props(runs[0].find(q('rPr'))) if runs and runs[0].find(q('rPr')) is not None else None
             for el in list(new):
-                if el.tag != q('pPr'):
-                    new.remove(el)
+                new.remove(el)
+            if anchor.find(q('pPr')) is not None:
+                new.append(_props(anchor.find(q('pPr'))))
             r = etree.SubElement(new, q('r'))
             if rpr is not None:
                 r.append(rpr)
@@ -204,8 +216,14 @@ def paragraph_ops(doc, ops, tracked):
             anchor.addnext(new)
         elif 'delete' in op:
             p = _para_by_text(doc, op['delete'])
-            if not tracked:
-                p.getparent().remove(p)
+            cell = p.getparent()
+            others = [e.tag for e in cell if e is not p and e.tag in (q('p'), q('tbl'), q('sdt'))]
+            if not tracked and cell.tag in (q('tc'), q('sdtContent')) and others[-1:] in ([], [q('tbl')]):
+                for el in list(p):  # a cell must end with a paragraph, so keep this one empty
+                    if el.tag != q('pPr'):
+                        p.remove(el)
+            elif not tracked:
+                cell.remove(p)
             else:
                 ids, author, date = tracked
                 ppr = p.find(q('pPr'))
@@ -215,11 +233,14 @@ def paragraph_ops(doc, ops, tracked):
                 if prpr is None:
                     prpr = etree.SubElement(ppr, q('rPr'))
                 prpr.insert(0, _mark('del', ids[0], author, date)); ids[0] += 1
-                for r in [r for r in p if r.tag == q('r')]:
+                # runs can sit inside a hyperlink, a content control or an earlier insertion, not only under w:p
+                own = [r for r in p.iter(q('r')) if not _in_del(r) and next(r.iterancestors(q('p'))) is p]
+                for r in own:
                     d = _mark('del', ids[0], author, date); ids[0] += 1
-                    p.replace(r, d); d.append(r)
-                    for t in r.findall(q('t')):
-                        t.tag = q('delText')
+                    r.getparent().replace(r, d); d.append(r)
+                    for tag, deleted in (('t', 'delText'), ('instrText', 'delInstrText')):
+                        for el in r.findall(q(tag)):
+                            el.tag = q(deleted)
         else:
             raise SystemExit(f'unknown paragraph op {op}')
 
@@ -266,25 +287,30 @@ def keep_chain(doc, cfg):
             trpr.append(etree.Element(q('cantSplit')))
     return len(chain), texts[i], texts[j - 1]
 
-def do_apply(inp, out, plan):
-    doc = Docx(inp)
-    if any(n.startswith('_xmlsignatures/') for n in doc.names):
-        raise SystemExit('this file carries a digital signature; editing invalidates it. Stop and ask.')
+def locate(doc, plan):
+    """Match every row on the unedited text, so the clean copy and the redline take the same rows.
+    Returns (row, chars, start), last position of a paragraph first: an edit leaves the earlier positions valid."""
     found = []
     for rp in plan.get('replacements', []):
         hits = find_matches(doc, rp['old'])
         if len(hits) != 1:
             raise SystemExit(f"row {rp.get('id')}: old text found {len(hits)} times, need exactly 1: {rp['old'][:60]!r}")
-        found.append((rp, hits[0]))
-    # apply from the end of each paragraph backwards, on the character map captured before any edit
-    found.sort(key=lambda x: (id(x[1][1]), -x[1][3]))
-    last = {}
-    for rp, (name, p, chars, i) in found:
-        n = len(rp['old'])
-        if id(p) in last and i + n > last[id(p)]:
-            raise SystemExit(f"row {rp.get('id')} overlaps another row in the same paragraph; merge them into one row")
-        last[id(p)] = i
-        replace_span(chars, i, n, rp['new'])
+        _, p, chars, i = hits[0]
+        text_span(chars, i, len(rp['old']))
+        found.append((rp, p, chars, i))
+    found.sort(key=lambda x: (id(x[1]), -x[3]))
+    for (late, p, _, start), (early, other, _, i) in zip(found, found[1:]):
+        if p is other and i + len(early['old']) > start:
+            raise SystemExit(f"row {early.get('id')} overlaps row {late.get('id')} in the same paragraph; merge them into one row")
+    return [(rp, chars, i) for rp, _, chars, i in found]
+
+def do_apply(inp, out, plan):
+    doc = Docx(inp)
+    if any(n.startswith('_xmlsignatures/') for n in doc.names):
+        raise SystemExit('this file carries a digital signature; editing invalidates it. Stop and ask.')
+    found = locate(doc, plan)
+    for rp, chars, i in found:
+        replace_span(chars, i, len(rp['old']), rp['new'])
     paragraph_ops(doc, plan.get('paragraphs', []), tracked=None)
     spacer_ops(doc, plan.get('spacers', []))
     info = None
@@ -298,17 +324,39 @@ def do_apply(inp, out, plan):
 # ---------- track ----------
 
 def split_run_at(t, k):
-    """Split the run holding w:t `t` so that t's text[k:] moves to a new run after it. Returns the new w:t."""
+    """Split the run holding w:t `t` before character k. The rest of the run moves to a new run after it:
+    t's text[k:] and every tab, break or text node that follows t, in order. Returns the w:t that starts the new run."""
     r = t.getparent()
-    r2 = copy.deepcopy(r)
-    for el in list(r2):
-        if el.tag != q('rPr'):
-            r2.remove(el)
-    t2 = etree.SubElement(r2, q('t'))
-    set_t(t2, (t.text or '')[k:])
-    set_t(t, (t.text or '')[:k])
+    r2 = etree.Element(r.tag, r.attrib)
+    rpr = r.find(q('rPr'))
+    if rpr is not None:
+        r2.append(copy.deepcopy(rpr))
+    after = list(t.itersiblings())
+    text = t.text or ''
+    if k == 0:
+        t2 = t
+        r2.append(t)
+    elif k < len(text):
+        t2 = etree.SubElement(r2, q('t'))
+        set_t(t2, text[k:])
+        set_t(t, text[:k])
+    else:
+        t2 = None
+    for el in after:
+        r2.append(el)
     r.addnext(r2)
     return t2
+
+def starts_run(t):
+    return all(el.tag == q('rPr') for el in t.itersiblings(preceding=True))
+
+def isolate(t, lo, hi):
+    """Give characters lo to hi of w:t `t` a run of their own, in place, and return that run."""
+    if hi < len(t.text or '') or t.getnext() is not None:
+        split_run_at(t, hi)
+    if lo > 0 or not starts_run(t):
+        t = split_run_at(t, lo)
+    return t.getparent()
 
 def do_track(inp, out, plan, author, layout=False):
     doc = Docx(inp)
@@ -316,53 +364,26 @@ def do_track(inp, out, plan, author, layout=False):
         raise SystemExit('this file carries a digital signature; editing invalidates it. Stop and ask.')
     next_id = doc.max_id() + 1
     date = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    for rp in plan.get('replacements', []):
-        hits = find_matches(doc, rp['old'])
-        if len(hits) != 1:
-            raise SystemExit(f"row {rp.get('id')}: old text found {len(hits)} times, need exactly 1")
-        name, p, chars, i = hits[0]
-        n = len(rp['old'])
-        first_t, k0, _ = chars[i]
-        last_t, k1, _ = chars[i + n - 1]
-        if first_t.tag != q('t') or last_t.tag != q('t'):
-            raise SystemExit('a tracked span must start and end on text, not a tab')
-        # isolate the span into whole runs
-        if k1 + 1 < len(last_t.text or ''):
-            split_run_at(last_t, k1 + 1)
-        if k0 > 0:
-            first_t = split_run_at(first_t, k0)
-        # collect runs from first_t's run to last_t's run (siblings under the same parent)
-        runs = []
-        r = first_t.getparent()
-        end_r = last_t.getparent() if last_t is not first_t or k0 == 0 else first_t.getparent()
-        # after splitting, last_t may have moved; recompute the run holding the span end
-        span_text = rp['old']
-        acc = ''
-        while r is not None:
-            runs.append(r)
-            acc += ''.join((c.text or '') if c.tag == q('t') else '\t' for c in r if c.tag in (q('t'), q('tab')))
-            if len(acc) >= len(span_text):
-                break
-            r = r.getnext()
-            while r is not None and r.tag != q('r'):
-                r = r.getnext()
-        if acc != span_text:
-            raise SystemExit(f"row {rp.get('id')}: run isolation failed ({acc[:40]!r} vs {span_text[:40]!r})")
-        parent = runs[0].getparent()
-        pos = parent.index(runs[0])
-        d = etree.Element(q('del')); d.set(q('id'), str(next_id)); d.set(q('author'), author); d.set(q('date'), date); next_id += 1
+    for rp, chars, i in locate(doc, plan):
+        runs = [isolate(t, lo, hi) for t, (lo, hi) in text_span(chars, i, len(rp['old'])).items()]
+        # Mark each run where it stands. A note reference, comment mark or earlier deletion inside the span
+        # keeps its place, so accepting gives the clean copy and rejecting gives the original.
+        dels = []
         for r in runs:
-            parent.remove(r)
             for t in r.findall(q('t')):
                 t.tag = q('delText')
-            d.append(r)
-        ins = etree.Element(q('ins')); ins.set(q('id'), str(next_id)); ins.set(q('author'), author); ins.set(q('date'), date); next_id += 1
+            if dels and r.getprevious() is dels[-1]:
+                dels[-1].append(r)
+            else:
+                d = _mark('del', next_id, author, date); next_id += 1
+                r.getparent().replace(r, d); d.append(r); dels.append(d)
+        ins = _mark('ins', next_id, author, date); next_id += 1
         nr = etree.SubElement(ins, q('r'))
         rpr = runs[0].find(q('rPr'))
         if rpr is not None:
-            nr.append(copy.deepcopy(rpr))
+            nr.append(_props(rpr))
         nt = etree.SubElement(nr, q('t')); set_t(nt, rp['new'])
-        parent.insert(pos, d); parent.insert(pos + 1, ins)
+        dels[0].addnext(ins)
     ids = [next_id]
     paragraph_ops(doc, plan.get('paragraphs', []), tracked=(ids, author, date))
     next_id = ids[0]
@@ -370,6 +391,13 @@ def do_track(inp, out, plan, author, layout=False):
         spacer_ops(doc, plan.get('spacers', []))
         if plan.get('keep') is not None:
             keep_chain(doc, plan['keep'])
+    # a split run or a cloned spacer copies a formatting revision; give each copy an id of its own
+    seen = set()
+    for root in doc.xml.values():
+        for change in root.iter(q('rPrChange')):
+            if change.get(q('id')) in seen:
+                change.set(q('id'), str(next_id)); next_id += 1
+            seen.add(change.get(q('id')))
     doc.save(out)
     print(f"tracked {len(plan.get('replacements', []))} replacement(s) and {len(plan.get('paragraphs', []))} paragraph op(s) under {author!r}, revision ids up to {next_id - 1}" + (', layout applied' if layout else ''))
 
@@ -468,23 +496,34 @@ def do_scan(inp):
     print(json.dumps(info, indent=2))
 
 
+def read_plan(path):
+    try:
+        with open(path, encoding='utf-8-sig') as f:
+            return json.load(f)
+    except (OSError, ValueError) as e:
+        raise SystemExit(f'cannot read plan {path!r} ({e}); it must be UTF-8 JSON shaped like PLAN.json in the header of amend.py')
+
+
 def main(argv):
-    if len(argv) < 2:
+    need = {'scan': 3, 'apply': 5, 'track': 5, 'compare': 4}
+    if len(argv) < 2 or argv[1] not in need:
         print(__doc__); return 2
+    if len(argv) < need[argv[1]]:
+        raise SystemExit(f'{argv[1]} needs {need[argv[1]] - 2} file argument(s), got {len(argv) - 2}; usage is in the header of amend.py')
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(errors='backslashreplace')  # a legacy Windows console cannot print every clause
     cmd = argv[1]
     if cmd == 'scan':
         do_scan(argv[2])
     elif cmd == 'apply':
-        do_apply(argv[2], argv[3], json.load(open(argv[4])))
+        do_apply(argv[2], argv[3], read_plan(argv[4]))
     elif cmd == 'track':
-        author = argv[argv.index('--author') + 1] if '--author' in argv else None
+        author = argv[argv.index('--author') + 1] if '--author' in argv[:-1] else None
         if not author:
             raise SystemExit('track needs --author "Name as he signs"')
-        do_track(argv[2], argv[3], json.load(open(argv[4])), author, layout='--layout' in argv)
+        do_track(argv[2], argv[3], read_plan(argv[4]), author, layout='--layout' in argv)
     elif cmd == 'compare':
         do_compare(argv[2], argv[3])
-    else:
-        print(__doc__); return 2
     return 0
 
 if __name__ == '__main__':

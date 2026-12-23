@@ -230,7 +230,7 @@ def run(pkgs, manifest=None, host=None, exclude=EXCLUDE_DEFAULT, out=sys.stderr)
     for p in pkgs:
         try:
             name, desc, wtu = read_package(p)
-        except (Unreadable, UnicodeDecodeError, zipfile.BadZipFile, OSError) as exc:
+        except Exception as exc:  # damaged data raises zipfile, zlib, lzma and other types
             out.write("FAIL  cannot read the package: %s\n" % exc)
             return 1
         old = account.get(name)
@@ -282,13 +282,13 @@ def _selftest(d, io):
     man = os.path.join(d, "manifest.json")
 
     def write_manifest(entries):
-        with open(man, "w") as fh:
+        with open(man, "w", encoding="utf-8") as fh:
             json.dump({"skills": [{"name": n, "description": v} for n, v in entries]}, fh)
 
     def package(name, frontmatter):
         folder = os.path.join(d, name)
         os.makedirs(folder, exist_ok=True)
-        with open(os.path.join(folder, "SKILL.md"), "w") as fh:
+        with open(os.path.join(folder, "SKILL.md"), "w", encoding="utf-8") as fh:
             fh.write("---\nname: %s\n%s\n---\n\n# X\n\nBody.\n" % (name, frontmatter))
         return folder
 

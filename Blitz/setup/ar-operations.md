@@ -6,7 +6,7 @@ The existing `company.py receivables` command calculates balances from a supplie
 
 Keep the journal and its backups in dedicated directories. For example, create a company draft in `practice/plan` and a journal in `practice/books`. The draft initializer refuses to add a directory inside a journal because the extra entry would prevent the journal from reopening.
 
-From a checkout of `main` on Windows or Linux, choose a new local directory outside the kit. The parent directory must already exist. The examples use Python 3.12+ and the standard library.
+From a checkout of `main` on Windows, Linux or macOS, choose a new local directory outside the kit. The parent directory must already exist. The examples use Python 3.12+ and the standard library.
 
 ```sh
 practice="${PWD}-ar-practice"

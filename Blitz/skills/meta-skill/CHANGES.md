@@ -1,5 +1,9 @@
 # meta-skill adaptation record
 
+## Unreleased, 23-12-2026
+
+The scripts read and write files, the report stream and the text they send to `claude` as UTF-8 on every platform. Windows used its legacy code page before, so a curly quote in a `SKILL.md` could stop `quick_validate.py` or load as other characters. `package_skill.py` and `generate_review.py` no longer stop when a piped Windows console cannot encode their status marks. Existing licenses and attribution notices are unchanged.
+
 ## v2.1OAI, 11-10-2026
 
 Adapted from the corresponding method in Blitz v2OAI. The method identity is retained. Personal profiles, account observations, private-case narratives and internal operating history were removed or replaced with configurable guidance and synthetic examples. The untouched v2OAI source remains a separately preserved baseline, outside this repository.

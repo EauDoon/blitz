@@ -72,7 +72,7 @@ def main():
     args = parser.parse_args()
     try:
         report = scan(args.root, args.artifacts)
-    except (OSError, ValueError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
+    except Exception as error:  # a scan that cannot read its input has failed, whatever the reader raised
         report = {"result": "fail", "error": type(error).__name__}
     print(json.dumps(report, indent=2))
     return {"pass": 0, "partial": 2, "fail": 1}[report["result"]]

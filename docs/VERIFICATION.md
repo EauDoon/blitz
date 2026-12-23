@@ -9,14 +9,17 @@ Use a verified Python 3.12+ executable from repository root and new output direc
 ```sh
 python -B Blitz/setup/verify_kit.py
 python -B Blitz/evals/run_all.py --out .verification/local
+python -B tools/run_tests.py --out .verification/tests
 mkdir .dist
 python -B tools/release.py build --out .dist/release
 python -B tools/check_publication.py
 ```
 
-The release runner records each suite command, result and output. Nonzero, blocked, skipped and unrun checks must not be reported as passes. Local logs may contain machine paths and remain ignored; the release receipt summarizes relevant results without personal paths.
+Both runners use up to four processes; pass `--jobs 1` to run one at a time. The contract redline tests need `lxml` and are skipped without it; CI installs it.
 
-Run the meaningful repository packaging tests as specified by CI, including two identical builds and source-drift/output-boundary failures. CI uses a fresh Linux checkout so native symlink defenses are exercised. The Windows baseline run is recorded separately, including OS privilege limits.
+The release runner records each suite command, result and output. Nonzero, blocked, skipped and unrun checks must not be reported as passes. When a file skips tests, the runner prints the number beside its result and records it; those tests did not run. Local logs may contain machine paths and remain ignored; the release receipt summarizes relevant results without personal paths.
+
+Run the meaningful repository packaging tests as specified by CI, including two identical builds and source-drift/output-boundary failures. CI uses a fresh Linux checkout so native symlink defenses are exercised, and runs the kit suites and regression tests on Windows and macOS as well. The Windows baseline run is recorded separately, including OS privilege limits.
 
 ## Review layers
 

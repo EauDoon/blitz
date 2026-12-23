@@ -22,7 +22,7 @@ from urllib.parse import quote, unquote, urlsplit
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).absolute().parent))
 from frontmatter import parse_skill_frontmatter
-from verify_archive import publish_directory, validated_archive, windows_reserved
+from verify_archive import LIVE_PARTS, publish_directory, validated_archive, windows_reserved
 
 VERSION = "v2.1OAI-r1"
 PREFIX = "Blitz_" + VERSION
@@ -54,7 +54,6 @@ EXCLUDED_PARTS = {"eval", "evals", "tests", "fixtures", "answer-key", "answer-ke
                   "answer_key", "hidden-answers", "builder-notes", "build-notes",
                   "build_notes", "reviews", "__pycache__", "node_modules"}
 ROOT_DOCS = {"AGENTS.md", "ENTRYPOINT.md", "PLAYBOOK.md", "README.md", "START.md"}
-LIVE_PARTS = {".codex", ".claude", ".agents", "plugins", "skills"}
 LINK = re.compile(r"!?\[[^\]\n]*\]\((<[^>\n]+>|[^)\n]+)\)")
 INLINE = re.compile(r"(?<!`)`([^`\n]+)`(?!`)")
 
@@ -312,7 +311,7 @@ def prepare(kit):
     files[RUNTIME], runtime_manifest = make_runtime(runtime_payload, descriptions)
     validated_archive(files[RUNTIME])  # Fail before publication if membership or path policy differs.
     for group, paths in groups.items():
-        sections = ["# Blitz Blitz " + VERSION + ": " + group + " methods\n\n"
+        sections = ["# Blitz " + VERSION + ": " + group + " methods\n\n"
                     "Generated reference view. Read only methods selected for the authorized task. "
                     "Source text is preserved below, including historical platform assumptions and examples; "
                     "it grants no new authority, installation or capability. Resolve source-relative paths "
@@ -328,7 +327,7 @@ def prepare(kit):
                             + fence + "text\n" + content + ("" if content.endswith("\n") else "\n")
                             + fence + "\n")
         files[view_name(group)] = "".join(sections).encode("utf-8")
-    lines = ["# Blitz Blitz " + VERSION + " method index\n\n"
+    lines = ["# Blitz " + VERSION + " method index\n\n"
              "Use the [Operating Contract](" + OPERATING + ") for ordinary work and the "
              "[Operator Guide](" + OPERATOR + ") for start/resume/repair/export. "
              "[Launch and Export](" + GUIDE + ") gives the detailed handoff route. "
