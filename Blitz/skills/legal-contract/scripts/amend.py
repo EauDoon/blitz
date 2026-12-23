@@ -30,12 +30,14 @@ class Docx:
     def __init__(self, path):
         self.path = path
         try:
-            z = zipfile.ZipFile(path)
-        except (zipfile.BadZipFile, OSError) as e:
+            with zipfile.ZipFile(path) as z:
+                self.names = z.namelist()
+                self.raw = {n: z.read(n) for n in self.names}
+            self.xml = {n: etree.fromstring(self.raw[n]) for n in self.names if TEXT_PARTS.match(n)}
+        except Exception as e:  # damaged data raises zipfile, zlib, lxml and other types
             raise SystemExit(f'{path!r} does not open as a .docx ({e}); pasted or extracted text is not a base file')
-        self.names = z.namelist()
-        self.raw = {n: z.read(n) for n in self.names}
-        self.xml = {n: etree.fromstring(self.raw[n]) for n in self.names if TEXT_PARTS.match(n)}
+        if 'word/document.xml' not in self.xml:
+            raise SystemExit(f'{path!r} has no word/document.xml; it is not a Word document')
 
     def save(self, out):
         zo = zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED)
@@ -108,25 +110,21 @@ def set_t(t, text):
     if text.startswith(' ') or text.endswith(' ') or '  ' in text:
         t.set('{http://www.w3.org/XML/1998/namespace}space', 'preserve')
 
+def text_span(chars, i, n):
+    """The span chars[i:i+n] as {w:t: (start, end)} in document order; refused unless every character is plain text."""
+    span = {}
+    for t, k, _ in chars[i:i + n]:
+        if t.tag != q('t'):
+            raise SystemExit('replacement span starts on or crosses a tab, break or field; split the change in two')
+        span[t] = (span.get(t, (k, 0))[0], k + 1)
+    return span
+
 def replace_span(chars, i, n, new):
     """Replace chars[i:i+n] with new, writing into the first w:t of the span and blanking the rest."""
-    span = chars[i:i + n]
-    first_t = span[0][0]
-    if first_t.tag != q('t'):
-        raise SystemExit('replacement span starts on a tab or break; widen the old text to start on a word')
-    # group span positions by t element
-    by_t = {}
-    for t, k, _ in span:
-        by_t.setdefault(t, []).append(k)
-    for t, ks in by_t.items():
-        if t.tag != q('t'):
-            raise SystemExit('replacement span crosses a tab, break or field; split the change in two')
+    for t, (lo, hi) in text_span(chars, i, n).items():
         txt = t.text or ''
-        lo, hi = min(ks), max(ks) + 1
-        if t is first_t:
-            set_t(t, txt[:lo] + new + txt[hi:])
-        else:
-            set_t(t, txt[:lo] + txt[hi:])
+        set_t(t, txt[:lo] + new + txt[hi:])
+        new = ''
 
 
 # ---------- apply ----------
@@ -329,6 +327,14 @@ def split_run_at(t, k):
 def starts_run(t):
     return all(el.tag == q('rPr') for el in t.itersiblings(preceding=True))
 
+def isolate(t, lo, hi):
+    """Give characters lo to hi of w:t `t` a run of their own, in place, and return that run."""
+    if hi < len(t.text or '') or t.getnext() is not None:
+        split_run_at(t, hi)
+    if lo > 0 or not starts_run(t):
+        t = split_run_at(t, lo)
+    return t.getparent()
+
 def do_track(inp, out, plan, author, layout=False):
     doc = Docx(inp)
     if any(n.startswith('_xmlsignatures/') for n in doc.names):
@@ -339,47 +345,26 @@ def do_track(inp, out, plan, author, layout=False):
         hits = find_matches(doc, rp['old'])
         if len(hits) != 1:
             raise SystemExit(f"row {rp.get('id')}: old text found {len(hits)} times, need exactly 1")
-        name, p, chars, i = hits[0]
-        n = len(rp['old'])
-        first_t, k0, _ = chars[i]
-        last_t, k1, _ = chars[i + n - 1]
-        if first_t.tag != q('t') or last_t.tag != q('t'):
-            raise SystemExit('a tracked span must start and end on text, not a tab')
-        # isolate the span into whole runs; a tab or break beside it in the same run stays outside the span
-        if k1 + 1 < len(last_t.text or '') or last_t.getnext() is not None:
-            split_run_at(last_t, k1 + 1)
-        if k0 > 0 or not starts_run(first_t):
-            first_t = split_run_at(first_t, k0)
-        # collect runs from first_t's run to last_t's run (siblings under the same parent)
-        runs = []
-        r = first_t.getparent()
-        span_text = rp['old']
-        acc = ''
-        while r is not None:
-            runs.append(r)
-            acc += ''.join((c.text or '') if c.tag == q('t') else '\t' for c in r if c.tag in (q('t'), q('tab')))
-            if len(acc) >= len(span_text):
-                break
-            r = r.getnext()
-            while r is not None and r.tag != q('r'):
-                r = r.getnext()
-        if acc != span_text:
-            raise SystemExit(f"row {rp.get('id')}: run isolation failed ({acc[:40]!r} vs {span_text[:40]!r})")
-        parent = runs[0].getparent()
-        pos = parent.index(runs[0])
-        d = etree.Element(q('del')); d.set(q('id'), str(next_id)); d.set(q('author'), author); d.set(q('date'), date); next_id += 1
+        _, _, chars, i = hits[0]
+        runs = [isolate(t, lo, hi) for t, (lo, hi) in text_span(chars, i, len(rp['old'])).items()]
+        # Mark each run where it stands. A note reference, comment mark or earlier deletion inside the span
+        # keeps its place, so accepting gives the clean copy and rejecting gives the original.
+        dels = []
         for r in runs:
-            parent.remove(r)
             for t in r.findall(q('t')):
                 t.tag = q('delText')
-            d.append(r)
-        ins = etree.Element(q('ins')); ins.set(q('id'), str(next_id)); ins.set(q('author'), author); ins.set(q('date'), date); next_id += 1
+            if dels and r.getprevious() is dels[-1]:
+                dels[-1].append(r)
+            else:
+                d = _mark('del', next_id, author, date); next_id += 1
+                r.getparent().replace(r, d); d.append(r); dels.append(d)
+        ins = _mark('ins', next_id, author, date); next_id += 1
         nr = etree.SubElement(ins, q('r'))
         rpr = runs[0].find(q('rPr'))
         if rpr is not None:
             nr.append(copy.deepcopy(rpr))
         nt = etree.SubElement(nr, q('t')); set_t(nt, rp['new'])
-        parent.insert(pos, d); parent.insert(pos + 1, ins)
+        dels[0].addnext(ins)
     ids = [next_id]
     paragraph_ops(doc, plan.get('paragraphs', []), tracked=(ids, author, date))
     next_id = ids[0]

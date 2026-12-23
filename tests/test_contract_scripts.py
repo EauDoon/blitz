@@ -16,6 +16,7 @@ import zipfile
 SCRIPTS = Path(__file__).resolve().parents[1] / "Blitz/skills/legal-contract/scripts"
 W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 HAS_LXML = importlib.util.find_spec("lxml") is not None
+NOTE = "\u203b"  # stands for a footnote reference in the expected text
 
 
 def write_docx(path, body):
@@ -66,12 +67,12 @@ class Redlines(Workspace):
         spec.loader.exec_module(cls.amend)
 
     def text(self, path, accept):
-        """Paragraph text, tabs and breaks after accepting or rejecting every tracked change."""
+        """Paragraph text, tabs, breaks and note references after accepting or rejecting every tracked change."""
         q = self.amend.q
         with zipfile.ZipFile(path) as bundle:
             root = self.amend.etree.fromstring(bundle.read("word/document.xml"))
         hidden = q("del") if accept else q("ins")
-        marks = {q("tab"): "\t", q("br"): "\n"}
+        marks = {q("tab"): "\t", q("br"): "\n", q("footnoteReference"): NOTE}
         paragraphs = []
         for p in root.iter(q("p")):
             runs = [r for r in p.iter(q("r")) if not any(a.tag == hidden for a in r.iterancestors())]
@@ -94,33 +95,69 @@ class Redlines(Workspace):
         self.assertEqual(self.text(redline, accept=False), ["Fee: USD 100\tdue monthly"])
         self.assertEqual(self.text(clean, accept=True), ["Fee: USD 250\tdue monthly"])
 
-    def test_accept_equals_clean_copy_and_reject_restores_the_original(self):
-        rng = random.Random(20261223)
-        for case in range(200):
-            letters = iter("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789")
-            body, original = "", ""
+    def random_paragraph(self, rng):
+        """Return XML and its pieces as (text, origin); origin is live, inserted or deleted earlier, or note."""
+        letters = (chr(code) for code in range(0x4E00, 0x9000))  # every letter differs, so any span is unique
+        xml, pieces = "", []
+        for _ in range(rng.randint(1, 5)):
+            wrapper = rng.choice(["{}", "{}", "{}", "<w:hyperlink>{}</w:hyperlink>",
+                                  "<w:sdt><w:sdtContent>{}</w:sdtContent></w:sdt>", "<w:ins>{}</w:ins>", "<w:del>{}</w:del>"])
+            origin = {"<w:ins>": "inserted", "<w:del>": "deleted"}.get(wrapper[:7], "live")
+            run = rng.choice(["", "<w:rPr><w:b/></w:rPr>"])
             for _ in range(rng.randint(1, 4)):
-                body += "<w:r>" + rng.choice(["", "<w:rPr><w:b/></w:rPr>"])
-                for _ in range(rng.randint(1, 4)):
-                    kind = rng.random()
-                    word = "\t" if kind < .25 else "\n" if kind < .35 else "".join(
-                        next(letters) for _ in range(rng.randint(1, 4)))
-                    body += {"\t": "<w:tab/>", "\n": "<w:br/>"}.get(word, f"<w:t>{word}</w:t>")
-                    original += word
-                body += "</w:r>"
-            words = list(re.finditer(r"[^\t\n]+", original))
+                kind = rng.random()
+                if origin != "deleted" and kind < .1:
+                    run += '<w:footnoteReference w:id="2"/>'
+                    pieces.append((NOTE, "note" if origin == "live" else "inserted note"))
+                elif origin != "deleted" and kind < .3:
+                    text = rng.choice("\t\n")
+                    run += {"\t": "<w:tab/>", "\n": "<w:br/>"}[text]
+                    pieces.append((text, origin))
+                else:
+                    text = "".join(next(letters) for _ in range(rng.randint(1, 4)))
+                    tag = "delText" if origin == "deleted" else "t"
+                    run += f"<w:{tag}>{text}</w:{tag}>"
+                    pieces.append((text, origin))
+            xml += wrapper.format(f"<w:r>{run}</w:r>")
+        return f"<w:p>{xml}</w:p>", pieces
+
+    def test_accept_equals_clean_copy_and_reject_restores_the_original(self):
+        """The expected text comes from the generated pieces, not from the script's own reading of the file."""
+        rng = random.Random(20261223)
+        checked = 0
+        for case in range(300):
+            xml, pieces = self.random_paragraph(rng)
+            searchable = "".join(text for text, origin in pieces if origin in ("live", "inserted"))
+            words = list(re.finditer(r"[^\t\n]+", searchable))
             if not words:
                 continue
             word = rng.choice(words)
             start = rng.randint(word.start(), word.end() - 1)
-            end = rng.randint(start + 1, word.end())
-            expected = original[:start] + "[NEW]" + original[end:]
-            with self.subTest(case=case, original=original, old=original[start:end]):
-                write_docx(self.source, f"<w:p>{body}</w:p>")
-                redline, clean = self.edit({"replacements": [{"id": 1, "old": original[start:end], "new": "[NEW]"}]})
-                self.assertEqual(self.text(redline, accept=True), [expected])
-                self.assertEqual(self.text(redline, accept=False), [original])
-                self.assertEqual(self.text(clean, accept=True), [expected])
+            old = searchable[start:rng.randint(start + 1, word.end())]
+            accepted = rejected = ""
+            for text, origin in pieces:
+                for letter in text:
+                    if origin != "deleted":
+                        accepted += "[NEW]" if letter == old[0] else "" if letter in old else letter
+                    if not origin.startswith("inserted"):
+                        rejected += letter
+            with self.subTest(case=case, xml=xml, old=old):
+                write_docx(self.source, xml)
+                redline, clean = self.edit({"replacements": [{"id": 1, "old": old, "new": "[NEW]"}]})
+                self.assertEqual(self.text(redline, accept=True), [accepted])
+                self.assertEqual(self.text(redline, accept=False), [rejected])
+                self.assertEqual(self.text(clean, accept=True), [accepted])
+            checked += 1
+        self.assertGreater(checked, 250)
+
+    def test_a_span_across_a_tab_is_refused_in_both_copies(self):
+        write_docx(self.source, "<w:p><w:r><w:t>Fee</w:t><w:tab/><w:t>USD 100</w:t></w:r></w:p>")
+        plan = {"replacements": [{"id": 1, "old": "Fee\tUSD", "new": "Cost"}]}
+        for command in (lambda out: self.amend.do_track(str(self.source), out, plan, "Synthetic Author"),
+                        lambda out: self.amend.do_apply(str(self.source), out, plan)):
+            with self.assertRaisesRegex(SystemExit, "crosses a tab"):
+                command(str(self.root / "out.docx"))
+        self.assertFalse((self.root / "out.docx").exists())
 
     def test_tracked_paragraph_deletion_covers_linked_and_inserted_text(self):
         write_docx(self.source, "<w:p><w:r><w:t>Notice to </w:t></w:r><w:hyperlink><w:r><w:t>the agent</w:t></w:r>"
@@ -147,11 +184,23 @@ class Redlines(Workspace):
             self.assertEqual(self.text(output, accept=True), [new])
 
     def test_bad_arguments_and_files_are_explained(self):
-        (self.root / "notes.txt").write_text("not a document", encoding="utf-8")
-        for args in (["scan"], ["scan", self.root / "notes.txt"], ["apply", "a", "b", self.root / "absent.json"]):
-            result = run("amend.py", *args)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertNotIn("Traceback", result.stderr)
+        notes, damaged, other = self.root / "notes.txt", self.root / "damaged.docx", self.root / "other.docx"
+        notes.write_text("not a document", encoding="utf-8")
+        with zipfile.ZipFile(damaged, "w", zipfile.ZIP_DEFLATED) as bundle:
+            bundle.writestr("word/document.xml", "synthetic " * 200)
+        data = bytearray(damaged.read_bytes())
+        data[30 + len("word/document.xml")] |= 0b110  # a reserved block type, an error for zlib
+        damaged.write_bytes(data)
+        with zipfile.ZipFile(other, "w") as bundle:
+            bundle.writestr("readme.txt", "synthetic")
+        for script, args in (("amend.py", ["scan"]), ("amend.py", ["scan", notes]), ("amend.py", ["scan", damaged]),
+                             ("amend.py", ["scan", other]), ("structure_gate.py", [damaged, damaged]),
+                             ("amend.py", ["apply", "a", "b", self.root / "absent.json"])):
+            with self.subTest(script=script, args=args):
+                result = run(script, *args)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertTrue(result.stderr.strip())
+                self.assertNotIn("Traceback", result.stderr)
 
 
 if __name__ == "__main__":

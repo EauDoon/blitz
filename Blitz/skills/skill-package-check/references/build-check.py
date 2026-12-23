@@ -88,6 +88,7 @@ def load_package(path):
         return None, {}
     if bad is not None:
         err("corrupt member in zip: %s" % bad)
+        return None, {}
 
     names = [n for n in zf.namelist() if not n.endswith("/")]
     if not names:
@@ -261,7 +262,8 @@ def check(path):
         err("more than one SKILL.md in the package: %s" % ", ".join(sorted(md_paths)))
 
     try:
-        text = files["SKILL.md"].decode("utf-8")
+        # YAML treats CRLF as a line end; Windows editors write it.
+        text = files["SKILL.md"].decode("utf-8").replace("\r\n", "\n")
     except UnicodeDecodeError:
         err("SKILL.md is not valid UTF-8")
         return finish()
