@@ -1,5 +1,7 @@
 """Regression: failing, missing and timed-out suites must never look green."""
+import contextlib
 import importlib.util
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -29,6 +31,23 @@ class RunnerChecks(unittest.TestCase):
             code=runner.run_checks([('slow',['-c','import time; time.sleep(2)'])],kit,out,timeout=.05)
             self.assertEqual(code,1)
             self.assertEqual(json.loads((out/'results.json').read_text())['checks'][0]['result'],'timeout')
+
+    def test_parallel_run_keeps_registered_order_and_separate_temporary_directories(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root=Path(raw); kit=root/'kit'; kit.mkdir(); out=root/'results'
+            show='import tempfile,time; time.sleep(%s); print(tempfile.gettempdir())'
+            checks=[('slow',['-c',show%.4]),('bad',['-c','print("cause"); raise SystemExit(3)']),('fast',['-c',show%0])]
+            printed=io.StringIO()
+            with contextlib.redirect_stdout(printed):
+                self.assertEqual(runner.run_checks(checks,kit,out,jobs=3),1)
+            receipt=json.loads((out/'results.json').read_text())
+            self.assertTrue(receipt['complete'])
+            self.assertEqual([r['name'] for r in receipt['checks']],['slow','bad','fast'])
+            self.assertEqual([r['exit'] for r in receipt['checks']],[0,3,0])
+            folders={(out/(name+'.txt')).read_text().strip() for name in ('slow','fast')}
+            self.assertEqual(len(folders),2)
+            self.assertIn('cause',printed.getvalue())
+            with self.assertRaises(ValueError): runner.run_checks(checks,kit,root/'none',jobs=0)
 
     def test_missing_suite_file_fails(self):
         with tempfile.TemporaryDirectory() as raw:

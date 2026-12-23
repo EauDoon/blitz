@@ -1,4 +1,5 @@
 """Handled failures for hostile or mistaken tool input; synthetic data only."""
+import ast
 import hashlib
 import json
 import shutil
@@ -54,6 +55,27 @@ class ToolInputTests(unittest.TestCase):
         mistaken = run(updater, "--check")
         self.assertEqual(manifest.read_bytes(), marker, "an unknown argument rewrote the manifest")
         self.assertEqual(mistaken.returncode, 2)
+
+    def test_shipped_python_names_its_text_encoding(self):
+        """Windows otherwise reads and writes a legacy code page, which corrupts or rejects UTF-8 text."""
+        def implicit(call):
+            if any(keyword.arg == "encoding" for keyword in call.keywords):
+                return False
+            if isinstance(call.func, ast.Attribute):
+                return (call.func.attr == "read_text" and not call.args
+                        or call.func.attr == "write_text" and len(call.args) == 1)
+            if not isinstance(call.func, ast.Name) or call.func.id != "open":
+                return False
+            modes = [*call.args[1:2], *(k.value for k in call.keywords if k.arg == "mode")]
+            return not (modes and isinstance(modes[0], ast.Constant) and "b" in modes[0].value)
+
+        found = []
+        for path in sorted([*(ROOT / "Blitz/setup").rglob("*.py"), *(ROOT / "Blitz/skills").rglob("*.py"),
+                            *(ROOT / "tools").rglob("*.py")]):
+            tree = ast.parse(path.read_text(encoding="utf-8-sig"))
+            found += [f"{path.relative_to(ROOT).as_posix()}:{node.lineno}" for node in ast.walk(tree)
+                      if isinstance(node, ast.Call) and implicit(node)]
+        self.assertEqual(found, [])
 
 
 if __name__ == "__main__":

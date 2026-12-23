@@ -1,5 +1,9 @@
 # v2.1OAI, 02-10-2026
 
+## Unreleased, 23-12-2026
+
+Modified by EauDoon. Added the read order for an ordinary request and the rules for finding a method: a revision pinned in file 00, then an installed host skill with the same role, then the kit copy, then the generated Method Index. A method that names a skill outside the kit now has a stated fallback. Added `website-cloner` to the routing matrix. Removed a duplicated project name from the description and the scope gate, and a reference to a private decision record. Scope, authority, stage gates and case evaluations are unchanged.
+
 ## v2.1OAI-r1, 11-10-2026
 
 Modified by EauDoon. Renamed the latest source guide and generated source identities to standalone Blitz. Core scope, authority and operating safeguards are unchanged.

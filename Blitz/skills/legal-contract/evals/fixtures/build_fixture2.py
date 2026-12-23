@@ -1,7 +1,7 @@
 import sys, json
 from docx.shared import Pt
 import os
-exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build_fixture.py')).read().split("if __name__")[0])
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build_fixture.py'), encoding='utf-8').read().split("if __name__")[0])
 from docx import Document
 def sigblock(d, filler):
     for _ in range(filler):

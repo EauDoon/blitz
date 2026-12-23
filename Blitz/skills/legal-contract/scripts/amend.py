@@ -29,7 +29,10 @@ START_DEFAULT = r'^(IN WITNESS|SIGNED,? (SEALED|by|BY|for|FOR)|Signed,? (sealed|
 class Docx:
     def __init__(self, path):
         self.path = path
-        z = zipfile.ZipFile(path)
+        try:
+            z = zipfile.ZipFile(path)
+        except (zipfile.BadZipFile, OSError) as e:
+            raise SystemExit(f'{path!r} does not open as a .docx ({e}); pasted or extracted text is not a base file')
         self.names = z.namelist()
         self.raw = {n: z.read(n) for n in self.names}
         self.xml = {n: etree.fromstring(self.raw[n]) for n in self.names if TEXT_PARTS.match(n)}
@@ -215,9 +218,11 @@ def paragraph_ops(doc, ops, tracked):
                 if prpr is None:
                     prpr = etree.SubElement(ppr, q('rPr'))
                 prpr.insert(0, _mark('del', ids[0], author, date)); ids[0] += 1
-                for r in [r for r in p if r.tag == q('r')]:
+                # runs can sit inside a hyperlink, a content control or an earlier insertion, not only under w:p
+                own = [r for r in p.iter(q('r')) if not _in_del(r) and next(r.iterancestors(q('p'))) is p]
+                for r in own:
                     d = _mark('del', ids[0], author, date); ids[0] += 1
-                    p.replace(r, d); d.append(r)
+                    r.getparent().replace(r, d); d.append(r)
                     for t in r.findall(q('t')):
                         t.tag = q('delText')
         else:
@@ -298,17 +303,31 @@ def do_apply(inp, out, plan):
 # ---------- track ----------
 
 def split_run_at(t, k):
-    """Split the run holding w:t `t` so that t's text[k:] moves to a new run after it. Returns the new w:t."""
+    """Split the run holding w:t `t` before character k. The rest of the run moves to a new run after it:
+    t's text[k:] and every tab, break or text node that follows t, in order. Returns the w:t that starts the new run."""
     r = t.getparent()
-    r2 = copy.deepcopy(r)
-    for el in list(r2):
-        if el.tag != q('rPr'):
-            r2.remove(el)
-    t2 = etree.SubElement(r2, q('t'))
-    set_t(t2, (t.text or '')[k:])
-    set_t(t, (t.text or '')[:k])
+    r2 = etree.Element(r.tag, r.attrib)
+    rpr = r.find(q('rPr'))
+    if rpr is not None:
+        r2.append(copy.deepcopy(rpr))
+    after = list(t.itersiblings())
+    text = t.text or ''
+    if k == 0:
+        t2 = t
+        r2.append(t)
+    elif k < len(text):
+        t2 = etree.SubElement(r2, q('t'))
+        set_t(t2, text[k:])
+        set_t(t, text[:k])
+    else:
+        t2 = None
+    for el in after:
+        r2.append(el)
     r.addnext(r2)
     return t2
+
+def starts_run(t):
+    return all(el.tag == q('rPr') for el in t.itersiblings(preceding=True))
 
 def do_track(inp, out, plan, author, layout=False):
     doc = Docx(inp)
@@ -326,16 +345,14 @@ def do_track(inp, out, plan, author, layout=False):
         last_t, k1, _ = chars[i + n - 1]
         if first_t.tag != q('t') or last_t.tag != q('t'):
             raise SystemExit('a tracked span must start and end on text, not a tab')
-        # isolate the span into whole runs
-        if k1 + 1 < len(last_t.text or ''):
+        # isolate the span into whole runs; a tab or break beside it in the same run stays outside the span
+        if k1 + 1 < len(last_t.text or '') or last_t.getnext() is not None:
             split_run_at(last_t, k1 + 1)
-        if k0 > 0:
+        if k0 > 0 or not starts_run(first_t):
             first_t = split_run_at(first_t, k0)
         # collect runs from first_t's run to last_t's run (siblings under the same parent)
         runs = []
         r = first_t.getparent()
-        end_r = last_t.getparent() if last_t is not first_t or k0 == 0 else first_t.getparent()
-        # after splitting, last_t may have moved; recompute the run holding the span end
         span_text = rp['old']
         acc = ''
         while r is not None:
@@ -468,23 +485,34 @@ def do_scan(inp):
     print(json.dumps(info, indent=2))
 
 
+def read_plan(path):
+    try:
+        with open(path, encoding='utf-8-sig') as f:
+            return json.load(f)
+    except (OSError, ValueError) as e:
+        raise SystemExit(f'cannot read plan {path!r} ({e}); it must be UTF-8 JSON shaped like PLAN.json in the header of amend.py')
+
+
 def main(argv):
-    if len(argv) < 2:
+    need = {'scan': 3, 'apply': 5, 'track': 5, 'compare': 4}
+    if len(argv) < 2 or argv[1] not in need:
         print(__doc__); return 2
+    if len(argv) < need[argv[1]]:
+        raise SystemExit(f'{argv[1]} needs {need[argv[1]] - 2} file argument(s), got {len(argv) - 2}; usage is in the header of amend.py')
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(errors='backslashreplace')  # a legacy Windows console cannot print every clause
     cmd = argv[1]
     if cmd == 'scan':
         do_scan(argv[2])
     elif cmd == 'apply':
-        do_apply(argv[2], argv[3], json.load(open(argv[4])))
+        do_apply(argv[2], argv[3], read_plan(argv[4]))
     elif cmd == 'track':
-        author = argv[argv.index('--author') + 1] if '--author' in argv else None
+        author = argv[argv.index('--author') + 1] if '--author' in argv[:-1] else None
         if not author:
             raise SystemExit('track needs --author "Name as he signs"')
-        do_track(argv[2], argv[3], json.load(open(argv[4])), author, layout='--layout' in argv)
+        do_track(argv[2], argv[3], read_plan(argv[4]), author, layout='--layout' in argv)
     elif cmd == 'compare':
         do_compare(argv[2], argv[3])
-    else:
-        print(__doc__); return 2
     return 0
 
 if __name__ == '__main__':

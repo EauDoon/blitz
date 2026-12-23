@@ -121,14 +121,19 @@ def initialize(raw_out, name, owner):
         ),
         "context/00 Read Me First.md": (
             f"# {name_md} 00: Read Me First\n\n"
-            f"Scribe / canonical owner: {owner_md}. Status: initialized draft.\n\n"
+            f"This is a Blitz project. Scribe / canonical owner: {owner_md}. "
+            "Status: initialized draft.\n\n"
             "## Project profile\n\n| Field | Value |\n|---|---|\n"
             f"| Type | venture |\n| Decision owner | {owner_md} |\n"
             "| Mandate pack | company profile; scope not yet adopted |\n"
             "| Regulated | Unknown; determine activity and jurisdictions |\n\n"
             "## Project skill map\n\nNo project skill or agent integration is established.\n\n"
             "## What is live now\n\nOnly this draft workspace was created. No pilot was commissioned.\n\n"
-            "## Stage records\n\nIngestion. No readiness transition is established.\n\n"
+            "## Stage records\n\n"
+            "| Workstream | Stage | Governing revision | Blocking item | Next transition | Owner | Last update |\n"
+            "|---|---|---|---|---|---|---|\n"
+            f"| Company setup | Ingestion | None; file 03 is unadopted | A1 to D1 in file 09 | "
+            f"The owner adopts a position in file 03 | {owner_md} | Not updated since initialization |\n\n"
             "## File map\n\n00: owner and scope. 03: adopted position. 09: open questions. "
             "10: decision log. ../company-brief.md: proposed business and evidence. "
             "../company-cash.csv: supplied financial assumptions.\n\n"
@@ -181,7 +186,7 @@ def initialize(raw_out, name, owner):
                   for path, data in sorted(files.items())],
         "template_sha256": {path: hashlib.sha256(data).hexdigest() for path, data in sources.items()},
         "limits": "Draft local files only. No business, financial, legal, or launch acceptance is established. "
-                  "Atomic publication supports Windows and Linux on a stable local filesystem.",
+                  "Atomic publication supports Windows, Linux and macOS on a stable local filesystem.",
     }
     temp = tempfile.TemporaryDirectory(prefix=".blitz-company-", dir=out.parent)
     published, failure = False, None
@@ -235,10 +240,13 @@ def parse_rows(data):
             "CSV header must contain each documented column exactly once")
     rows, seen, currencies = [], set(), set()
     for raw in reader:
+        if not raw:
+            continue  # An empty line holds no period, unlike a row of blank fields.
+        line = f"CSV line {reader.line_num}: "
         require(len(rows) < MAX_PERIODS, "CSV exceeds 1200 periods")
-        require(len(raw) == len(header), "CSV row has missing or extra fields")
+        require(len(raw) == len(header), f"{line}{len(raw)} fields; the header has {len(header)}")
         values = dict(zip(header, (v.strip() for v in raw)))
-        period = valid_label(values["period"], "period")
+        period = valid_label(values["period"], line + "period")
         require(period.casefold() not in seen, "duplicate period:" + period)
         seen.add(period.casefold())
         currency = values["currency"]

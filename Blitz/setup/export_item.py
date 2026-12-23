@@ -14,6 +14,7 @@ import tempfile
 import unicodedata
 from urllib.parse import unquote, urlsplit
 import zipfile
+import zlib
 
 
 MAX_FILE = 64 * 1024 * 1024
@@ -292,6 +293,8 @@ def inspect_archive(archive, expected_item_id=None, expected_revision=None, expe
             require(not info.is_dir() and (stat.S_IFMT(mode) in {0, stat.S_IFREG}) and
                     not info.external_attr & 0x400, "nonregular_archive_entry:" + info.filename)
             require(not info.flag_bits & 1, "encrypted_entry:" + info.filename)
+            require(info.compress_type in {zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED},
+                    "unsupported_compression:" + info.filename)
             require(info.file_size <= MAX_FILE, "oversize_entry:" + info.filename)
             total += info.file_size
         require(total <= MAX_TOTAL, "oversize_archive")
@@ -402,7 +405,7 @@ def main():
             result = build_archive(args.root, args.contract, args.output, args.expected_revision)
         else:
             result = inspect_archive(args.archive, args.expected_item_id, args.expected_revision, args.expected_sha256)
-    except (OSError, ValueError, TypeError, KeyError, zipfile.BadZipFile, RuntimeError) as exc:
+    except (OSError, ValueError, TypeError, KeyError, zipfile.BadZipFile, zlib.error, RuntimeError, EOFError) as exc:
         result = {"result": "fail", "errors": [str(exc)], "limits": LIMITS}
         if getattr(exc, "cleanup_warning", None):
             result["cleanup_warning"] = exc.cleanup_warning
