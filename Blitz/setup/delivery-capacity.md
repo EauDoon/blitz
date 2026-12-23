@@ -104,3 +104,19 @@ Each conflicting dependency lists all proven `blocking_resources` in the predece
 `assessment` is `conflicts_found` whenever there is a known overload, uncovered effort, missed due period or dependency conflict. Otherwise it is `unknown` when inputs are missing, or `within_supplied_limits` when the supplied plan satisfies these checks. This last result is not a readiness gate, acceptance decision or proof of operational feasibility: intraperiod concurrency, indivisible shifts, external dependencies, quality and actual execution remain outside the model. The command checks a plan without optimizing it. The deadline totals and optimistic bounds can rule out a fit before any hours are allocated.
 
 `result` describes input completeness separately from conflicts. By default, exit **0** means all inputs are known, including when conflicts exist; exit **2** means one or more inputs are unknown; exit **1** means invalid input. Inspect `assessment`, not only the process exit code, before reviewing a commitment. `input_sha256` binds the report to the exact input bytes. Retain the report with the source revision and resolve conflicts in the owner's records; the command never changes them.
+
+## Review simultaneous delays and changes in staffing
+
+With the supplied delivery plan, add `--delay discovery "Week 2" --delay support "Week 3"`.
+The joint preview moves discovery to Week 2 and support to Week 3. Delivery
+then runs beyond the horizon. Each task may appear once. The order of the
+arguments makes no difference. Single-delay reports retain their original fields.
+
+Add `--availability analyst "Week 2" 0` to see the effect of losing the
+analyst for one week. In `availability_preview` the overload rises from 3
+to 11 hours. Delivery was already impossible by Week 2. Its earliest
+completion now falls beyond the horizon. Repeat the flag for distinct
+resource and period pairs. Each amount replaces the hours in that cell.
+A null completion means beyond the horizon, and losing an impossibility
+flag leaves feasibility open. Staffing and delay previews each start from
+the original plan. The baseline and exit status stay unchanged.
