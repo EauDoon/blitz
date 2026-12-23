@@ -121,34 +121,86 @@ class Redlines(Workspace):
             xml += wrapper.format(f"<w:r>{run}</w:r>")
         return f"<w:p>{xml}</w:p>", pieces
 
-    def test_accept_equals_clean_copy_and_reject_restores_the_original(self):
+    def check_random_paragraphs(self, cases, most_rows):
         """The expected text comes from the generated pieces, not from the script's own reading of the file."""
         rng = random.Random(20261223)
         checked = 0
-        for case in range(300):
+        for case in range(cases):
             xml, pieces = self.random_paragraph(rng)
             searchable = "".join(text for text, origin in pieces if origin in ("live", "inserted"))
             words = list(re.finditer(r"[^\t\n]+", searchable))
             if not words:
                 continue
-            word = rng.choice(words)
-            start = rng.randint(word.start(), word.end() - 1)
-            old = searchable[start:rng.randint(start + 1, word.end())]
+            olds = []
+            for word in rng.sample(words, rng.randint(1, min(most_rows, len(words)))):
+                start = rng.randint(word.start(), word.end() - 1)
+                olds.append(searchable[start:rng.randint(start + 1, word.end())])
+            new = {old[0]: f"[NEW{n}]" for n, old in enumerate(olds)}
+            replaced = set("".join(olds))
             accepted = rejected = ""
             for text, origin in pieces:
                 for letter in text:
                     if origin != "deleted":
-                        accepted += "[NEW]" if letter == old[0] else "" if letter in old else letter
+                        accepted += new.get(letter, "" if letter in replaced else letter)
                     if not origin.startswith("inserted"):
                         rejected += letter
-            with self.subTest(case=case, xml=xml, old=old):
+            with self.subTest(case=case, xml=xml, olds=olds):
                 write_docx(self.source, xml)
-                redline, clean = self.edit({"replacements": [{"id": 1, "old": old, "new": "[NEW]"}]})
+                redline, clean = self.edit({"replacements": [
+                    {"id": n, "old": old, "new": new[old[0]]} for n, old in enumerate(olds)]})
                 self.assertEqual(self.text(redline, accept=True), [accepted])
                 self.assertEqual(self.text(redline, accept=False), [rejected])
                 self.assertEqual(self.text(clean, accept=True), [accepted])
             checked += 1
-        self.assertGreater(checked, 250)
+        self.assertGreater(checked, cases * .9)
+
+    def test_accept_equals_clean_copy_and_reject_restores_the_original(self):
+        self.check_random_paragraphs(300, most_rows=1)
+
+    def test_several_rows_in_one_paragraph_keep_the_same_promise(self):
+        self.check_random_paragraphs(200, most_rows=4)
+
+    def test_both_copies_match_rows_on_the_original_text(self):
+        def outcome(command, *rows):
+            plan = {"replacements": [{"id": n, "old": old, "new": new} for n, (old, new) in enumerate(rows)]}
+            out = self.root / "out.docx"
+            with contextlib.redirect_stdout(io.StringIO()):
+                command(str(self.source), str(out), plan)
+            return self.text(out, accept=True)
+        track = lambda *args: self.amend.do_track(*args, "Synthetic Author")
+        write_docx(self.source, "<w:p><w:r><w:t>Tenant gives 10 days notice to Alpha, copy Beta</w:t></w:r></w:p>")
+        for command in (self.amend.do_apply, track):
+            for rows in ([("10", "100"), ("0 days", "5 days")], [("10 days", "30 days"), ("days notice", "weeks notice")]):
+                with self.subTest(rows=rows), self.assertRaisesRegex(SystemExit, "overlaps"):
+                    outcome(command, *rows)
+            self.assertEqual(outcome(command, ("Alpha", "Beta"), ("Beta", "Gamma")),
+                             ["Tenant gives 10 days notice to Beta, copy Gamma"])
+            with self.assertRaisesRegex(SystemExit, "found [0-9]+ times"):
+                outcome(command, ("10 days", "30 days"), ("e", "x"))
+
+    def test_revision_marks_stay_unique_and_new_text_carries_none(self):
+        change = '<w:rPr><w:b/><w:rPrChange w:id="5" w:author="Earlier"><w:rPr/></w:rPrChange></w:rPr>'
+        write_docx(self.source, f"<w:p><w:r>{change}<w:t>Rent is due on Monday</w:t></w:r></w:p>")
+        redline, _ = self.edit({"replacements": [{"id": 1, "old": "due", "new": "payable"}],
+                                "paragraphs": [{"insert_after": "Rent is payable on Monday", "text": "New clause"}]})
+        with zipfile.ZipFile(redline) as bundle:
+            root = self.amend.etree.fromstring(bundle.read("word/document.xml"))
+        q = self.amend.q
+        ids = [el.get(q("id")) for el in root.iter(q("ins"), q("del"), q("rPrChange"))]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual([el for ins in root.iter(q("ins")) for el in ins.iter(q("rPrChange"))], [])
+
+    def test_deleted_paragraphs_leave_a_valid_document(self):
+        write_docx(self.source, "<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Only line</w:t></w:r></w:p></w:tc></w:tr></w:tbl>"
+                                '<w:p><w:r><w:t>See </w:t></w:r><w:r><w:fldChar w:fldCharType="begin"/></w:r>'
+                                "<w:r><w:instrText>REF a</w:instrText></w:r></w:p>")
+        redline, clean = self.edit({"paragraphs": [{"delete": "Only line"}, {"delete": "See"}]})
+        with zipfile.ZipFile(clean) as bundle:
+            self.assertIn(b"<w:tc><w:p/></w:tc>", bundle.read("word/document.xml"))
+        with zipfile.ZipFile(redline) as bundle:
+            text = bundle.read("word/document.xml")
+        self.assertIn(b"<w:delInstrText>REF a", text)
+        self.assertNotIn(b"<w:instrText", text)
 
     def test_a_span_across_a_tab_is_refused_in_both_copies(self):
         write_docx(self.source, "<w:p><w:r><w:t>Fee</w:t><w:tab/><w:t>USD 100</w:t></w:r></w:p>")

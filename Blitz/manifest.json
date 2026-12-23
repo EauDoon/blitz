@@ -322,9 +322,9 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 15240,
-      "sha256": "c1901ae96d082d4a4c0d40647851e436fbf51640077b45a731a1cc8365428da5",
-      "characters": 15236
+      "bytes": 15565,
+      "sha256": "2c9c07e46c665930ca7c7a8d2459dad76872ff23f0b69a73c471c0bc5aaeae20",
+      "characters": 15561
     },
     {
       "path": "ENTRYPOINT.md",
@@ -334,9 +334,9 @@
     },
     {
       "path": "PLAYBOOK.md",
-      "bytes": 22124,
-      "sha256": "46ed613c89a8e48eb03ddb60efbe5da828582f4e41e6d980a6c880783b4d843b",
-      "characters": 22124
+      "bytes": 22165,
+      "sha256": "97f38cca29256e6121483f70357c7a01e2e229828ab96252ab07506f0ce0d33b",
+      "characters": 22165
     },
     {
       "path": "README.md",
@@ -592,9 +592,9 @@
     },
     {
       "path": "evals/run_all.py",
-      "bytes": 5327,
-      "sha256": "a6b03e2eae0099b721254c58130c460406cb92f054ee2efbf8fab03c59b3598a",
-      "characters": 5327
+      "bytes": 6264,
+      "sha256": "fadc6e8c2061b10cfc285f7b57a3bd3f6905d5fd9fe33a6ab51dc24226bfcd78",
+      "characters": 6264
     },
     {
       "path": "evals/source-conflict.md",
@@ -640,9 +640,9 @@
     },
     {
       "path": "evals/test_release_runner.py",
-      "bytes": 5137,
-      "sha256": "bfab53ddf5dd98ea0ecc5afb3489da48b2c30dc4136839ff7e34235a6d007966",
-      "characters": 5137
+      "bytes": 5288,
+      "sha256": "1c5e3648fc8de82cf3f6ef7ee92eba97871988e12cc8a7cdeb514f52d76b6c07",
+      "characters": 5288
     },
     {
       "path": "evals/test_scope_csv.py",
@@ -1144,9 +1144,9 @@
     },
     {
       "path": "setup/chatgpt.md",
-      "bytes": 9746,
-      "sha256": "9142d61410122b417d280090da7b8106bd274e06b4b2882fe8663f0e9aece812",
-      "characters": 9746
+      "bytes": 9777,
+      "sha256": "75f7a3242e4ba171ccd3cb498452e1a7b8a3699a5e30d1c263b1bd0a395a67ae",
+      "characters": 9777
     },
     {
       "path": "setup/chatgpt_stage.py",
@@ -2758,9 +2758,9 @@
     },
     {
       "path": "skills/legal-contract/CHANGES.md",
-      "bytes": 2015,
-      "sha256": "18972ef96729bbf4af98e6cc5cf84e94a2e8bd8a8ab820b89605af961179576a",
-      "characters": 2015
+      "bytes": 2315,
+      "sha256": "c0d35d6dcc69f39e6b0fea6f6488bfa4e6d250471a82be6b415c12c101f78914",
+      "characters": 2315
     },
     {
       "path": "skills/legal-contract/SKILL.md",
@@ -2836,9 +2836,9 @@
     },
     {
       "path": "skills/legal-contract/scripts/amend.py",
-      "bytes": 23471,
-      "sha256": "0e66a9e60e57dbd4b01b9d70a4e34840e4f54d996275860403f2943a1473e6b4",
-      "characters": 23471
+      "bytes": 24863,
+      "sha256": "e8b7eb9aefd625d1aaa95d1bf6e80ef797a07914b4cd29775de2512a03e64e3b",
+      "characters": 24863
     },
     {
       "path": "skills/legal-contract/scripts/page_gate.py",
@@ -2920,9 +2920,9 @@
     },
     {
       "path": "skills/meta-skill/eval-viewer/generate_review.py",
-      "bytes": 16803,
-      "sha256": "ca353bc362ac85ac794be8b01a32b7d391c6f576faadaaed6d699965e5ee8c65",
-      "characters": 16737
+      "bytes": 16839,
+      "sha256": "a9bed3cd5e50f4789194eb65a89131fa3df254ebce61d9b8cfb03d714787562c",
+      "characters": 16773
     },
     {
       "path": "skills/meta-skill/eval-viewer/viewer.html",
@@ -2980,9 +2980,9 @@
     },
     {
       "path": "skills/meta-skill/scripts/improve_description.py",
-      "bytes": 11444,
-      "sha256": "9c130cbd539a219f69be360080def411d45a75abdd505705d0be6c8e6f57369f",
-      "characters": 11444
+      "bytes": 11470,
+      "sha256": "055077b8348fa71c5ca3d599fc256eaa173e0f4477df26c56c2aecd3eeccbcdc",
+      "characters": 11470
     },
     {
       "path": "skills/meta-skill/scripts/package_skill.py",
