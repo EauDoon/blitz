@@ -5,6 +5,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -35,6 +36,9 @@ def run_check(name, args, kit, temp, timeout):
                                  text=True, encoding='utf-8', errors='replace', timeout=timeout)
         output = process.stdout + process.stderr
         row.update(exit=process.returncode, result='pass' if process.returncode == 0 else 'fail')
+        skipped = re.search(r'^(?:OK|FAILED) \(.*?skipped=(\d+)', output, re.M)
+        if skipped:
+            row['skipped'] = int(skipped[1])  # these tests did not run; say so beside the result
     except subprocess.TimeoutExpired as exc:
         def decode(value):
             return value.decode('utf-8', errors='replace') if isinstance(value, bytes) else value or ''
@@ -63,19 +67,24 @@ def run_checks(checks, kit, out, timeout=180, jobs=1):
     with ThreadPoolExecutor(max_workers=min(jobs, len(checks))) as pool:
         running = {pool.submit(run_check, name, args, kit, temp / str(index), timeout): index
                    for index, (name, args) in enumerate(checks)}
-        for future in as_completed(running):
-            row, output = future.result()
-            done[running[future]] = row
-            (out / row['output']).write_text(output, encoding='utf-8')
-            # Rewrite the receipt after every suite, in registered order, so an
-            # interrupted run stays visibly incomplete.
-            rows = [done[index] for index in sorted(done)]
-            result = {'result': 'pass' if all(r['result']=='pass' for r in rows) else 'fail',
-                      'complete': len(rows)==len(checks), 'checks': rows}
-            (out/'results.json').write_text(json.dumps(result, indent=2)+'\n', encoding='utf-8')
-            print(row['name'], row['result'], 'exit', row['exit'], flush=True)
-            if row['result'] != 'pass':
-                print(output, flush=True)  # a hosted runner discards the output file
+        try:
+            for future in as_completed(running):
+                row, output = future.result()
+                done[running[future]] = row
+                (out / row['output']).write_text(output, encoding='utf-8')
+                # Rewrite the receipt after every suite, in registered order, so an
+                # interrupted run stays visibly incomplete.
+                rows = [done[index] for index in sorted(done)]
+                result = {'result': 'pass' if all(r['result']=='pass' for r in rows) else 'fail',
+                          'complete': len(rows)==len(checks), 'checks': rows}
+                (out/'results.json').write_text(json.dumps(result, indent=2)+'\n', encoding='utf-8')
+                print(row['name'], row['result'], 'exit', row['exit'],
+                      *(['skipped', row['skipped']] if 'skipped' in row else []), flush=True)
+                if row['result'] != 'pass':
+                    print(output, flush=True)  # a hosted runner discards the output file
+        except BaseException:
+            pool.shutdown(wait=False, cancel_futures=True)  # an interrupt starts no further suite
+            raise
     return 0 if all(r['result']=='pass' for r in done.values()) else 1
 
 

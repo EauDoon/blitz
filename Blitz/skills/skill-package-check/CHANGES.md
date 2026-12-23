@@ -2,7 +2,7 @@
 
 ## Unreleased, 23-12-2026
 
-Modified by EauDoon. `references/build-check.py` exited 1 without a message when the path was not a package, was empty or was not a readable ZIP; it now prints the reason. A package with damaged compressed data gives a `FAIL` line in both checkers instead of a traceback. Self-test files are written as UTF-8.
+Modified by EauDoon. `references/build-check.py` exited 1 without a message when the path was not a package, was empty or was not a readable ZIP; it now prints the reason. A package with damaged compressed data gives a `FAIL` line in both checkers instead of a traceback. A `SKILL.md` with Windows line ends and a multi-line description is no longer rejected. Self-test files are written as UTF-8.
 
 ## v2.1OAI-r1 fix 2, 04-11-2026
 

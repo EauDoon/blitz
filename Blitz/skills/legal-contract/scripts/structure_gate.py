@@ -15,7 +15,7 @@ if len(sys.argv) != 3:
     sys.exit('usage: structure_gate.py ORIGINAL.docx AMENDED.docx')
 try:
     a, b = facts(sys.argv[1]), facts(sys.argv[2])
-except (zipfile.BadZipFile, KeyError, OSError) as e:
+except Exception as e:  # damaged data raises zipfile, zlib and other types
     sys.exit(f'STRUCTURE FAIL: cannot read a .docx ({e})')
 bad = [k for k in a if k != 'paragraphs' and a[k] != b[k]]
 print('paragraphs', a['paragraphs'], '->', b['paragraphs'])

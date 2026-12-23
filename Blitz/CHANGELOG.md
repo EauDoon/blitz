@@ -10,19 +10,19 @@ Router:
 
 Contract redlines (`legal-contract`):
 
-- `amend.py track` moved text past a tab or line break in the same Word run. "Fee: USD 100, tab, due monthly" became "Fee: tab, due monthly, USD 250". It also refused a change next to a tab. Text now stays in place, and a tracked paragraph deletion covers linked and previously inserted text.
+- `amend.py track` moved text past a tab or line break in the same Word run. "Fee: USD 100, tab, due monthly" became "Fee: tab, due monthly, USD 250". It also refused a change next to a tab, and deleted a footnote reference inside the changed text. Text and references now stay in place, also in links, content controls and earlier insertions. LibreOffice confirms the result on 60 synthetic changes; Microsoft Word was not tested.
 - `structure_gate.py` exited 0 on `STRUCTURE FAIL`, and `page_gate.py` accepted a file that it could not read. Both now exit 1.
 - The plan file is read as UTF-8 on Windows, so a curly quote or a currency sign reaches the contract unchanged.
 
 Tools:
 
 - A ZIP with damaged compressed data ended the archive opener, the item exporter, the skill package checks and the identity scan with a traceback. Each now reports a failure. The two openers also refuse compression methods that the kit never writes.
-- `build-check.py` gave no message when it could not read a package. It now says why.
+- `build-check.py` gave no message when it could not read a package. It now says why. It also rejected a correct multi-line description in a file with Windows line ends.
 - `init`, `ar init`, backup, restore and the source compilers work on macOS through its exclusive rename.
 - `chatgpt_stage.py` publishes its output in one step, so an interrupted copy leaves nothing behind.
-- An empty line in a cash CSV is skipped, and a malformed row names its line.
+- An empty line in a cash CSV is skipped. A row with the wrong number of fields or a bad period label names its line.
 - `verify_kit.py` names leftover cache files and says to delete them.
-- `run_all.py` runs up to four suites at the same time and prints the output of a suite that fails. `tools/run_tests.py` does the same for the repository tests.
+- `run_all.py` runs up to four suites at the same time, prints the output of a suite that fails and names skipped tests. `tools/run_tests.py` does the same for the repository tests.
 - The `meta-skill` scripts read and write UTF-8 on Windows.
 
 The 25 method identities, four record names, schemas and calculations are unchanged. Published v2.1OAI-r1 archives remain unchanged.

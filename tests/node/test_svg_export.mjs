@@ -8,8 +8,10 @@ import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 test('DOM export preserves nested SVG, page styles and internal dependencies', {timeout: 45000}, async t => {
-  const chrome = process.env.CHROME_BIN || (process.platform === 'win32'
-    ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome');
+  const chrome = process.env.CHROME_BIN || ({
+    win32: 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  }[process.platform] ?? '/usr/bin/google-chrome');
   await fs.access(chrome); // A missing renderer is a failed gate, never a silent skip.
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'blitz-svg-test-'));
   const profile = path.join(root, 'browser');

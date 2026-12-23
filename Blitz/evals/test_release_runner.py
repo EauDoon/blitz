@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location('release_runner', Path(__file__).with_name('run_all.py'))
 runner = importlib.util.module_from_spec(spec)
@@ -48,6 +49,25 @@ class RunnerChecks(unittest.TestCase):
             self.assertEqual(len(folders),2)
             self.assertIn('cause',printed.getvalue())
             with self.assertRaises(ValueError): runner.run_checks(checks,kit,root/'none',jobs=0)
+
+    def test_interrupt_starts_no_further_suite(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root=Path(raw); kit=root/'kit'; kit.mkdir()
+            ran='import pathlib,time; time.sleep(.3); pathlib.Path(%r).touch()'
+            checks=[(str(n),['-c',ran%str(root/f'ran-{n}')]) for n in range(6)]
+            with patch.object(runner.json,'dumps',side_effect=KeyboardInterrupt), self.assertRaises(KeyboardInterrupt):
+                runner.run_checks(checks,kit,root/'results',jobs=1)
+            self.assertLess(len(list(root.glob('ran-*'))),4)
+
+    def test_skipped_tests_are_named_beside_the_result(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root=Path(raw); kit=root/'kit'; kit.mkdir()
+            (kit/'suite.py').write_text('import unittest\nclass T(unittest.TestCase):\n @unittest.skip("x")\n def test_a(self): pass\n def test_b(self): pass\nunittest.main()\n')
+            printed=io.StringIO()
+            with contextlib.redirect_stdout(printed):
+                self.assertEqual(runner.run_checks([('suite',['suite.py'])],kit,root/'results'),0)
+            self.assertEqual(json.loads((root/'results/results.json').read_text())['checks'][0]['skipped'],1)
+            self.assertIn('skipped 1',printed.getvalue())
 
     def test_missing_suite_file_fails(self):
         with tempfile.TemporaryDirectory() as raw:

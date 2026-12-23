@@ -2,7 +2,11 @@
 
 ## Unreleased, 23-12-2026
 
-Modified by EauDoon. `scripts/amend.py track` split a run at the changed text and left any later tab, line break or text node of that run in front of it. The accepted redline then had its words in the wrong order. In 577 random single changes on synthetic paragraphs with tabs and breaks, the old script moved text in 131 and refused 279; the new script applies all 577, accepting gives the clean copy and rejecting gives the original. A change next to a tab or break in the same run now works. A tracked paragraph deletion also marks runs inside a hyperlink, a content control or an earlier insertion. The plan is read as UTF-8 on every platform, and a missing argument, plan or document gives a message. `structure_gate.py` now exits 1 on `STRUCTURE FAIL`. `page_gate.py` and `align_gate.py` fail when `pdftotext` is missing or cannot read a PDF.
+Modified by EauDoon. `scripts/amend.py track` had three defects. It moved text past a tab, line break or text node in the same run. It deleted a footnote reference inside the changed text, which the clean copy kept. It moved an earlier tracked deletion to the end of the change. The accepted redline then differed from the clean copy, or the rejected one from the original. Each changed run is now marked where it stands, which also covers text that starts or ends inside a hyperlink, a content control or an earlier insertion.
+
+`tests/test_contract_scripts.py` in the source repository generates 279 synthetic changes. The earlier script gave wrong text in 68 and refused 128. The new script applies all 279: accepting gives the clean copy and rejecting gives the original. LibreOffice gave the same result on a separate document with 60 changes. Microsoft Word was not tested.
+
+Both copies now refuse a change across a tab, break or field; before, only the clean copy did. A tracked paragraph deletion also marks runs inside a hyperlink, a content control or an earlier insertion. The plan is read as UTF-8 on every platform. A missing argument, plan or document and a damaged document give a message. `structure_gate.py` exits 1 on `STRUCTURE FAIL`. `page_gate.py` and `align_gate.py` fail when `pdftotext` is missing or cannot read a PDF.
 
 ## v2.1OAI, 11-10-2026
 

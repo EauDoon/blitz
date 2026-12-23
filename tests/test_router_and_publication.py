@@ -32,6 +32,7 @@ class RouterTests(unittest.TestCase):
         self.assertEqual(missing, set())
 
     def test_named_kit_paths_start_at_the_kit_root(self):
+        """Guard for the lookup rule that the router now states; the paths were already valid."""
         paths = set(re.findall(r"`((?:setup|profiles|templates|skills)/[^`<>]+|[A-Z]+\.md)`", ROUTER))
         self.assertIn("ENTRYPOINT.md", paths)
         self.assertGreater(len(paths), 5)
@@ -63,6 +64,7 @@ class PublicationTests(unittest.TestCase):
         (self.stage / "file.txt").write_text("new", encoding="utf-8")
 
     def test_native_rename_publishes_once_and_never_replaces(self):
+        """Guard: runs the real rename of each system, macOS included, in CI."""
         verify_archive.publish_directory(self.stage, self.out)
         self.assertEqual((self.out / "file.txt").read_text(encoding="utf-8"), "new")
         self.assertFalse(self.stage.exists())
@@ -91,11 +93,14 @@ class PublicationTests(unittest.TestCase):
             verify_archive.publish_directory(self.stage, self.out)
             with self.assertRaises(FileExistsError):
                 verify_archive.publish_directory(self.stage, self.out)
-        self.assertEqual(calls[0], (os.fsencode(self.stage), os.fsencode(self.out), 4))
+        self.assertEqual([Path(os.fsdecode(path)) for path in calls[0][:2]], [self.stage, self.out])
+        self.assertEqual(calls[0][2], 4)
 
     def test_interrupted_stage_leaves_no_partial_output(self):
+        """A copy in place fails half way; one rename either happens or does not."""
         out = self.root / "candidates"
-        with patch.object(chatgpt_stage, "publish_directory", side_effect=OSError("injected")), \
+        with patch.object(shutil, "copystat", side_effect=OSError("injected")), \
+                patch.object(chatgpt_stage, "publish_directory", side_effect=OSError("injected"), create=True), \
                 patch.object(sys, "argv", ["chatgpt_stage.py", "--out", str(out)]), \
                 contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(chatgpt_stage.main(), 1)

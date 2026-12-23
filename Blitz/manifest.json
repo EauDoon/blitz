@@ -322,9 +322,9 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 14956,
-      "sha256": "b37d4bc138529432f01533e652a50b6540d9e3fc3a49bb2dc62ebaf7cb474ce4",
-      "characters": 14952
+      "bytes": 15240,
+      "sha256": "c1901ae96d082d4a4c0d40647851e436fbf51640077b45a731a1cc8365428da5",
+      "characters": 15236
     },
     {
       "path": "ENTRYPOINT.md",
@@ -592,9 +592,9 @@
     },
     {
       "path": "evals/run_all.py",
-      "bytes": 4825,
-      "sha256": "b3d61a1dd6cd7c69ad7e58d344d00fe453f6283178dfd44321533e422eb91b5f",
-      "characters": 4825
+      "bytes": 5327,
+      "sha256": "a6b03e2eae0099b721254c58130c460406cb92f054ee2efbf8fab03c59b3598a",
+      "characters": 5327
     },
     {
       "path": "evals/source-conflict.md",
@@ -640,9 +640,9 @@
     },
     {
       "path": "evals/test_release_runner.py",
-      "bytes": 3830,
-      "sha256": "e518e259b0efcb192d035ff81f3e5f3242300f463684f6007a095d20ade44e1b",
-      "characters": 3830
+      "bytes": 5137,
+      "sha256": "bfab53ddf5dd98ea0ecc5afb3489da48b2c30dc4136839ff7e34235a6d007966",
+      "characters": 5137
     },
     {
       "path": "evals/test_scope_csv.py",
@@ -1204,9 +1204,9 @@
     },
     {
       "path": "setup/item-export.md",
-      "bytes": 12750,
-      "sha256": "bcab112790a045cfa324432e7f0c59e82fc22c8549b1026ccdc6350422d9bbc7",
-      "characters": 12746
+      "bytes": 12757,
+      "sha256": "71476d5dea989254ed106d5ff3f4d0a06a1222e8fa8d03d19cb5b7fcee7404a7",
+      "characters": 12753
     },
     {
       "path": "setup/licensing/LICENSE",
@@ -2758,9 +2758,9 @@
     },
     {
       "path": "skills/legal-contract/CHANGES.md",
-      "bytes": 1521,
-      "sha256": "6ba92ff92049625d08eb67b9a78a595e648ebc9636966331816e08057ba8cc73",
-      "characters": 1521
+      "bytes": 2015,
+      "sha256": "18972ef96729bbf4af98e6cc5cf84e94a2e8bd8a8ab820b89605af961179576a",
+      "characters": 2015
     },
     {
       "path": "skills/legal-contract/SKILL.md",
@@ -2806,9 +2806,9 @@
     },
     {
       "path": "skills/legal-contract/references/docx-mechanics.md",
-      "bytes": 6078,
-      "sha256": "6ee774f5492abf8968cc053c8160871d102a72726ad44c75d5c4d38b37184ee7",
-      "characters": 6078
+      "bytes": 6257,
+      "sha256": "7f45ef8070d111a8b07763ada96dcb828d4996efab6def71d089da887f91d9ae",
+      "characters": 6257
     },
     {
       "path": "skills/legal-contract/references/redline-and-signing.md",
@@ -2836,9 +2836,9 @@
     },
     {
       "path": "skills/legal-contract/scripts/amend.py",
-      "bytes": 24115,
-      "sha256": "73a6575e67eb73e5676ac7d444a8783dfe4536caf32206de241652488241c826",
-      "characters": 24115
+      "bytes": 23471,
+      "sha256": "0e66a9e60e57dbd4b01b9d70a4e34840e4f54d996275860403f2943a1473e6b4",
+      "characters": 23471
     },
     {
       "path": "skills/legal-contract/scripts/page_gate.py",
@@ -2848,9 +2848,9 @@
     },
     {
       "path": "skills/legal-contract/scripts/structure_gate.py",
-      "bytes": 1529,
-      "sha256": "18fa74a098fc541dd22658998459483ef0c1418cf115d3cc9a4644609eeccdc4",
-      "characters": 1529
+      "bytes": 1552,
+      "sha256": "4145693667c0d98d23e2982af97952768d65619e19e13285fdbebe803f8533bd",
+      "characters": 1552
     },
     {
       "path": "skills/meeting-to-action/SKILL.md",
@@ -3148,9 +3148,9 @@
     },
     {
       "path": "skills/skill-package-check/CHANGES.md",
-      "bytes": 2582,
-      "sha256": "d7c0ebfb8aa38eb3bcb7fdc304524dfbf478225dff496462b04784c1a382f37a",
-      "characters": 2582
+      "bytes": 2670,
+      "sha256": "0ae52896eda20f5b7c49b35eac58a97c7105def43ffba62638de356b8c3487ce",
+      "characters": 2670
     },
     {
       "path": "skills/skill-package-check/SKILL.md",
@@ -3166,15 +3166,15 @@
     },
     {
       "path": "skills/skill-package-check/references/build-check.py",
-      "bytes": 13909,
-      "sha256": "ccefcde14af692ede7b880a679b1c635ab949684c852efdafb3d7366efc50440",
-      "characters": 13909
+      "bytes": 14023,
+      "sha256": "2488389f58c6f888d575c6eaa5459a635af83ff0dd1476633c9bbc35ac658440",
+      "characters": 14023
     },
     {
       "path": "skills/skill-package-check/references/suite-budget.py",
-      "bytes": 16269,
-      "sha256": "81369fc7f575413183c717e1e9d061d6900cd75a0da2b0a4a135b71b12308a64",
-      "characters": 16269
+      "bytes": 16252,
+      "sha256": "777ea7b32523e915e9efc976b0485384fd7855990e20fbe2a2e10d6af8d8b9b7",
+      "characters": 16252
     },
     {
       "path": "skills/slide-design/SKILL.md",

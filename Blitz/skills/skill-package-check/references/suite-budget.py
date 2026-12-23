@@ -38,7 +38,6 @@ import shutil
 import sys
 import tempfile
 import zipfile
-import zlib
 
 BUDGET = 30000        # 1% of a 1M-token context at 3 characters a token
 CEILING = 28500       # suite rule, 30-09-2026: a 1,500 margin under the budget
@@ -231,7 +230,7 @@ def run(pkgs, manifest=None, host=None, exclude=EXCLUDE_DEFAULT, out=sys.stderr)
     for p in pkgs:
         try:
             name, desc, wtu = read_package(p)
-        except (Unreadable, UnicodeDecodeError, zipfile.BadZipFile, zlib.error, OSError) as exc:
+        except Exception as exc:  # damaged data raises zipfile, zlib, lzma and other types
             out.write("FAIL  cannot read the package: %s\n" % exc)
             return 1
         old = account.get(name)
