@@ -190,6 +190,13 @@ class Redlines(Workspace):
         self.assertEqual(len(ids), len(set(ids)))
         self.assertEqual([el for ins in root.iter(q("ins")) for el in ins.iter(q("rPrChange"))], [])
 
+    def test_layout_never_drops_a_tracked_deletion(self):
+        write_docx(self.source, "<w:p><w:r><w:t>HEAD</w:t></w:r></w:p><w:p><w:r><w:t>Clause X</w:t></w:r></w:p>"
+                                "<w:p><w:r><w:t>Last</w:t></w:r></w:p>")
+        plan = {"paragraphs": [{"delete": "Clause X"}], "spacers": [{"after": "HEAD", "remove": 1}]}
+        with self.assertRaisesRegex(SystemExit, "could remove only 0 of 1"):
+            self.amend.do_track(str(self.source), str(self.root / "out.docx"), plan, "Synthetic Author", layout=True)
+
     def test_deleted_paragraphs_leave_a_valid_document(self):
         write_docx(self.source, "<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Only line</w:t></w:r></w:p></w:tc></w:tr></w:tbl>"
                                 '<w:p><w:r><w:t>See </w:t></w:r><w:r><w:fldChar w:fldCharType="begin"/></w:r>'
@@ -200,6 +207,11 @@ class Redlines(Workspace):
         with zipfile.ZipFile(redline) as bundle:
             text = bundle.read("word/document.xml")
         self.assertIn(b"<w:delInstrText>REF a", text)
+        for before, after in (("<w:p/><w:bookmarkEnd/>", "<w:p/><w:bookmarkEnd/>"), ("<w:tbl/>", "<w:p/><w:tbl/>")):
+            write_docx(self.source, f"<w:tbl><w:tr><w:tc><w:p><w:r><w:t>One</w:t></w:r></w:p>{before}</w:tc></w:tr></w:tbl>")
+            _, clean = self.edit({"paragraphs": [{"delete": "One"}]})
+            with zipfile.ZipFile(clean) as bundle:
+                self.assertIn(f"<w:tc>{after}</w:tc>".encode(), bundle.read("word/document.xml"))
         self.assertNotIn(b"<w:instrText", text)
 
     def test_a_span_across_a_tab_is_refused_in_both_copies(self):

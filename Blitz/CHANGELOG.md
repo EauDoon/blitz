@@ -24,7 +24,7 @@ Tools:
 - An empty line in a cash CSV is skipped. A row with the wrong number of fields or a bad period label names its line.
 - `verify_kit.py` names leftover cache files and says to delete them.
 - `run_all.py` runs up to four suites at the same time, prints the output of a suite that fails and gives the number of skipped tests. An interrupt stops the suites that are running. `tools/run_tests.py` does the same for the repository tests.
-- The `meta-skill` scripts read and write UTF-8 on Windows.
+- The `meta-skill` scripts read and write their files as UTF-8 on Windows.
 
 The 25 method identities, four record names, schemas and calculations are unchanged. Published v2.1OAI-r1 archives remain unchanged.
 

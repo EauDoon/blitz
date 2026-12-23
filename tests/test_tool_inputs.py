@@ -2,6 +2,7 @@
 import ast
 import hashlib
 import json
+import os
 import shutil
 from pathlib import Path
 import subprocess
@@ -55,6 +56,14 @@ class ToolInputTests(unittest.TestCase):
         mistaken = run(updater, "--check")
         self.assertEqual(manifest.read_bytes(), marker, "an unknown argument rewrote the manifest")
         self.assertEqual(mistaken.returncode, 2)
+
+    def test_report_streams_are_utf8_on_a_legacy_console(self):
+        script = ROOT / "Blitz/skills/meta-skill/scripts/generate_report.py"
+        data = json.dumps({"history": [{"iteration": 1, "passed": 1}], "original_description": "Owner\u2019s \u20ac5"}, ensure_ascii=False)
+        result = subprocess.run([sys.executable, "-B", "-X", "utf8=0", str(script), "-"], input=data.encode("utf-8"),
+                                capture_output=True, env=dict(os.environ, PYTHONIOENCODING="cp1252", PYTHONUTF8="0"))
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
+        self.assertIn("Owner\u2019s \u20ac5", result.stdout.decode("utf-8"))
 
     def test_shipped_python_names_its_text_encoding(self):
         """Windows otherwise reads and writes a legacy code page, which corrupts or rejects UTF-8 text."""

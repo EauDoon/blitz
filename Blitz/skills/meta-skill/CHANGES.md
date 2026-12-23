@@ -2,7 +2,7 @@
 
 ## Unreleased, 23-12-2026
 
-The scripts read and write text as UTF-8 on every platform. Windows used its legacy code page before, so a curly quote in a `SKILL.md` could stop `quick_validate.py` or load as other characters. `package_skill.py` no longer stops when a piped Windows console cannot encode its status marks. Existing licenses and attribution notices are unchanged.
+The scripts read and write files, the report stream and the text they send to `claude` as UTF-8 on every platform. Windows used its legacy code page before, so a curly quote in a `SKILL.md` could stop `quick_validate.py` or load as other characters. `package_skill.py` and `generate_review.py` no longer stop when a piped Windows console cannot encode their status marks. Existing licenses and attribution notices are unchanged.
 
 ## v2.1OAI, 11-10-2026
 

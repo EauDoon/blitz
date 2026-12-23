@@ -322,9 +322,9 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 15565,
-      "sha256": "2c9c07e46c665930ca7c7a8d2459dad76872ff23f0b69a73c471c0bc5aaeae20",
-      "characters": 15561
+      "bytes": 15580,
+      "sha256": "9bcf5699e9ff7be06e067cab763d370839148b673cd02f375d9daae0b9a6d8dc",
+      "characters": 15576
     },
     {
       "path": "ENTRYPOINT.md",
@@ -592,9 +592,9 @@
     },
     {
       "path": "evals/run_all.py",
-      "bytes": 6264,
-      "sha256": "fadc6e8c2061b10cfc285f7b57a3bd3f6905d5fd9fe33a6ab51dc24226bfcd78",
-      "characters": 6264
+      "bytes": 6063,
+      "sha256": "658fdede5f054cc24e29e84ab49ba14039d66e60d60f7176291a9fb31bc66132",
+      "characters": 6063
     },
     {
       "path": "evals/source-conflict.md",
@@ -640,9 +640,9 @@
     },
     {
       "path": "evals/test_release_runner.py",
-      "bytes": 5288,
-      "sha256": "1c5e3648fc8de82cf3f6ef7ee92eba97871988e12cc8a7cdeb514f52d76b6c07",
-      "characters": 5288
+      "bytes": 5381,
+      "sha256": "0f02e4cc03b3baf90b91d51458cb01318a39e02a503a50d5883269a0cd1db6f3",
+      "characters": 5381
     },
     {
       "path": "evals/test_scope_csv.py",
@@ -2836,9 +2836,9 @@
     },
     {
       "path": "skills/legal-contract/scripts/amend.py",
-      "bytes": 24863,
-      "sha256": "e8b7eb9aefd625d1aaa95d1bf6e80ef797a07914b4cd29775de2512a03e64e3b",
-      "characters": 24863
+      "bytes": 24993,
+      "sha256": "2a6396f16be57c4fb041b1e1e3259973370a9e11a350bef70641e78e6fd0cd7f",
+      "characters": 24993
     },
     {
       "path": "skills/legal-contract/scripts/page_gate.py",
@@ -2866,9 +2866,9 @@
     },
     {
       "path": "skills/meta-skill/CHANGES.md",
-      "bytes": 1338,
-      "sha256": "e06bc222e5ce3aaf1e75a404331c4c18ed1a5ca9083dfa6aff010704ca3d0df4",
-      "characters": 1338
+      "bytes": 1419,
+      "sha256": "e863f245a142ae64c7ac8ad0335a6a353c47b471c10886f8ecad11fa986e8ae3",
+      "characters": 1419
     },
     {
       "path": "skills/meta-skill/LICENSE.txt",
@@ -2920,9 +2920,9 @@
     },
     {
       "path": "skills/meta-skill/eval-viewer/generate_review.py",
-      "bytes": 16839,
-      "sha256": "a9bed3cd5e50f4789194eb65a89131fa3df254ebce61d9b8cfb03d714787562c",
-      "characters": 16773
+      "bytes": 16931,
+      "sha256": "eee0c59a589212ace428be34f22f6db730d297814c25aa75ca719837898a8d9d",
+      "characters": 16865
     },
     {
       "path": "skills/meta-skill/eval-viewer/viewer.html",
@@ -2974,9 +2974,9 @@
     },
     {
       "path": "skills/meta-skill/scripts/generate_report.py",
-      "bytes": 13146,
-      "sha256": "9d9660a56db8f5a2812964930217589f548f086434cbd300079c2b8ba8d1cece",
-      "characters": 13138
+      "bytes": 13281,
+      "sha256": "941b50368b8a3708f5dc91e9264cf780db6a01e212294bbff14539742a51f100",
+      "characters": 13273
     },
     {
       "path": "skills/meta-skill/scripts/improve_description.py",
