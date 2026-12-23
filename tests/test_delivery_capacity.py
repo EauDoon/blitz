@@ -44,6 +44,41 @@ def evaluate(value):
 
 
 class DeliveryCapacityTests(unittest.TestCase):
+    def test_multiple_delay_floors_are_order_independent_and_validated(self):
+        path = ROOT / "Blitz/examples/company/delivery-plan.json"
+        cli = [sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"), "capacity", str(path)]
+        intake = ["--delay", "discovery", "Week 2"]
+        support = ["--delay", "support", "Week 3"]
+        both = json.loads(subprocess.check_output(cli + intake + support))
+        self.assertEqual(both, json.loads(subprocess.check_output(cli + support + intake)))
+        self.assertEqual({r["work_item"]: r["after"] for r in both["delay_preview"]["affected"]},
+                         {"discovery": "Week 2", "delivery": None, "support": "Week 3"})
+        for first in (support, ["--delay", "missing", "Week 2"]):
+            self.assertEqual(subprocess.run(cli + first + support, capture_output=True).returncode, 1)
+
+    def test_staffing_preview_recalculates_dependencies_without_replacing_the_base(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "plan.json"
+            data = fixture()
+            data["resources"][1]["available_hours"]["P3"] = None
+            path.write_text(json.dumps(data))
+            before = path.read_bytes()
+            cli = [sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"), "capacity", str(path)]
+            outage = ["--availability", "maker", "P1", "0"]
+            result = subprocess.run(cli + outage, capture_output=True)
+            self.assertEqual(result.returncode, 2)
+            report = json.loads(result.stdout)
+            preview = report.pop("availability_preview")
+            self.assertEqual(report, json.loads(subprocess.run(cli, capture_output=True).stdout))
+            self.assertEqual(preview["changes"][0]["after_overload"], "2")
+            self.assertEqual([r["after"] for r in preview["affected"]], ["P2", "P3"])
+            self.assertTrue(all(r["newly_impossible"] for r in preview["affected"]))
+            self.assertEqual(preview["unknown_inputs"], report["unknown_inputs"])
+            for args in (outage, ["--availability", "maker", "P2", "-1"],
+                         ["--availability", "missing", "P2", "2"]):
+                self.assertEqual(subprocess.run(cli + outage + args, capture_output=True).returncode, 1)
+            self.assertEqual(path.read_bytes(), before)
+
     def test_cli_delay_preview_propagates_without_changing_the_plan(self):
         plan = fixture()
         plan["work_items"].append(dict(plan["work_items"][1], id="last", depends_on=["next"], due_period="P3"))
