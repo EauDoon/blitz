@@ -1,0 +1,135 @@
+[
+  {
+    "type": "invoice",
+    "date": "2024-02-01",
+    "id": "FEB-A",
+    "customer": "Hawthorn Fixture",
+    "currency": "USD",
+    "amount": "100",
+    "due": "2024-04-15"
+  },
+  {
+    "type": "receipt",
+    "date": "2024-02-02",
+    "id": "CASH-A",
+    "customer": "Hawthorn Fixture",
+    "currency": "USD",
+    "amount": "110",
+    "kind": "payment"
+  },
+  {
+    "type": "apply",
+    "date": "2024-02-08",
+    "id": "APP-A",
+    "invoice": "FEB-A",
+    "settlement": "CASH-A",
+    "amount": "60"
+  },
+  {
+    "type": "receipt",
+    "date": "2024-02-28",
+    "id": "NOTE-A",
+    "customer": "Hawthorn Fixture",
+    "currency": "USD",
+    "amount": "40",
+    "kind": "credit_note"
+  },
+  {
+    "type": "apply",
+    "date": "2024-02-28",
+    "id": "CRED-A",
+    "invoice": "FEB-A",
+    "settlement": "NOTE-A",
+    "amount": "40"
+  },
+  {
+    "type": "invoice",
+    "date": "2024-02-29",
+    "id": "FEB-B",
+    "customer": "Linden Fixture",
+    "currency": "USD",
+    "amount": "60",
+    "due": "2024-04-15"
+  },
+  {
+    "type": "invoice",
+    "date": "2024-02-29",
+    "id": "FEB-C",
+    "customer": "Linden Fixture",
+    "currency": "USD",
+    "amount": "40",
+    "due": "2024-04-15"
+  },
+  {
+    "type": "receipt",
+    "date": "2024-02-29",
+    "id": "CASH-B",
+    "customer": "Linden Fixture",
+    "currency": "USD",
+    "amount": "30",
+    "kind": "payment"
+  },
+  {
+    "type": "receipt",
+    "date": "2024-02-29",
+    "id": "NOTE-B",
+    "customer": "Linden Fixture",
+    "currency": "USD",
+    "amount": "30",
+    "kind": "credit_note"
+  },
+  {
+    "type": "apply",
+    "date": "2024-02-29",
+    "id": "APP-B",
+    "invoice": "FEB-B",
+    "settlement": "CASH-B",
+    "amount": "30"
+  },
+  {
+    "type": "apply",
+    "date": "2024-02-29",
+    "id": "CRED-B",
+    "invoice": "FEB-B",
+    "settlement": "NOTE-B",
+    "amount": "30"
+  },
+  {
+    "type": "invoice",
+    "date": "2024-03-01",
+    "id": "MAR-E",
+    "customer": "Linden Fixture",
+    "currency": "EUR",
+    "amount": "25",
+    "due": "2024-04-15"
+  },
+  {
+    "type": "receipt",
+    "date": "2024-03-01",
+    "id": "CASH-E",
+    "customer": "Linden Fixture",
+    "currency": "EUR",
+    "amount": "25",
+    "kind": "payment"
+  },
+  {
+    "type": "apply",
+    "date": "2024-03-01",
+    "id": "APP-E",
+    "invoice": "MAR-E",
+    "settlement": "CASH-E",
+    "amount": "25"
+  },
+  {
+    "type": "reverse",
+    "date": "2024-03-03",
+    "application": "APP-A",
+    "reason": "Synthetic correction to reference"
+  },
+  {
+    "type": "reverse",
+    "date": "2024-03-08",
+    "application": "CRED-B",
+    "reason": "Subsequent fixture reversal"
+  }
+]

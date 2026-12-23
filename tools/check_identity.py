@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check current tracked source or emitted artifacts for retired package branding.
+"""Check tracked source or emitted artifacts for retired package branding.
 
 History is deliberately excluded: this check never rewrites immutable commits.
 Binary artwork still requires the separately recorded render/frame inspection.
@@ -47,15 +47,19 @@ def inspect(path, data, report, depth=0):
 def scan(root, artifacts=False):
     root = Path(root).resolve()
     if artifacts:
-        paths = sorted(path for path in root.rglob("*") if path.is_file())
+        paths = sorted(root.rglob("*"))
     else:
         names = subprocess.check_output(["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"]).decode().split("\0")
-        paths = [root / name for name in sorted(set(names)) if name and (root / name).is_file()]
+        paths = [root / name for name in sorted(set(names)) if name]
     report = {"files_checked": 0, "findings": [], "binary_review_required": [],
-              "scope": "emitted artifact names and decompressed bytes" if artifacts else "current source paths and text; no Git history"}
+              "scope": "emitted artifact names and decompressed bytes" if artifacts else "tracked source paths and text; no Git history"}
     for path in paths:
+        # Check every entry before the is_file() filter: is_file() follows links, so
+        # a symlinked directory would otherwise drop out unexamined.
         if path.is_symlink():
             raise ValueError("Identity scan does not follow symlinks")
+        if not path.is_file():
+            continue
         inspect(path.relative_to(root).as_posix(), path.read_bytes(), report)
     report["result"] = "fail" if report["findings"] else ("partial" if report["binary_review_required"] else "pass")
     return report
@@ -68,7 +72,7 @@ def main():
     args = parser.parse_args()
     try:
         report = scan(args.root, args.artifacts)
-    except (OSError, ValueError, subprocess.SubprocessError, zipfile.BadZipFile) as error:
+    except Exception as error:  # a scan that cannot read its input has failed, whatever the reader raised
         report = {"result": "fail", "error": type(error).__name__}
     print(json.dumps(report, indent=2))
     return {"pass": 0, "partial": 2, "fail": 1}[report["result"]]

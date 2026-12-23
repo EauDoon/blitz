@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # Modified for Blitz v2.1OAI on 2026-10-11: provenance notice added.
+# Modified for Blitz on 2026-12-23: text files are read and written as UTF-8 on every platform.
 # Adapted from Anthropic skill-creator; see NOTICE.md, CHANGES.md and LICENSE.txt in the package root.
 """Run the eval + improve loop until all pass or max iterations reached.
 
@@ -64,7 +65,7 @@ def run_loop(
     """Run the eval + improvement loop."""
     project_root = find_project_root()
     name, original_description, content = parse_skill_md(skill_path)
-    current_description = description_override or original_description
+    working_description = description_override or original_description
 
     # Split into train/test if holdout > 0
     if holdout > 0:
@@ -82,7 +83,7 @@ def run_loop(
         if verbose:
             print(f"\n{'='*60}", file=sys.stderr)
             print(f"Iteration {iteration}/{max_iterations}", file=sys.stderr)
-            print(f"Description: {current_description}", file=sys.stderr)
+            print(f"Description: {working_description}", file=sys.stderr)
             print(f"{'='*60}", file=sys.stderr)
 
         # Evaluate train + test together in one batch for parallelism
@@ -91,7 +92,7 @@ def run_loop(
         all_results = run_eval(
             eval_set=all_queries,
             skill_name=name,
-            description=current_description,
+            description=working_description,
             num_workers=num_workers,
             timeout=timeout,
             project_root=project_root,
@@ -122,7 +123,7 @@ def run_loop(
 
         history.append({
             "iteration": iteration,
-            "description": current_description,
+            "description": working_description,
             "train_passed": train_summary["passed"],
             "train_failed": train_summary["failed"],
             "train_total": train_summary["total"],
@@ -142,7 +143,7 @@ def run_loop(
         if live_report_path:
             partial_output = {
                 "original_description": original_description,
-                "best_description": current_description,
+                "best_description": working_description,
                 "best_score": "in progress",
                 "iterations_run": len(history),
                 "holdout": holdout,
@@ -150,7 +151,7 @@ def run_loop(
                 "test_size": len(test_set),
                 "history": history,
             }
-            live_report_path.write_text(generate_html(partial_output, auto_refresh=True, skill_name=name))
+            live_report_path.write_text(generate_html(partial_output, auto_refresh=True, skill_name=name), encoding="utf-8")
 
         if verbose:
             def print_eval_stats(label, results, elapsed):
@@ -201,7 +202,7 @@ def run_loop(
         new_description = improve_description(
             skill_name=name,
             skill_content=content,
-            current_description=current_description,
+            current_description=working_description,
             eval_results=train_results,
             history=blinded_history,
             model=model,
@@ -213,7 +214,7 @@ def run_loop(
         if verbose:
             print(f"Proposed ({improve_elapsed:.1f}s): {new_description}", file=sys.stderr)
 
-        current_description = new_description
+        working_description = new_description
 
     # Find the best iteration by TEST score (or train if no test set)
     if test_set:
@@ -234,7 +235,7 @@ def run_loop(
         "best_score": best_score,
         "best_train_score": f"{best['train_passed']}/{best['train_total']}",
         "best_test_score": f"{best['test_passed']}/{best['test_total']}" if test_set else None,
-        "final_description": current_description,
+        "final_description": working_description,
         "iterations_run": len(history),
         "holdout": holdout,
         "train_size": len(train_set),
@@ -260,7 +261,7 @@ def main():
     parser.add_argument("--results-dir", default=None, help="Save all outputs (results.json, report.html, log.txt) to a timestamped subdirectory here")
     args = parser.parse_args()
 
-    eval_set = json.loads(Path(args.eval_set).read_text())
+    eval_set = json.loads(Path(args.eval_set).read_text(encoding="utf-8"))
     skill_path = Path(args.skill_path)
 
     if not (skill_path / "SKILL.md").exists():
@@ -277,7 +278,7 @@ def main():
         else:
             live_report_path = Path(args.report)
         # Open the report immediately so the user can watch
-        live_report_path.write_text("<html><body><h1>Starting optimization loop...</h1><meta http-equiv='refresh' content='5'></body></html>")
+        live_report_path.write_text("<html><body><h1>Starting optimization loop...</h1><meta http-equiv='refresh' content='5'></body></html>", encoding="utf-8")
         webbrowser.open(str(live_report_path))
     else:
         live_report_path = None
@@ -312,15 +313,15 @@ def main():
     json_output = json.dumps(output, indent=2)
     print(json_output)
     if results_dir:
-        (results_dir / "results.json").write_text(json_output)
+        (results_dir / "results.json").write_text(json_output, encoding="utf-8")
 
     # Write final HTML report (without auto-refresh)
     if live_report_path:
-        live_report_path.write_text(generate_html(output, auto_refresh=False, skill_name=name))
+        live_report_path.write_text(generate_html(output, auto_refresh=False, skill_name=name), encoding="utf-8")
         print(f"\nReport: {live_report_path}", file=sys.stderr)
 
     if results_dir and live_report_path:
-        (results_dir / "report.html").write_text(generate_html(output, auto_refresh=False, skill_name=name))
+        (results_dir / "report.html").write_text(generate_html(output, auto_refresh=False, skill_name=name), encoding="utf-8")
 
     if results_dir:
         print(f"Results saved to: {results_dir}", file=sys.stderr)

@@ -1,0 +1,7 @@
+type,date,reference,currency,credit,debit,balance
+opening,2026-04-01,Fixture Collections,USD,,,100
+entry,2026-04-01,R-101,USD,60,,160
+entry,2026-04-02,Fixture Transfer,USD,5,,165
+entry,2026-04-05,Deposit Batch Five,USD,15,,180
+entry,2026-04-07,Fixture Service Fee,USD,,2,178
+closing,2026-04-08,Fixture Collections,USD,,,178

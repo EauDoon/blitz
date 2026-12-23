@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # Modified for Blitz v2.1OAI on 2026-10-11: provenance notice added.
+# Modified for Blitz on 2026-12-23: text files are read and written as UTF-8 on every platform.
 # Adapted from Anthropic skill-creator; see NOTICE.md, CHANGES.md and LICENSE.txt in the package root.
 """
 Quick validation script for skills - minimal version
@@ -63,7 +64,7 @@ def validate_skill(skill_path):
         )
 
     # Read and validate frontmatter
-    content = skill_md.read_text()
+    content = skill_md.read_text(encoding="utf-8")
     if not content.startswith('---'):
         return False, "No YAML frontmatter found"
 

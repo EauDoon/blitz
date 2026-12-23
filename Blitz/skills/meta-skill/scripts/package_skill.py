@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Modified for Blitz v2.1OAI on 2026-10-11: provenance notice added.
 # Modified for Blitz on 2026-11-04: symlinks are skipped, never followed into the archive.
+# Modified for Blitz on 2026-12-23: status marks no longer stop packaging on a legacy Windows code page.
 # Adapted from Anthropic skill-creator; see NOTICE.md, CHANGES.md and LICENSE.txt in the package root.
 """
 Skill Packager - Creates a distributable .skill file of a skill folder
@@ -48,7 +49,7 @@ def package_skill(skill_path, output_dir=None):
 
     Args:
         skill_path: Path to the skill folder
-        output_dir: Optional output directory for the .skill file (defaults to current directory)
+        output_dir: Optional output directory for the .skill file (defaults to working directory)
 
     Returns:
         Path to the created .skill file, or None if error
@@ -117,6 +118,9 @@ def package_skill(skill_path, output_dir=None):
 
 
 def main():
+    # A piped Windows console uses a legacy code page that cannot encode the status marks below.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
     if len(sys.argv) < 2:
         print("Usage: python utils/package_skill.py <path/to/skill-folder> [output-directory]")
         print("\nExample:")

@@ -4,13 +4,13 @@ The stage-by-stage method. Source: Blitz Master Plan v0.2, section 6, with the o
 
 ## 0. Ordinary work and selected stage workflows
 
-Start at `ENTRYPOINT.md` and [the operating contract](setup/operating-contract.md). Lean is the default: one owner, one workstream and the requested deliverable. Ordinary work uses that contract directly; it does not enter the setup steps, create a stage card, fill empty records or acquire the deadlines below. Select comprehensive only for a commissioned full pack or concrete dependencies. Record profile/reason in existing file 00 fields when persistence is useful. The four core record names and schemas are unchanged.
+Start at [the operating contract](setup/operating-contract.md). A host without the Blitz router reads `ENTRYPOINT.md` first. Lean is the default: one owner, one workstream and the requested deliverable. Ordinary work uses that contract directly; it does not enter the setup steps, create a stage card, fill empty records or acquire the deadlines below. Select comprehensive only for a commissioned full pack or concrete dependencies. Record profile/reason in existing file 00 fields when persistence is useful. The four core record names and schemas are unchanged.
 
 Sections 1 to 7 describe an explicitly selected project-setup, full-pack or measured-pilot workflow. Use only applicable steps within its commission; hour windows and measurement records require explicit measured-pilot selection. Source, privacy, authority, revision, recovery and acceptance safeguards continue to apply in every profile. A full pack does not itself authorize project settings changes, publication or a new skill installation. Read `profiles/lean.md` or `profiles/comprehensive.md` for the selected scope.
 
 ## Operating Loop
 
-Use the optional [Operating Loop](skills/blitz/references/operating-loop.md) for relevant continuation, handoff, changed decisions, dependencies or uncertain-action recovery. Recover explicit decisions before asking again. An old open row does not mean the decision is unresolved. If current context already suffices, continue directly.
+Use the optional [Operating Loop](skills/blitz/references/operating-loop.md) for relevant continuation, handoff, changed decisions, dependencies or uncertain-action recovery. Recover explicit decisions before asking again. An old open row does not mean the decision is unresolved. If available context already suffices, continue directly.
 
 Within this module, profile/gate/stage writes, capture blocks, DELTAs, daily records and checkpoints occur only for consequential execution, handoff or recovery needs, or an applicable explicit requirement. No tidy-only tracker repair, empty DELTA, new inbox, or daily ritual. Preserve required pilot/release evidence, full commissioned outputs and all safeguards on actual writes. An inline result and existing evidence can suffice.
 
@@ -54,13 +54,13 @@ Stages are per workstream. Each major workstream keeps one line in file 00: work
 | Synthetic or mockup data | Mark as synthetic | Evaluation and demos only |
 | Private engagement material | Restricted track | the owner's private decisions only; never in a shared pack |
 
-**Gate.** The gate needs a source index, a missing-input list, a named decision owner, a bounded work budget and one recorded outcome.
+**Gate.** Name the sources, missing inputs, decision owner and time or resources available for this work. Record the outcome for the next commitment.
 
 | Outcome | When | What may continue | What releases it |
 |---|---|---|---|
 | Proceed | No unresolved assumption can invalidate the next commitment | All work | |
-| Hold | An unresolved assumption could invalidate the next commitment: money or budget, legal or policy scope (a licence, a mandate, a permission), or authority | Diligence, call card, bounded decision memo, rough model | The named evidence, requested in writing |
-| Walk | A decisive defect: the claimed licence or mandate cannot cover the activity, money or budget evidence is refused, or the decision-maker cannot be identified | Nothing new | the owner overrides with a reason in file 10 |
+| Hold | An unresolved assumption could invalidate the next commitment: money or budget, legal or policy scope (a licence, a mandate, a permission), or authority | Diligence, call card, bounded decision memo, rough model | The named evidence from a permitted source. A gap creates no outreach task. |
+| Walk | A decisive defect: the claimed licence or mandate cannot cover the activity, money or budget evidence is refused, or the decision-maker cannot be identified | Work independent of the rejected option | New evidence or an authorized change recorded in file 10. The owner can change a preference within their authority. Required permissions still apply. |
 
 Red flag counts rate a source. They do not decide the gate.
 
@@ -105,11 +105,11 @@ Before this gate passes, mandate work is allowed only as bounded decision memos 
 
 ## 5. Mandate (T+24h to T+48h)
 
-**Goal.** Produce the smallest agreed operating pack for the project type, each output with acceptance criteria. The project profile in file 00 names the pack.
+**Goal.** Deliver the outputs agreed for this commission. Give each an acceptance criterion and record the agreed pack in file 00 when durable state is useful.
 
 **Lean pack.** The commissioned deliverable, its relevant source/claim records and necessary recovery state, using the unchanged 00/03/09/10 records. No additional output is required solely by project type. Record the agreed pack in file 00's existing Mandate pack field. If economics, budget, regulation or authority is material, its dependent checks remain required even without a separate polished artifact.
 
-**Comprehensive pack menus.** Use the tables below when a full pack is commissioned or task dependencies require the listed outputs. Do not generate every item by default for a bounded lean request.
+**Comprehensive pack menus.** Select items from the menus below only when the commission asks for them or an identified dependency requires them. For example, a paid offer can need a cash model and a funded program can need a budget. A one-off change can finish after its agreed result is checked and the owner records the decision.
 
 **Venture pack** (a new business or product)
 
@@ -121,7 +121,7 @@ Before this gate passes, mandate work is allowed only as bounded decision memos 
 | 4 | GTM hypotheses with one commercial experiment card | Tests the hardest commercial assumption | write-with-pyramid, doc-style |
 | 5 | Strategy memo, deck, PRD, positioning and marketing | Later, when the pack above is accepted | pitch-architect, google-slides, doc-style, frontend-taste |
 
-**Program pack** (a run of work that moves a metric: an ecosystem, grants, partner or event program). PROPOSED in v1.1: no program has run through it yet. An initiative uses this pack unless the decision owner names another.
+**Program pack** (a run of work that moves a metric: an ecosystem, grants, partner or event program). PROPOSED in v1.1: no program has run through it yet. Select program outputs for the specific funding, coordination or adoption decision they support.
 
 | # | Output | Why this order | Skill chain |
 |---|---|---|---|
@@ -132,21 +132,21 @@ Before this gate passes, mandate work is allowed only as bounded decision memos 
 | 5 | KPI tree with one experiment card | Tests the hardest adoption or delivery assumption | reasoning-core, write-with-pyramid |
 | 6 | Deck, announcement, partner materials | Later, when the pack above is accepted | pitch-architect, google-slides, doc-style, frontend-taste |
 
-Every dispatched output carries a commission brief (`templates/commission-brief.md`). The experiment card is `templates/experiment-card.md`.
+Each delegated output carries a commission brief (`templates/commission-brief.md`). For a single-owner test, the owner can keep the outcome, reversible test, evidence, threshold and stop/go decision inline or use `templates/experiment-card.md`.
 
 **Consistency check across artifacts.** Brief, requirements, model or budget, and screens share names, launch versus later scope, users, units and permitted claims.
 
 **Document pipeline**
 
 1. Follow the commissioned format and destination. If unspecified, choose the smallest usable supported format appropriate to the task and record the choice. Lean uses a Google Doc plus DOCX only for a task/audience need. Comprehensive retains that default delivery contract for an unspecified-format business document when authorized and supported; an explicit requested format governs. Plain-text/Markdown results need their applicable checks; requested office documents and converted artifacts retain their native rendering/verification gates.
-2. Resolve the current host-adapted document workflow first. Claude may require docx and google-workspace; OpenAI uses verified native equivalents from its capability adapter. An imported copy does not replace a working save or render route.
+2. Resolve the active host-adapted document workflow first. Claude may require docx and google-workspace; OpenAI uses verified native equivalents from its capability adapter. An imported copy does not replace a working save or render route.
 3. State the page budget before the build.
 4. Build, render every page, run verify.sh and the checklist, run cold-read at LITE.
 5. Deliver one canonical version through the commissioned authorized route. Publishing is a separate named action. When Google conversion is commissioned, verify the converted Doc itself (layout, figures, fonts), not only the local file.
 6. Keep a stable identity where the editing route allows it. Record replacements and a rollback pointer.
 7. If authorized uploads/replacements occurred, retain the stable identity and archive/rollback route. No archival move or upload is implied when none is needed or authorized.
 8. Screens come from frontend-mockup at product density, from the same snapshot as the requirements.
-9. Deliver decks in the requested supported format; a second format or browser upload is task-dependent and separately authorized. Check current host conversion capabilities instead of assuming historical routes.
+9. Deliver decks in the requested supported format; a second format or browser upload is task-dependent and separately authorized. Check active host conversion capabilities instead of assuming historical routes.
 
 ## 6. Blitzing (T+36h to T+60h)
 
@@ -177,7 +177,7 @@ Every dispatched output carries a commission brief (`templates/commission-brief.
 * Production: queued, in progress, blocked, prepared, delivered, superseded, withdrawn.
 * Verification: not started, checked with named limits, passed, failed with findings.
 * Authority: within existing authorization, decision needed for a named action, approved for that action.
-* Freshness: current for snapshot X, or stale because of change Y.
+* Freshness: valid for snapshot X, or stale because of change Y.
 
 "Delivered" means the owner can open the artifact. "Sent", "installed", "published" and "approved" each need their own evidence.
 
@@ -186,7 +186,7 @@ Every dispatched output carries a commission brief (`templates/commission-brief.
 **Completion.** Stop when the requested outcome and applicable checks are complete, the usable result and necessary recovery state are saved, and consequential uncertainty is explicit. A bounded request can complete without constructing the full pack. Synthetic recovery drills do not prove live recovery; a real system adoption needs representative outcome evidence, recovery, the owner's acceptance and applicable host checks.
 
 
-Source fidelity: use the actual evidence source, and only the current task/scenario sources for their stated subjects. If a source does not specify its subject, retain that uncertainty; never fill it from another batched scenario, prior output or memory. Name source IDs without assigning an unsupported subject.
+Source fidelity: use the actual evidence source, and only the applicable task/scenario sources for their stated subjects. If a source does not specify its subject, retain that uncertainty; never fill it from another batched scenario, prior output or memory. Name source IDs without assigning an unsupported subject.
 ## 8. Concurrency
 
 * One scribe owns the canonical context files. Other sessions return DELTAs for necessary proposed changes; no change needs no DELTA.

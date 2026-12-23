@@ -18,7 +18,7 @@ This content revision keeps one maintained Blitz source and one primary master a
 
 The master adds a short company/department entry route. Both routes require delivered and accepted work, an accountable owner and a feasible next cycle. Company cash and department budget/resource reconciliation remain distinct. Existing license terms, notices and the four core record names are preserved.
 
-The current source, filenames and emitted source sets use standalone Blitz naming. Historical Git objects and original archives are preserved. Migration paths and renamed compiler entry points are in [MIGRATION.md](MIGRATION.md). Artwork changes and inspection evidence are summarized in [the artwork receipt](assets/README.md).
+The latest source, filenames and emitted source sets use standalone Blitz naming. Historical Git objects and original archives are preserved. Migration paths and renamed compiler entry points are in [MIGRATION.md](MIGRATION.md). Artwork changes and inspection evidence are summarized in [the artwork receipt](assets/README.md).
 
 ## Reproduce the checks
 
@@ -37,6 +37,6 @@ python -B tools/check_identity.py --root .dist/first --artifacts
 
 Create `.verification` and `.dist` first; each output directory must be new. Publication scanning needs complete local history. On Windows without symlink privilege, the kit's symlink fixtures error and two preview cases explicitly skip; this is not an all-green run. Linux CI must execute them. The browser regression requires Chrome and does not silently skip a missing browser.
 
-The source identity checker reports binary material for visual review; it cannot read text inside images. The reviewed artwork receipt pins the current GIF. Heuristic publication scanning is not proof that arbitrary content is secret-free. Syntax, integrity, staging, rendering and packaging checks do not prove demand, compliance, host installation or business readiness.
+The source identity checker reports binary material for visual review; it cannot read text inside images. The reviewed artwork receipt pins the latest GIF. Heuristic publication scanning is not proof that arbitrary content is secret-free. Syntax, integrity, staging, rendering and packaging checks do not prove demand, compliance, host installation or business readiness.
 
 Release results belong to the immutable candidate's CI run, release manifest and independent review. Do not substitute this repair map for those results or reuse results after changing the candidate.

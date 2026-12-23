@@ -47,6 +47,6 @@ For each party ask "what if I breach?" and "what happens if the other party does
 
 Grade every clause you comment on: Acceptable, Needs review, or Not acceptable, and give fallback wording for the last two. Rank by cost to him. Severity: before signing (money, exit or liability), should fix (clarity, drift from the deal), optional (style). Comment only on what fails to express the deal, is confusing, or carries real risk; never rewrite to taste.
 
-Output table: clause, current text verbatim, problem in one line, paste-ready replacement, grade, severity. Then the refused points with residual risk in one line each. Then the "ok to sign once you confirm" list for anything that cannot be tested from here.
+Output table: clause, existing text verbatim, problem in one line, paste-ready replacement, grade, severity. Then the refused points with residual risk in one line each. Then the "ok to sign once you confirm" list for anything that cannot be tested from here.
 
 Scorecard the skill is judged on: recall of a lawyer's issue list; every finding quotes the exact span (an invented or misquoted clause is a hard fail); the integrity pass fully listed; redline hygiene per `redline-and-signing.md`; restraint, with grades and fallbacks rather than rewrites.

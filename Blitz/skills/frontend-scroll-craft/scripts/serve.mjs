@@ -57,8 +57,8 @@ async function serve(root, req, res) {
     // O_NOFOLLOW also rejects a final symlink introduced before open on POSIX.
     handle = await fs.promises.open(canonical, fs.constants.O_RDONLY | (fs.constants.O_NOFOLLOW || 0));
     const stat = await handle.stat();
-    const current = await fs.promises.stat(canonical);
-    if (!stat.isFile() || stat.dev !== current.dev || stat.ino !== current.ino ||
+    const fileStat = await fs.promises.stat(canonical);
+    if (!stat.isFile() || stat.dev !== fileStat.dev || stat.ino !== fileStat.ino ||
         !contained(root, await fs.promises.realpath(canonical))) {
       reply(res, 403, "forbidden"); return;
     }

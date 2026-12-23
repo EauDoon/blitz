@@ -28,7 +28,7 @@ Boundaries with neighbouring skills:
 
 ## Commission and profile precedence
 
-For a Blitz run, the agreed commission and selected lean/comprehensive profile govern format and destination. Preserve the current host-adapted document method and supported native save/render route; this reference copy does not replace installed skills. Lean does not require a Google Doc plus DOCX pair. Comprehensive keeps that default for an unspecified-format business document when authorized and supported. An explicit requested format wins in either profile. Sending a DOCX to a Drive folder does not itself request Google conversion or a second deliverable. Keep all applicable build, render, arithmetic, final-artifact and review checks; no format choice grants upload or publishing authority.
+For a Blitz run, the agreed commission and selected lean/comprehensive profile govern format and destination. Preserve the active host-adapted document method and supported native save/render route; this reference copy does not replace installed skills. Lean does not require a Google Doc plus DOCX pair. Comprehensive keeps that default for an unspecified-format business document when authorized and supported. An explicit requested format wins in either profile. Sending a DOCX to a Drive folder does not itself request Google conversion or a second deliverable. Keep all applicable build, render, arithmetic, final-artifact and review checks; no format choice grants upload or publishing authority.
 
 For a Blitz commission, use [context acquisition](../blitz/references/context-acquisition.md) before building dependent content: retrieve and extract missing required inputs from relevant authorized sources and populate the requested result. Keep templates and partial drafts within scope. A known source needs a lookup, not automatic web research; access or evidence gaps remain explicit. This supplements the commissioned content and acceptance checks without replacing the native format/render method.
 
@@ -133,7 +133,7 @@ Use the folder the owner names. If he names none, ask once, or state the assumed
 
 ## Pre-delivery checklist
 
-For a Blitz deliverable, first compare the actual artifact with the commission: required information is populated, source-supported, current enough and consistent across narrative, tables and totals. Fix omissions from authorized evidence. Essential unresolved inputs prevent a final-complete claim; apply the narrower acceptance of a template or partial draft.
+For a Blitz deliverable, first compare the actual artifact with the commission: required information is populated, source-supported, recent enough and consistent across narrative, tables and totals. Fix omissions from authorized evidence. Essential unresolved inputs prevent a final-complete claim; apply the narrower acceptance of a template or partial draft.
 
 Render, rasterize, view every page, then confirm:
 

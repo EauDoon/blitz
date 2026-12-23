@@ -8,7 +8,7 @@
     "historical_contract": "evals/lean-baseline-contract.json",
     "historical_contract_sha256": "bb0877953cbafedf4ec8aeebf32391ed2216a27d4660be3802d042c40c8f0aab"
   },
-  "relationship": "Authorized v2.1 successor: reusable founder wording and proportionate setup replace account-specific wording and mandatory setup. Original historical byte locks remain in lean-baseline-contract.json. Compatibility here preserves the four record schemas and authority/evidence rules; it does not claim all current files are byte-identical.",
+  "relationship": "Authorized v2.1 successor: reusable founder wording and proportionate setup replace account-specific wording and mandatory setup. Original historical byte locks remain in lean-baseline-contract.json. Compatibility here preserves the four record schemas and authority/evidence rules; it does not claim all files in this edition are byte-identical.",
   "records": {
     "templates/context/00 Read Me First.md": {
       "v2_source_sha256": "0f4cb9c8316b46469dfa5714d69b01d6669a7e3b9be9f980cd76f897df105370",
@@ -301,7 +301,7 @@
       "configured method/project records",
       "configured session record"
     ],
-    "normalization": "Only the first three literal optional capability labels in test_named_optional_capability_fallbacks are replaced with fixed markers before hashing the full AST. The current exact fingerprint records the two reviewed founder-neutral parser-fixture string substitutions; v2_normalized_ast_sha256 preserves the earlier fingerprint. All 42 test identities and all other executable AST nodes are unchanged. Parser-fixture strings are not normalized away.",
+    "normalization": "Only the first three literal optional capability labels in test_named_optional_capability_fallbacks are replaced with fixed markers before hashing the full AST. The recorded fingerprint records the two reviewed founder-neutral parser-fixture string substitutions; v2_normalized_ast_sha256 preserves the earlier fingerprint. All 42 test identities and all other executable AST nodes are unchanged. Parser-fixture strings are not normalized away.",
     "v2_normalized_ast_sha256": "14fa86779cfbb27e2257a80a7690269727d00b6009de03265b7df12b71186adc",
     "authorized_parser_fixture_revision": {
       "test_case": "IntegrityTests.test_frontmatter_parser_rejects_duplicates_collections_and_extra_keys",
@@ -437,7 +437,7 @@
   },
   "changed_lock_rationale": {
     "four_records_byte_identical": "Authorized founder-facing wording changes the bytes. Exact original heading/table/field/format schemas and explicit permission, adoption, append-only, evidence and lane-isolation rules replace the obsolete byte claim. Added cross-item/provenance guards protect referenced records and the scope gate.",
-    "original_42_test_source_unchanged": "Three optional capability labels and the synthetic name in two quote-escaping fixture strings were generalized. The original source hash and prior normalized AST fingerprint remain recorded. Independent baseline comparison found exactly two Constant.value differences after the existing three-label normalization. The complete current AST, exact 42 test identities and current capability labels remain locked; no assertion, parser operation or native symlink test changed.",
+    "original_42_test_source_unchanged": "Three optional capability labels and the synthetic name in two quote-escaping fixture strings were generalized. The original source hash and prior normalized AST fingerprint remain recorded. Independent baseline comparison found exactly two Constant.value differences after the existing three-label normalization. The complete reviewed AST, exact 42 test identities and reviewed capability labels remain locked; no assertion, parser operation or native symlink test changed.",
     "routing_population_thresholds_unchanged": "Both generic routing files keep byte locks. The router fixture keeps its full text fingerprint after normalizing only the historic personal spending sentence; exact case IDs, order, expected behavior and 2-of-3/3-of-3 thresholds remain required. Separate explicit spending authority is now mandatory."
   },
   "mutation_coverage": [

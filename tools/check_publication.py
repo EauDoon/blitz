@@ -25,10 +25,13 @@ FORBIDDEN_PARTS = {".git", ".baseline", ".verification", ".dist", ".aws", ".ssh"
                    ".agents", "node_modules", "__pycache__", "private", "secrets", "personal-notes",
                    "customer-data", "live-projects", "credentials"}
 REVIEWED_PRIVATE_PATHS = {
-    "Blitz/templates/context/06 Terms PRIVATE.md": "e4fbc9b438b1c1d9f614f5fdd534b193147794951c193dae623ec18bb9bfd07b",
-    "Blitz/templates/context/07 Guardrails PRIVATE.md": "904141849f7ccfec2844ba8a1fe4a169fb4bd8f8bcedfefa049ca8e373fe3645",
-    "Blitz/templates/context/08 Decision Frame PRIVATE.md": "70ba67354e6485adacc066872cdc3e267c56734145c2f24777c508d16bc59e15",
-    "Blitz/evals/context-acquisition/cases/CA06/PRIVATE/owner-notes.md": "61e3de5e52a601bc396837556db110a68d5e9846205e39ef3ffa301c2ee42984",
+    "Blitz/templates/context/06 Terms PRIVATE.md": ("e4fbc9b438b1c1d9f614f5fdd534b193147794951c193dae623ec18bb9bfd07b",),
+    "Blitz/templates/context/07 Guardrails PRIVATE.md": (
+        "904141849f7ccfec2844ba8a1fe4a169fb4bd8f8bcedfefa049ca8e373fe3645",
+        "1cb29d4c0946381467d4a4898008728c8be6e974a522ac877f406997169ab561",
+    ),
+    "Blitz/templates/context/08 Decision Frame PRIVATE.md": ("70ba67354e6485adacc066872cdc3e267c56734145c2f24777c508d16bc59e15",),
+    "Blitz/evals/context-acquisition/cases/CA06/PRIVATE/owner-notes.md": ("61e3de5e52a601bc396837556db110a68d5e9846205e39ef3ffa301c2ee42984",),
 }
 # Exact reviewed source artwork versions only, including retained Git history.
 # Changed bytes and other paths still fail.
@@ -65,8 +68,7 @@ def git(root, *args, data=None):
 def path_rules(path, data):
     parts = PurePosixPath(path).parts
     private = any(part.casefold() in FORBIDDEN_PARTS for part in parts) or bool(re.search(r"(?i)(?:^|[ /_-])private(?:[ ._-]|$)", path))
-    expected = REVIEWED_PRIVATE_PATHS.get(path)
-    if private and (expected is None or hashlib.sha256(data).hexdigest() != expected):
+    if private and hashlib.sha256(data).hexdigest() not in REVIEWED_PRIVATE_PATHS.get(path, ()):
         yield "private-or-generated-path"
     if any(part.casefold() == ".env" or part.casefold().startswith(".env.") for part in parts):
         yield "environment-file"

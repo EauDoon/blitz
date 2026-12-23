@@ -80,7 +80,7 @@ TVL, supply, and volume histories restate. Adapters get rewritten, spells get re
 
 ## Vendor terms, read live
 
-Plans, prices, rate limits and free-tier terms change without notice, so read the vendor's current pricing or API page before quoting cost or assuming access. Dated observations with no live read yet sit in references/vendor-notes.md.
+Plans, prices, rate limits and free-tier terms change without notice, so read the vendor's up-to-date pricing or API page before quoting cost or assuming access. Dated observations with no live read yet sit in references/vendor-notes.md.
 
 | Source | Re-check live before relying |
 |---|---|
@@ -88,6 +88,6 @@ Plans, prices, rate limits and free-tier terms change without notice, so read th
 | Dune | Whether the account's tier can still run queries; Spellbook table re-decodes |
 | Explorers and public RPC | Etherscan API V2 free-tier limits and chain coverage; public RPC is unreliable for reads at height, so prefer a paid archive endpoint |
 | Token Terminal, Artemis | Which plan carries API or export access; methodology page locations |
-| DeFi Brain | Used only when its tools are loaded; get-coverage carries the current gap list, and upstream providers and paywalls shift under it |
+| DeFi Brain | Used only when its tools are loaded; get-coverage carries the latest gap list, and upstream providers and paywalls shift under it |
 
 Pairs with research-protocol for prose facts and source grading, defi-desk for what the numbers mean, viz-dashboards for the chart, and memory-keeper for the restatement log.

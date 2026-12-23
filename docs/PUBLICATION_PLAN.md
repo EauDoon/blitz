@@ -2,7 +2,7 @@
 
 Public distribution uses a reviewed source snapshot with a fresh root commit. Earlier development history, source originals, verification logs and previous private releases are preserved separately and remain private. They are not merged or mirrored into the public source repository.
 
-The owner approved this separation so earlier artwork copies and private development records do not become public merely because the current files were repaired. Component licenses and required notices stay with the current source; a fresh history does not replace that requirement.
+The owner approved this separation so earlier artwork copies and private development records do not become public merely because the latest files were repaired. Component licenses and required notices stay with the latest source; a fresh history does not replace that requirement.
 
 ## Publication gates
 

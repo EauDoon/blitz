@@ -11,7 +11,13 @@ def facts(p):
             'body blank lines': sum(1 for q in re.findall(r'<w:p[ >].*?</w:p>|<w:p/>', re.sub(r'<w:tbl>.*?</w:tbl>', '', d, flags=re.S), re.S)
                                     if not re.search(r'<w:t[^>]*>[^<]', q)),
             'paragraphs': len(re.findall(r'<w:p[ >/]', d))}
-a, b = facts(sys.argv[1]), facts(sys.argv[2])
+if len(sys.argv) != 3:
+    sys.exit('usage: structure_gate.py ORIGINAL.docx AMENDED.docx')
+try:
+    a, b = facts(sys.argv[1]), facts(sys.argv[2])
+except Exception as e:  # damaged data raises zipfile, zlib and other types
+    sys.exit(f'STRUCTURE FAIL: cannot read a .docx ({e})')
 bad = [k for k in a if k != 'paragraphs' and a[k] != b[k]]
 print('paragraphs', a['paragraphs'], '->', b['paragraphs'])
 print('STRUCTURE FAIL: ' + ', '.join(bad) if bad else 'STRUCTURE PASS')
+sys.exit(1 if bad else 0)

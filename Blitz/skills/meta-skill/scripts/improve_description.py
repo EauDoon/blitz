@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # Modified for Blitz v2.1OAI on 2026-10-11: provenance notice added.
+# Modified for Blitz on 2026-12-23: text files are read and written as UTF-8 on every platform.
 # Adapted from Anthropic skill-creator; see NOTICE.md, CHANGES.md and LICENSE.txt in the package root.
 """Improve a skill description based on eval results.
 
@@ -39,6 +40,7 @@ def _call_claude(prompt: str, model: str | None, timeout: int = 300) -> str:
         input=prompt,
         capture_output=True,
         text=True,
+        encoding="utf-8",
         env=env,
         timeout=timeout,
     )
@@ -82,12 +84,12 @@ def improve_description(
 
 The description appears in Claude's "available_skills" list. When a user sends a query, Claude decides whether to invoke the skill based solely on the title and on this description. Your goal is to write a description that triggers for relevant queries, and doesn't trigger for irrelevant ones.
 
-Here's the current description:
-<current_description>
+Here's the description under review:
+<description_under_review>
 "{current_description}"
-</current_description>
+</description_under_review>
 
-Current scores ({scores_summary}):
+Evaluation scores ({scores_summary}):
 <scores_summary>
 """
     if failed_triggers:
@@ -188,7 +190,7 @@ Please respond with only the new description text in <new_description> tags, not
     if log_dir:
         log_dir.mkdir(parents=True, exist_ok=True)
         log_file = log_dir / f"improve_iter_{iteration or 'unknown'}.json"
-        log_file.write_text(json.dumps(transcript, indent=2))
+        log_file.write_text(json.dumps(transcript, indent=2), encoding="utf-8")
 
     return description
 
@@ -207,22 +209,22 @@ def main():
         print(f"Error: No SKILL.md found at {skill_path}", file=sys.stderr)
         sys.exit(1)
 
-    eval_results = json.loads(Path(args.eval_results).read_text())
+    eval_results = json.loads(Path(args.eval_results).read_text(encoding="utf-8"))
     history = []
     if args.history:
-        history = json.loads(Path(args.history).read_text())
+        history = json.loads(Path(args.history).read_text(encoding="utf-8"))
 
     name, _, content = parse_skill_md(skill_path)
-    current_description = eval_results["description"]
+    working_description = eval_results["description"]
 
     if args.verbose:
-        print(f"Current: {current_description}", file=sys.stderr)
+        print(f"Description: {working_description}", file=sys.stderr)
         print(f"Score: {eval_results['summary']['passed']}/{eval_results['summary']['total']}", file=sys.stderr)
 
     new_description = improve_description(
         skill_name=name,
         skill_content=content,
-        current_description=current_description,
+        current_description=working_description,
         eval_results=eval_results,
         history=history,
         model=args.model,
@@ -235,7 +237,7 @@ def main():
     output = {
         "description": new_description,
         "history": history + [{
-            "description": current_description,
+            "description": working_description,
             "passed": eval_results["summary"]["passed"],
             "failed": eval_results["summary"]["failed"],
             "total": eval_results["summary"]["total"],

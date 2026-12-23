@@ -49,10 +49,16 @@ LIMITS = (
 
 def read_local(raw):
     path = guard_local_path(raw)
-    require(path.is_file() and stat.S_ISREG(path.stat().st_mode), "input is not a regular file")
-    require(path.stat().st_size <= MAX_INPUT_BYTES, "input exceeds 2 MiB")
-    with path.open("rb") as stream:
-        data = stream.read(MAX_INPUT_BYTES + 1)
+    flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+    fd = os.open(path, flags)
+    try:
+        info = os.fstat(fd)
+        require(stat.S_ISREG(info.st_mode), "input is not a regular file")
+        require(info.st_size <= MAX_INPUT_BYTES, "input exceeds 2 MiB")
+        with os.fdopen(fd, "rb", closefd=False) as stream:
+            data = stream.read(MAX_INPUT_BYTES + 1)
+    finally:
+        os.close(fd)
     require(len(data) <= MAX_INPUT_BYTES, "input exceeds 2 MiB")
     return data
 
@@ -81,9 +87,12 @@ def destination(raw, kit):
 
 
 def initialize(raw_out, name, owner):
+    from ar_journal import require_outside_workspace
+
     name, owner = valid_label(name, "name"), valid_label(owner, "owner")
     kit = guard_local_path(KIT)
     out = destination(raw_out, kit)
+    require_outside_workspace(out)
     sources = {p: read_local(kit / "templates" / p)
                for p in ("company-brief.md", "company-cash.csv")}
     # A stale/incompatible cash template cannot silently become the new interface.
@@ -112,14 +121,19 @@ def initialize(raw_out, name, owner):
         ),
         "context/00 Read Me First.md": (
             f"# {name_md} 00: Read Me First\n\n"
-            f"Scribe / canonical owner: {owner_md}. Status: initialized draft.\n\n"
+            f"This is a Blitz project. Scribe / canonical owner: {owner_md}. "
+            "Status: initialized draft.\n\n"
             "## Project profile\n\n| Field | Value |\n|---|---|\n"
             f"| Type | venture |\n| Decision owner | {owner_md} |\n"
             "| Mandate pack | company profile; scope not yet adopted |\n"
             "| Regulated | Unknown; determine activity and jurisdictions |\n\n"
             "## Project skill map\n\nNo project skill or agent integration is established.\n\n"
             "## What is live now\n\nOnly this draft workspace was created. No pilot was commissioned.\n\n"
-            "## Stage records\n\nIngestion. No readiness transition is established.\n\n"
+            "## Stage records\n\n"
+            "| Workstream | Stage | Governing revision | Blocking item | Next transition | Owner | Last update |\n"
+            "|---|---|---|---|---|---|---|\n"
+            f"| Company setup | Ingestion | None; file 03 is unadopted | A1 to D1 in file 09 | "
+            f"The owner adopts a position in file 03 | {owner_md} | Not updated since initialization |\n\n"
             "## File map\n\n00: owner and scope. 03: adopted position. 09: open questions. "
             "10: decision log. ../company-brief.md: proposed business and evidence. "
             "../company-cash.csv: supplied financial assumptions.\n\n"
@@ -172,7 +186,7 @@ def initialize(raw_out, name, owner):
                   for path, data in sorted(files.items())],
         "template_sha256": {path: hashlib.sha256(data).hexdigest() for path, data in sources.items()},
         "limits": "Draft local files only. No business, financial, legal, or launch acceptance is established. "
-                  "Atomic publication supports Windows and Linux on a stable local filesystem.",
+                  "Atomic publication supports Windows, Linux and macOS on a stable local filesystem.",
     }
     temp = tempfile.TemporaryDirectory(prefix=".blitz-company-", dir=out.parent)
     published, failure = False, None
@@ -187,7 +201,7 @@ def initialize(raw_out, name, owner):
                 stream.flush()
                 os.fsync(stream.fileno())
             require(path.read_bytes() == data, "saved byte mismatch:" + name)
-        destination(out, kit)
+        require_outside_workspace(destination(out, kit))
         publish_directory(stage, out)
         published = True
     except BaseException as exc:
@@ -226,10 +240,13 @@ def parse_rows(data):
             "CSV header must contain each documented column exactly once")
     rows, seen, currencies = [], set(), set()
     for raw in reader:
+        if not raw:
+            continue  # An empty line holds no period, unlike a row of blank fields.
+        line = f"CSV line {reader.line_num}: "
         require(len(rows) < MAX_PERIODS, "CSV exceeds 1200 periods")
-        require(len(raw) == len(header), "CSV row has missing or extra fields")
+        require(len(raw) == len(header), f"{line}{len(raw)} fields; the header has {len(header)}")
         values = dict(zip(header, (v.strip() for v in raw)))
-        period = valid_label(values["period"], "period")
+        period = valid_label(values["period"], line + "period")
         require(period.casefold() not in seen, "duplicate period:" + period)
         seen.add(period.casefold())
         currency = values["currency"]
@@ -261,15 +278,88 @@ def decimal_string(value):
     raise TypeError("unsupported JSON value")
 
 
-def forecast(raw_input):
+def forecast(raw_input, compare_to=None):
     data = read_local(raw_input)
     rows = parse_rows(data)
-    return calculate_rows(rows, hashlib.sha256(data).hexdigest())
+    result = calculate_rows(rows, hashlib.sha256(data).hexdigest())
+    if compare_to is not None:
+        original = read_local(compare_to)
+        previous = parse_rows(original)
+        prior = calculate_rows(previous, hashlib.sha256(original).hexdigest())
+        result["variance"] = cash_variance(previous, prior, rows, result)
+        if prior["result"] == "incomplete":
+            result["result"] = "incomplete"
+    return result
+
+
+def cash_variance(previous, prior, rows, current):
+    """Explain revised minus prior closes using signed individual cash movements."""
+    require([r["period"] for r in previous] == [r["period"] for r in rows],
+            "comparison requires the same periods in the same order")
+    require(not prior["currency"] or not current["currency"] or prior["currency"] == current["currency"],
+            "comparison requires matching currencies")
+    periods = []
+    with localcontext() as context:
+        context.prec = 64
+        for old, new, before, after in zip(previous, rows, prior["periods"], current["periods"], strict=True):
+            currency = old["currency"] and new["currency"]
+
+            def change(left, right, sign=1):
+                if not currency or left is None or right is None:
+                    return None
+                return (right - left) * sign
+
+            impacts = {"opening_cash": change(before["opening_cash"], after["opening_cash"])}
+            for field in INFLOWS + OUTFLOWS:
+                impacts[field] = change(old[field], new[field], -1 if field in OUTFLOWS else 1)
+            closing = change(before["closing_cash"], after["closing_cash"])
+            if closing is not None:
+                require(sum(impacts.values()) == closing, "closing variance does not reconcile")
+            periods.append({"period": new["period"], "currency": currency, "impacts": impacts,
+                            "closing_change": closing,
+                            "reserve_floor_change": change(old["reserve_floor"], new["reserve_floor"]),
+                            "margin_change": change(before["cash_above_reserve"], after["cash_above_reserve"])})
+    return {"prior_sha256": prior["input_sha256"], "prior_result": prior["result"], "periods": periods}
+
+
+def closing_reserve_shortfalls(periods):
+    """Group consecutive observed shortfalls; an unknown margin breaks continuity."""
+    episodes, unknown = [], []
+    current = None
+    for index, period in enumerate(periods):
+        label, margin = period["period"], period["cash_above_reserve"]
+        if margin is None:
+            unknown.append(label)
+        if margin is None or margin >= 0:
+            if current is not None:
+                current["end_status"] = "unknown" if margin is None else "recovered"
+                current["following_period"] = label
+                if margin is not None:
+                    previous = periods[index - 1]
+                    with localcontext() as context:
+                        context.prec = 64
+                        current["recovery_change"] = {
+                            "closing_cash_change": period["closing_cash"] - previous["closing_cash"],
+                            "reserve_floor_change": period["reserve_floor"] - previous["reserve_floor"],
+                        }
+                current = None
+            continue
+        gap = margin.copy_abs()
+        if current is None:
+            current = {"first_period": label, "period_count": 0, "peak_gap": gap,
+                       "peak_gap_period": label, "end_status": "horizon_end", "following_period": None}
+            episodes.append(current)
+        current["last_period"] = label
+        current["period_count"] += 1
+        if gap > current["peak_gap"]:
+            current["peak_gap"], current["peak_gap_period"] = gap, label
+    return {"episodes": episodes, "unknown_periods": unknown}
 
 
 def calculate_rows(rows, input_sha256):
     """Calculate parsed rows without mutating them; shared by scenario analysis."""
     periods, previous_close = [], None
+    first_below = None
     with localcontext() as context:
         context.prec = 64
         for index, row in enumerate(rows):
@@ -301,8 +391,14 @@ def calculate_rows(rows, input_sha256):
                 warnings.append("opening cash is below the supplied reserve floor")
             if closing is not None and closing < 0:
                 warnings.append("negative closing cash; financing or payment timing must be resolved")
-            if above_reserve is not None and above_reserve < 0:
-                warnings.append("closing cash is below the supplied reserve floor")
+            # A negative close is below every permitted floor, even if its size is unknown.
+            if closing is not None and (closing < 0 or (above_reserve is not None and above_reserve < 0)):
+                if first_below is None:
+                    first_below = row["period"]
+                if row["reserve_floor"] is None:
+                    warnings.append("closing cash is below any nonnegative reserve floor; exact gap unknown")
+                else:
+                    warnings.append("closing cash is below the supplied reserve floor")
             if contribution is not None and contribution < 0:
                 warnings.append("negative contribution before fixed costs and unpaid founder time")
             if units == 0:
@@ -328,7 +424,6 @@ def calculate_rows(rows, input_sha256):
             })
             previous_close = closing
     first_negative = next((p["period"] for p in periods if p["closing_cash"] is not None and p["closing_cash"] < 0), None)
-    first_below = next((p["period"] for p in periods if p["cash_above_reserve"] is not None and p["cash_above_reserve"] < 0), None)
     complete_cash = all(p["closing_cash"] is not None for p in periods)
     complete_reserve = all(p["cash_above_reserve"] is not None for p in periods)
     return {
@@ -342,6 +437,7 @@ def calculate_rows(rows, input_sha256):
         "negative_closing_within_horizon": True if first_negative else False if complete_cash else None,
         "first_observed_closing_below_reserve_period": first_below,
         "closing_below_reserve_within_horizon": True if first_below else False if complete_reserve else None,
+        "closing_reserve_shortfalls": closing_reserve_shortfalls(periods),
         "runway_beyond_horizon": "not_estimated",
         "periods": periods, "limits": LIMITS,
         "metric_definitions": {
@@ -363,28 +459,53 @@ def main(argv=None):
     init.add_argument("--owner", required=True)
     cash = commands.add_parser("cash", help="calculate a supplied CSV forecast; blank means unknown")
     cash.add_argument("input")
+    cash.add_argument("--compare-to", metavar="PRIOR_CSV", help="explain revised minus prior closes by cash field")
     stress = commands.add_parser("stress", help="compare a forecast with local cash scenarios")
     stress.add_argument("input")
     stress.add_argument("--scenarios", required=True, help="scenario JSON; see cash-scenarios.md")
+    stress.add_argument("--buffer", help="test extra opening cash against every closing reserve floor")
     capacity = commands.add_parser("capacity", help="assess a supplied delivery resource plan")
     capacity.add_argument("input", help="plan JSON; see delivery-capacity.md")
+    capacity.add_argument("--move", action="append", nargs=5, metavar=("WORK_ITEM", "RESOURCE", "FROM", "TO", "HOURS"),
+                          help="preview shifting one allocation between periods")
+    capacity.add_argument("--delay", action="append", nargs=2, metavar=("WORK_ITEM", "PERIOD"),
+                          help="preview completion floors together, repeat for distinct work items")
+    capacity.add_argument("--availability", action="append", nargs=3, metavar=("RESOURCE", "PERIOD", "HOURS"),
+                          help="preview replacement hours, repeat for distinct resource periods")
+    capacity.add_argument("--fail-on-conflict", action="store_true",
+                          help="exit 3 on a known conflict, even with incomplete inputs")
+    capacity.add_argument("--trim-preview", action="store_true",
+                          help="show excess allocations by period and overload after trimming")
     calendar = commands.add_parser("calendar", help="inspect event-level liquidity and settlement order")
     calendar.add_argument("input", help="calendar JSON; see cash-calendar.md")
+    ar = commands.add_parser("receivables", help="reconcile a supplied local invoice ledger by currency")
+    ar.add_argument("input", help="ledger JSON; see receivables.md")
+    ar.add_argument("--as-of", required=True, help="inclusive YYYY-MM-DD cutoff")
+    ar.add_argument("--aging-since", help="explain overdue movements since an earlier YYYY-MM-DD cutoff")
+    from ar_cli import add_parser, run as run_ar
+    add_parser(commands)
     args = parser.parse_args(argv)
     try:
-        if args.command == "init":
+        if args.command == "ar":
+            result = run_ar(args)
+        elif args.command == "init":
             result = initialize(args.out, args.name, args.owner)
+        elif args.command == "receivables":
+            from receivables import assess
+            result = assess(args.input, args.as_of, args.aging_since)
         elif args.command == "stress":
             from cash_scenarios import compare
-            result = compare(args.input, args.scenarios)
+            result = compare(args.input, args.scenarios, args.buffer)
         elif args.command == "calendar":
             from cash_calendar import assess
             result = assess(args.input)
         elif args.command == "capacity":
-            from delivery_capacity import assess
-            result = assess(args.input)
+            from delivery_capacity import assess, trim_preview
+            result = assess(args.input, args.delay, args.availability, args.move)
+            if args.trim_preview:
+                result["trim_preview"] = trim_preview(result)
         else:
-            result = forecast(args.input)
+            result = forecast(args.input, args.compare_to)
     except (OSError, ValueError, UnicodeError, csv.Error, RecursionError) as exc:
         result = {"result": "error", "errors": [str(exc)]}
         if getattr(exc, "cleanup_warning", None):
@@ -392,6 +513,8 @@ def main(argv=None):
         print(json.dumps(result, ensure_ascii=True, indent=2))
         return 1
     print(json.dumps(result, default=decimal_string, ensure_ascii=True, indent=2, allow_nan=False))
+    if args.command == "capacity" and args.fail_on_conflict and result["assessment"] == "conflicts_found":
+        return 3
     return 2 if result["result"] == "incomplete" else 0
 
 

@@ -15,7 +15,7 @@ Exit 2: cannot measure here (no synced manifest, or a bad option). Measure in a
         session that has a synced manifest before delivering.
 
 Why it exists. Claude Code gives the skill listing 1% of the model's context window
-in characters, at 3 characters a token on current models and 4 on older ones:
+in characters, at 3 characters a token on newer models and 4 on older ones:
 30,000 on Opus 5.5 and Sonnet (1M context), 8,000 on Haiku (200k context), measured
 on Claude Code 2.1.284, 30-09-2026. Over the budget, skills at the tail of load
 order render as bare names that can only fire on a name match, and which ones
@@ -230,7 +230,7 @@ def run(pkgs, manifest=None, host=None, exclude=EXCLUDE_DEFAULT, out=sys.stderr)
     for p in pkgs:
         try:
             name, desc, wtu = read_package(p)
-        except (Unreadable, UnicodeDecodeError, zipfile.BadZipFile, OSError) as exc:
+        except Exception as exc:  # damaged data raises zipfile, zlib, lzma and other types
             out.write("FAIL  cannot read the package: %s\n" % exc)
             return 1
         old = account.get(name)
@@ -282,13 +282,13 @@ def _selftest(d, io):
     man = os.path.join(d, "manifest.json")
 
     def write_manifest(entries):
-        with open(man, "w") as fh:
+        with open(man, "w", encoding="utf-8") as fh:
             json.dump({"skills": [{"name": n, "description": v} for n, v in entries]}, fh)
 
     def package(name, frontmatter):
         folder = os.path.join(d, name)
         os.makedirs(folder, exist_ok=True)
-        with open(os.path.join(folder, "SKILL.md"), "w") as fh:
+        with open(os.path.join(folder, "SKILL.md"), "w", encoding="utf-8") as fh:
             fh.write("---\nname: %s\n%s\n---\n\n# X\n\nBody.\n" % (name, frontmatter))
         return folder
 

@@ -18,6 +18,7 @@ import sys
 import tempfile
 import unicodedata
 import zipfile
+import zlib
 
 
 MAX_FILE = 64 * 1024 * 1024
@@ -76,7 +77,10 @@ def load_json(data):
         return result
     def nonfinite(value):
         raise ValueError("nonfinite JSON value:" + value)
-    return json.loads(data, object_pairs_hook=unique, parse_constant=nonfinite)
+    try:
+        return json.loads(data, object_pairs_hook=unique, parse_constant=nonfinite)
+    except RecursionError as exc:
+        raise ValueError("JSON nesting is too deep") from exc
 
 
 def validate_manifest(manifest):
@@ -168,7 +172,7 @@ def validate_destination(raw):
 
 
 def publish_directory(stage, out):
-    """Atomic no-replace directory rename on Windows/Linux, fail elsewhere."""
+    """Atomic no-replace directory rename on Windows, Linux and macOS, fail elsewhere."""
     stage, out = Path(stage), Path(out)
     require(not os.path.lexists(out), "output occupied; nothing was replaced")
     if os.name == "nt":
@@ -183,8 +187,19 @@ def publish_directory(stage, out):
         if rename(-100, os.fsencode(stage), -100, os.fsencode(out), 1) != 0:
             code = ctypes.get_errno()
             raise OSError(code, os.strerror(code), str(out))
+    elif sys.platform == "darwin":
+        # RENAME_EXCL (4) fails on any existing target, and on a filesystem without the feature.
+        libc = ctypes.CDLL(None, use_errno=True)
+        rename = getattr(libc, "renamex_np", None)
+        if rename is None:
+            raise OSError("atomic no-replace directory publication unavailable")
+        rename.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint]
+        rename.restype = ctypes.c_int
+        if rename(os.fsencode(stage), os.fsencode(out), 4) != 0:
+            code = ctypes.get_errno()
+            raise OSError(code, os.strerror(code), str(out))
     else:
-        raise OSError("atomic no-replace directory publication supports Windows and Linux only")
+        raise OSError("atomic no-replace directory publication supports Windows, Linux and macOS only")
 
 
 def read_archive(path):
@@ -218,6 +233,7 @@ def validated_archive(data, expected_sha256=None):
             require(not info.is_dir() and mode in {0, stat.S_IFREG} and not info.external_attr & 0x400,
                     "nonregular archive entry:" + name)
             require(not info.flag_bits & 1, "encrypted entry:" + name)
+            require(info.compress_type in {zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED}, "unsupported compression:" + name)
             require(0 <= info.file_size <= MAX_FILE, "oversize entry:" + name)
             total += info.file_size
         require(len(infos) >= 2, "invalid archive count")
@@ -282,7 +298,7 @@ def inspect_archive(path, expected_sha256=None, extract_to=None):
         if extract_to is not None:
             result.update(extract_payload(payload, extract_to))
         return result
-    except (OSError, ValueError, TypeError, KeyError, UnicodeError, zipfile.BadZipFile, RuntimeError, EOFError) as exc:
+    except (OSError, ValueError, TypeError, KeyError, zipfile.BadZipFile, zlib.error, RuntimeError, EOFError) as exc:
         result = {"result": "fail", "errors": [str(exc)], "limits": LIMITS}
         if getattr(exc, "cleanup_warning", None):
             result["cleanup_warning"] = exc.cleanup_warning

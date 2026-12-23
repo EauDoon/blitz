@@ -5,7 +5,7 @@ description: 'Mechanics for text he sends, signs or publishes: answer first, ban
 
 # House Style
 
-The mechanics of text the owner sends, signs or publishes: structure, names, counterparty framing, dashes and numbers, the one canonical banned-word list, and deliverable naming. Chat replies to the owner follow the current account instructions, not this skill. `my-writing-style` owns voice, `anti-slop` owns the pattern pass and the post pass, `write-with-pyramid` owns argument structure; the four lanes, each stated once:
+The mechanics of text the owner sends, signs or publishes: structure, names, counterparty framing, dashes and numbers, the one canonical banned-word list, and deliverable naming. Chat replies to the owner follow the active account instructions, not this skill. `my-writing-style` owns voice, `anti-slop` owns the pattern pass and the post pass, `write-with-pyramid` owns argument structure; the four lanes, each stated once:
 
 | Lane | Owner |
 |---|---|

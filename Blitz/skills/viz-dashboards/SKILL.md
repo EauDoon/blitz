@@ -5,7 +5,7 @@ description: 'Chart and dashboard standard: 0f0f0f canvas, libraries inlined, ne
 
 # Viz and Dashboards
 
-The standard every chart and dashboard in the owner's HTML and Plotly output meets: when a visual earns its place, how it renders without failing silently, and the QA pass before delivery. It does not own the numbers or the structure. metric-pull or the owning domain desk acquires the figures, diagram-design owns structural figures such as architecture and flow, and frontend-taste (its cinematic reference) supplies the visual system when a surface must look premium. Where the built-in dataviz skill also loads (it ships a light palette), this standard wins on canvas, rendering and QA; check which standard loaded before drawing the first chart.
+The standard every chart and dashboard in the owner's HTML and Plotly output meets: when a visual earns its place, how it renders without failing silently, and the QA pass before delivery. It does not own the numbers or the structure. Use metric-pull for on-chain or protocol figures and the relevant domain source for other measures. Use diagram-design for structural figures such as architecture and flow. The cinematic reference in frontend-taste supplies the visual system when a surface must look premium. Where the built-in dataviz skill also loads (it ships a light palette), this standard wins on canvas, rendering and QA; check which standard loaded before drawing the first chart.
 
 Cost and spend dashboards are charts: model or seat costs by model, token spend, vendor or program spend over time. This skill builds them; orchestrator or the owning desk supplies the numbers and the routing call.
 
@@ -57,6 +57,6 @@ A revenue-sensitivity dashboard once carried the subtitle "take rate 12%" while 
 
 ## Host and project prerequisites
 
-Use the current request to choose a chart or a simple table. Check library-loading rules on the actual host, inline dependencies when required, and verify the rendered artifact. The cinematic option remains in frontend-taste's references; it is a design choice, not a personal default or proof of current host support.
+Use the latest request to choose a chart or a simple table. Check library-loading rules on the actual host, inline dependencies when required, and verify the rendered artifact. The cinematic option remains in frontend-taste's references; it is a design choice, not a personal default or proof of active host support.
 
 Pairs with metric-pull and the domain desks for the numbers going in, reasoning-core for scenario table discipline, diagram-design for structural figures, frontend-taste when the surface must look premium, and cold-read when a dashboard is about to ship.

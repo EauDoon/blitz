@@ -32,7 +32,7 @@ SOFT = "#DAD8CD"
 ORANGE = "#C13F17"
 FONT_FAMILY = "Segoe UI, Arial, sans-serif"
 DISPLAY_FAMILY = "Georgia, Times New Roman, serif"
-HERO_DESC = ("Blitz. Minimum Viable Company kit. Listen, collect, sprint. "
+HERO_DESC = ("Blitz. Minimum Viable Initiative kit. Listen, collect, sprint. "
              "Reduce cycle time. Distinct input fragments gather into evidence "
              "and form a bounded output. This is a process illustration, not "
              "proof of demand, completed work or approval.")
@@ -165,10 +165,10 @@ def positions(seconds):
 def hero(fonts, seconds=4.8, dark=False):
     bg, ink, muted, rule = (INK, PAPER, "#C8CBC1", "#9B9F93") if dark else (PAPER, INK, MUTED, RULE)
     accent = "#FF986D" if dark else ORANGE
-    c = Canvas(WIDTH, HEIGHT, fonts, "Blitz — Minimum Viable Company kit", HERO_DESC, bg)
+    c = Canvas(WIDTH, HEIGHT, fonts, "Blitz — Minimum Viable Initiative kit", HERO_DESC, bg)
     c.rect(52, 45, 84, 8, accent)
     c.text(45, 223, "Blitz", 144, ink, "display")
-    c.text(54, 291, "Minimum Viable Company kit", 48, ink)
+    c.text(54, 291, "Minimum Viable Initiative kit", 48, ink)
     c.text(50, 406, "Listen, collect, sprint.", 56, ink, "bold")
     c.text(50, 488, "Reduce cycle time.", 56, ink, "bold")
     # The fine rule separates promise from its abstract process illustration.

@@ -2,6 +2,8 @@
 
 Use this optional guide when a commercial assumption needs direct customer evidence within the company profile's [Frame/Test gates](company.md#evidence-gates-for-the-next-commitment). A short question, ordinary meeting, review or delivery task keeps its commissioned scope. Existing sufficient evidence needs no fresh interview, new tracker or additional skill. There is no universal interview count or promised time saving.
 
+For a discovery plan, use the permitted sources already available. State the segment, what remains a hypothesis and what observation would change the decision. That completes the planning request. The interview and offer steps below apply to commissioned fieldwork. A request for an interview guide or campaign draft authorizes that deliverable only. Recruitment, invitations and follow-ups require authority for the specific action and recipients.
+
 ## Frame one learning decision
 
 Name the initial customer segment, situation, user and payer. Identify the assumption that could change the next commitment and the cheapest permitted way to test it. Fix observable pass, change and stop criteria, observation window, owner and time/cash cap before collecting results. Use the [company brief](../templates/company-brief.md), [experiment card](../templates/experiment-card.md) or sufficient existing records.
@@ -10,7 +12,7 @@ Start with a focused look at alternatives where it helps that decision: competin
 
 ## Learn from recent behavior
 
-Use selected [call-card prompts](../templates/call-card.md#optional-customer-discovery-prompts). Ask for a recent episode, the current workaround, past attempts/purchases, cost, consequence of inaction and the buying path. Explore the person's workflow before presenting the proposed solution. A hypothetical willingness answer remains stated intent; it is not an observed purchase.
+Use selected [call-card prompts](../templates/call-card.md#optional-customer-discovery-prompts). Ask for a recent episode, the existing workaround, past attempts/purchases, cost, consequence of inaction and the buying path. Explore the person's workflow before presenting the proposed solution. A hypothetical willingness answer remains stated intent; it is not an observed purchase.
 
 Existing spending can show that a problem matters, but it is not an entry requirement. Internal labor, delays and losses can matter without a software budget. Keep cash spending, estimated labor value and other consequences separate. Record currency, time period, frequency and assumptions. Do not add an all-in cost to its included components, treat unknowns as zero, or describe saved staff hours as cash savings without evidence of reduced spending. Verify decision-changing figures proportionately; early discovery need not become an invoice audit.
 

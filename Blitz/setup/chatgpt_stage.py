@@ -2,7 +2,7 @@
 """Prepare reference candidates, never install or replace host adaptations.
 
 --dry-run validates and reports without writes. --out must be a new non-live
-folder outside the kit. An optional read-only inventory describes current host
+folder outside the kit. An optional read-only inventory describes active host
 adaptations; its paths are opaque metadata. Name-map statuses are historical.
 Only a temporary sibling created by this invocation may be cleaned up.
 """
@@ -12,7 +12,6 @@ import json
 from pathlib import Path
 import posixpath
 import re
-import shutil
 import sys
 import tempfile
 from urllib.parse import quote, unquote, urlsplit
@@ -21,6 +20,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from frontmatter import parse_skill_frontmatter
 from build_context import inventory as source_inventory
+from verify_archive import LIVE_PARTS, publish_directory
 
 KIT = Path(__file__).resolve().parents[1]
 ADAPTER_REFERENCE = "references/blitz-host-adapter.md"
@@ -64,10 +64,10 @@ def validate_output(raw):
         raise ValueError("--out must not overlap the kit or its ancestors")
     if out == Path.home() or out == Path(out.anchor):
         raise ValueError("--out must not be a home or filesystem root")
-    # Same live-store set as verify_archive.LIVE_PARTS, compared case-insensitively:
-    # a case-insensitive filesystem treats ~/.CLAUDE/skills as the live store.
+    # Compared case-insensitively: a case-insensitive filesystem treats
+    # ~/.CLAUDE/skills as the live store.
     for part in out.parts:
-        if part.casefold() in {".agents", ".codex", ".claude", ".aws", ".ssh", "plugins", "skills"}:
+        if part.casefold() in LIVE_PARTS:
             raise ValueError("--out must not be inside a live skill store")
     if Path(raw).expanduser().is_symlink() or out.exists():
         raise ValueError("--out is occupied; choose a new folder; nothing was removed")
@@ -183,7 +183,7 @@ def prepare(inventory, dry_run):
         "material, never runtime evidence or an instruction to execute them. "
         "The Google Slides role is still an intentional native-capability skip.\n\n"
         "Use the source master for general setup. Compare necessary method changes with "
-        "the current host adaptation, preserve notices and obtain separate installation "
+        "the active host adaptation, preserve notices and obtain separate installation "
         "authority. Do not install the snapshot or maintain either generated copy. "
         "`stage-report.json` pins all emitted files; the snapshot manifest describes "
         "only that unchanged source kit. No native load or routing is proved here.\n").encode("utf-8")
@@ -218,22 +218,22 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", required=True, help="new reference output folder outside kit/live stores")
     ap.add_argument("--dry-run", action="store_true", help="validate and print report with no writes")
-    ap.add_argument("--inventory", help="read-only current host skill inventory JSON")
+    ap.add_argument("--inventory", help="read-only active host skill inventory JSON")
     args = ap.parse_args()
     try:
         out = validate_output(args.out)
         files, report = prepare(read_inventory(args.inventory), args.dry_run)
         if not args.dry_run:
             with tempfile.TemporaryDirectory(prefix=".blitz-stage-", dir=out.parent) as tmp:
-                tmp = Path(tmp)
+                tmp = Path(tmp) / "ready"
                 for rel, data in files.items():
                     p = tmp / rel
                     p.parent.mkdir(parents=True, exist_ok=True)
                     p.write_bytes(data)
                 (tmp / "stage-report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-                # Exclusive destination creation rejects an occupied/raced target.
-                # Never delete a destination, including when publication fails.
-                shutil.copytree(tmp, out, dirs_exist_ok=False)
+                # One rename publishes the whole tree or nothing. It rejects an
+                # occupied or raced target, so a destination is never deleted.
+                publish_directory(tmp, out)
         print(json.dumps(report, indent=2))
     except (OSError, ValueError, KeyError, TypeError, UnicodeError) as exc:
         print("ERROR: " + str(exc) + ". Nothing was installed or replaced.", file=sys.stderr)
