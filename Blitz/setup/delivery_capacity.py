@@ -411,20 +411,24 @@ def trim_preview(report):
     return rows
 
 
-def delay_preview(plan, report, identifier, period):
-    """Propagate one completion floor without moving any planned allocations."""
+def delay_preview(plan, report, delays):
+    """Apply all floors to the same dependency graph, independent of CLI order."""
     periods = plan["periods"]
-    require(identifier in plan["work_items"], "unknown work item for delay")
-    require(period in periods, "unknown period for delay")
     positions = {value: index for index, value in enumerate(periods)}
     original = {item["id"]: item for item in report["work_items"]}
-    earliest = original[identifier]["earliest_possible_completion"]
-    require(earliest is not None and positions[period] > positions[earliest],
-            "choose a period later than the earliest possible completion")
+    floors = {}
+    for identifier, period in delays:
+        require(identifier in original, "unknown work item for delay")
+        require(identifier not in floors, "duplicate work item for delay")
+        require(period in periods, "unknown period for delay")
+        earliest = original[identifier]["earliest_possible_completion"]
+        require(earliest is not None and positions[period] > positions[earliest],
+                "choose a period later than the earliest possible completion")
+        floors[identifier] = positions[period]
     with localcontext() as context:
         context.prec = 64
         shifted = _optimistic_finishes(periods, plan["resources"], plan["work_items"],
-                                       plan["dependency_order"], {identifier: positions[period]})
+                                       plan["dependency_order"], floors)
     affected = []
     for key in plan["dependency_order"]:
         item = original[key]
@@ -434,14 +438,49 @@ def delay_preview(plan, report, identifier, period):
             affected.append({"work_item": key, "before": item["earliest_possible_completion"],
                              "after": after, "due_period": item["due_period"],
                              "newly_impossible": not item["deadline_impossible"] and bound > positions[item["due_period"]]})
-    return {"work_item": identifier, "not_before": period, "affected": affected,
+    constraints = [{"work_item": key, "not_before": periods[floors[key]]} for key in sorted(floors)]
+    target = constraints[0] if len(constraints) == 1 else {"constraints": constraints}
+    return {**target, "affected": affected,
             "basis": "Optimistic completion bounds only. Null means beyond the supplied periods."}
 
 
-def assess(raw_input, delay=None):
+def availability_preview(plan, report, changes):
+    """Recalculate the plan under explicit staffing assumptions, retaining unknowns elsewhere."""
+    resources = {key: {**row, "available_hours": row["available_hours"].copy()}
+                 for key, row in plan["resources"].items()}
+    replacements = {}
+    for identifier, period, hours in changes:
+        require(identifier in resources, "unknown resource for availability")
+        require(period in plan["periods"], "unknown period for availability")
+        require((identifier, period) not in replacements, "duplicate availability change")
+        replacements[identifier, period] = _hours(hours, "availability")
+        resources[identifier]["available_hours"][period] = replacements[identifier, period]
+    revised = calculate_plan({**plan, "resources": resources}, report["input_sha256"])
+    rows = []
+    for before, after in zip(report["resource_periods"], revised["resource_periods"]):
+        if (before["resource"], before["period"]) in replacements:
+            rows.append({"resource": before["resource"], "period": before["period"],
+                         "before_hours": before["available_hours"], "after_hours": after["available_hours"],
+                         "before_overload": before["overload_hours"], "after_overload": after["overload_hours"]})
+    changed = []
+    for before, after in zip(report["work_items"], revised["work_items"]):
+        if before["earliest_possible_completion"] != after["earliest_possible_completion"]:
+            changed.append({"work_item": before["id"], "before": before["earliest_possible_completion"],
+                            "after": after["earliest_possible_completion"], "due_period": before["due_period"],
+                            "newly_impossible": after["deadline_impossible"] and not before["deadline_impossible"],
+                            "no_longer_impossible": before["deadline_impossible"] and not after["deadline_impossible"]})
+    return {"changes": rows, "affected": changed, "assessment": revised["assessment"],
+            "unknown_inputs": revised["unknown_inputs"], "deadline_capacity": revised["deadline_capacity"],
+            "handoff_shortfalls": revised["handoff_shortfalls"]}
+
+
+def assess(raw_input, delay=None, availability=None):
     data = read_local(raw_input)
     plan = parse_plan(data)
     report = calculate_plan(plan, hashlib.sha256(data).hexdigest())
     if delay:
-        report["delay_preview"] = delay_preview(plan, report, *delay)
+        # Retain the original single-pair Python call.
+        report["delay_preview"] = delay_preview(plan, report, [delay] if isinstance(delay[0], str) else delay)
+    if availability:
+        report["availability_preview"] = availability_preview(plan, report, availability)
     return report
