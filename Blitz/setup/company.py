@@ -478,6 +478,9 @@ def main(argv=None):
                           help="show excess allocations by period and overload after trimming")
     calendar = commands.add_parser("calendar", help="inspect event-level liquidity and settlement order")
     calendar.add_argument("input", help="calendar JSON; see cash-calendar.md")
+    calendar.add_argument("--compare-to", metavar="PRIOR_JSON", help="explain changes since an earlier calendar")
+    calendar.add_argument("--reschedule", action="append", nargs=3, metavar=("EVENT", "DATE", "SEQUENCE"),
+                          help="preview new event timing, repeat for distinct event IDs")
     ar = commands.add_parser("receivables", help="reconcile a supplied local invoice ledger by currency")
     ar.add_argument("input", help="ledger JSON; see receivables.md")
     ar.add_argument("--as-of", required=True, help="inclusive YYYY-MM-DD cutoff")
@@ -498,7 +501,7 @@ def main(argv=None):
             result = compare(args.input, args.scenarios, args.buffer)
         elif args.command == "calendar":
             from cash_calendar import assess
-            result = assess(args.input)
+            result = assess(args.input, args.compare_to, args.reschedule)
         elif args.command == "capacity":
             from delivery_capacity import assess, trim_preview
             result = assess(args.input, args.delay, args.availability, args.move)
