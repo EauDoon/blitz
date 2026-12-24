@@ -8,7 +8,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
@@ -113,6 +113,8 @@ async function main() {
   console.log(`scrollcraft: http://127.0.0.1:${server.address().port}`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+// Compare real paths. Through a symlinked skill folder the text differs, and the command would do nothing.
+const real = (file) => fs.realpathSync(path.resolve(file));
+if (process.argv[1] && fs.existsSync(process.argv[1]) && real(process.argv[1]) === real(fileURLToPath(import.meta.url))) {
   main().catch(() => { console.error("Preview setup failed; check root, port and local permissions"); process.exitCode = 1; });
 }

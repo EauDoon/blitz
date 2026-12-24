@@ -1,5 +1,9 @@
 # frontend-scroll-craft adaptation record
 
+## Unreleased, 24-12-2026
+
+Modified by EauDoon. `scripts/serve.mjs` and `scripts/workspace.mjs` now run when the skill folder is a symlink.
+
 ## v2.1OAI-r1, 11-10-2026
 
 Modified by EauDoon. Bound preview to loopback; enforce lexical and canonical root containment, controlled malformed/missing/read/stream errors, and regular-file reads. Added synthetic boundary regressions.

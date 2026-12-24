@@ -90,7 +90,9 @@ export function ensure(cwd = process.cwd()) {
 }
 
 // ------------------------------------------------------------------- cli ----
-if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
+// Compare real paths. Through a symlinked skill folder the text differs, and the command would do nothing.
+const real = (file) => fs.realpathSync(path.resolve(file));
+if (process.argv[1] && fs.existsSync(process.argv[1]) && real(process.argv[1]) === real(fileURLToPath(import.meta.url))) {
   const argv = process.argv.slice(2);
   const p = argv.includes("--ensure") ? ensure() : paths();
   if (argv.includes("--json")) {

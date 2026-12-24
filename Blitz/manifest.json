@@ -322,9 +322,9 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 17444,
-      "sha256": "94d9b244839cb6d6ee77291d947854e41d0a7ff9318b40a5d166a116e44158b9",
-      "characters": 17440
+      "bytes": 17609,
+      "sha256": "7e546e3142f39793986000dcf8f81d23d0941941d0fe329966acf4cf56bc3395",
+      "characters": 17605
     },
     {
       "path": "ENTRYPOINT.md",
@@ -2428,9 +2428,9 @@
     },
     {
       "path": "skills/frontend-scroll-craft/CHANGES.md",
-      "bytes": 886,
-      "sha256": "7442455bc2e06807254de5727f7e844fb0aa9d58e1a44f16e916a76eb45465b8",
-      "characters": 886
+      "bytes": 1027,
+      "sha256": "d544f7ab98e2dd6a56a69ae858fb698bd14b5241e74ca217d070f5caf79cca7e",
+      "characters": 1027
     },
     {
       "path": "skills/frontend-scroll-craft/LICENSE",
@@ -2560,9 +2560,9 @@
     },
     {
       "path": "skills/frontend-scroll-craft/scripts/serve.mjs",
-      "bytes": 5555,
-      "sha256": "74b97e5269a9a065af97dbbf9a6a4f5b325df2eedcc66a7dae1407a40a237d4c",
-      "characters": 5555
+      "bytes": 5750,
+      "sha256": "37b9230062b41841a066598794c8188f47560b1a40fee3bf093998a9b843bf96",
+      "characters": 5750
     },
     {
       "path": "skills/frontend-scroll-craft/scripts/shoot.mjs",
@@ -2572,9 +2572,9 @@
     },
     {
       "path": "skills/frontend-scroll-craft/scripts/workspace.mjs",
-      "bytes": 3707,
-      "sha256": "98896557c62c12452d2258c26e7984b0f0d69d87938650fa20705ba1b0ba193b",
-      "characters": 3707
+      "bytes": 3893,
+      "sha256": "bf032bb0d85e7a73fc5a98617a7d9885b7a4418e9a219817f8662bb07f9f1977",
+      "characters": 3893
     },
     {
       "path": "skills/frontend-scroll-craft/scripts/worldflight-assert.mjs",
