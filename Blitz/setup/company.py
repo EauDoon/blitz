@@ -467,7 +467,7 @@ def main(argv=None):
     capacity = commands.add_parser("capacity", help="assess a supplied delivery resource plan")
     capacity.add_argument("input", help="plan JSON; see delivery-capacity.md")
     capacity.add_argument("--move", action="append", nargs=5, metavar=("WORK_ITEM", "RESOURCE", "FROM", "TO", "HOURS"),
-                          help="preview shifting one allocation between periods")
+                          help="repeat for simultaneous transfers, combine with --availability to compare staffing")
     capacity.add_argument("--delay", action="append", nargs=2, metavar=("WORK_ITEM", "PERIOD"),
                           help="preview completion floors together, repeat for distinct work items")
     capacity.add_argument("--availability", action="append", nargs=3, metavar=("RESOURCE", "PERIOD", "HOURS"),

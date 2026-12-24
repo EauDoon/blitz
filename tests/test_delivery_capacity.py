@@ -44,6 +44,63 @@ def evaluate(value):
 
 
 class DeliveryCapacityTests(unittest.TestCase):
+    def test_simultaneous_moves_use_original_hours_and_ignore_argument_order(self):
+        path = ROOT / "Blitz/examples/company/delivery-plan.json"
+        before = path.read_bytes()
+        cli = [sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"), "capacity", str(path)]
+        support = ["--move", "support", "analyst", "Week 2", "Week 1", "2"]
+        delivery = ["--move", "delivery", "analyst", "Week 3", "Week 2", "1"]
+        result = json.loads(subprocess.check_output(cli + support + delivery))
+        self.assertEqual(result, json.loads(subprocess.check_output(cli + delivery + support)))
+        preview = result.pop("move_preview")
+        self.assertEqual(result, json.loads(subprocess.check_output(cli)))
+        self.assertEqual([r["after_planned"] for r in preview["changes"]], ["8", "10", "1"])
+        self.assertEqual([r["after_overload"] for r in preview["changes"]], ["0", "2", "0"])
+        self.assertEqual({r["id"] for r in preview["revised_work"]}, {"delivery", "support"})
+        self.assertEqual(preview["dependencies"][0]["status"], "satisfied")
+        for other in (support[:-2] + ["Week 3", "2"],  # total withdrawal exceeds the original 3
+                      ["--move", "support", "analyst", "Week 1", "Week 3", "1"],  # no onward spending
+                      ["--move", "delivery", "analyst", "Week 2", "Week 1", "1"]):  # handoff
+            failed = subprocess.run(cli + support + other, capture_output=True)
+            self.assertEqual(failed.returncode, 1)
+            self.assertNotIn("move_preview", json.loads(failed.stdout))
+        self.assertEqual(before, path.read_bytes())
+
+    def test_joint_staffing_and_moves_preserve_standalone_results_and_deadlines(self):
+        path = ROOT / "Blitz/examples/company/delivery-plan.json"
+        cli = [sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"), "capacity", str(path)]
+        move = ["--move", "support", "analyst", "Week 2", "Week 1", "2"]
+        capacity = ["--availability", "analyst", "Week 2", "9"]
+        combined = json.loads(subprocess.check_output(cli + move + capacity))
+        self.assertEqual(combined["move_preview"], json.loads(subprocess.check_output(cli + move))["move_preview"])
+        staffing = json.loads(subprocess.check_output(cli + capacity))["availability_preview"]
+        self.assertEqual(combined["availability_preview"], staffing)
+        joint = combined["combined_preview"]
+        self.assertEqual(joint["changes"][1]["after_available"], "9")
+        self.assertEqual(joint["changes"][1]["after_planned"], "9")
+        self.assertEqual(joint["bottlenecks"], [])
+        self.assertEqual(joint["summary"]["missed_due_work_items"], ["delivery"])
+        self.assertEqual(joint["assessment"], "conflicts_found")
+        self.assertEqual(combined["summary"]["overloaded_resource_periods"], 1)
+
+    def test_joint_unknowns_and_final_handoff_across_resources(self):
+        data = fixture()
+        data["resources"][0]["available_hours"]["P3"] = None
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "plan.json"
+            path.write_text(json.dumps(data))
+            # Both first-task resources move later along with its dependent task.
+            moves = [("first", "checker", "P1", "P2", "1"), ("next", "maker", "P2", "P3", "2"),
+                     ("first", "maker", "P1", "P2", "2")]
+            report = assess(path, move=moves, availability=[("checker", "P2", "0")])
+            self.assertEqual(report["move_preview"]["dependencies"][0]["status"], "satisfied")
+            joint = report["combined_preview"]
+            self.assertEqual(joint["result"], "incomplete")
+            self.assertEqual(joint["unknown_inputs"], report["unknown_inputs"])
+            self.assertIsNone(joint["changes"][-1]["after_overload"])
+            self.assertEqual(joint["bottlenecks"][0]["resource"], "checker")
+            self.assertEqual(joint["bottlenecks"][0]["overload_hours"], Decimal("1"))
+
     def test_move_preserves_effort_and_rejects_conflicting_handoffs(self):
         path = ROOT / "Blitz/examples/company/delivery-plan.json"
         before = path.read_bytes()
