@@ -100,6 +100,7 @@ The cash calculation separates earned revenue from collections in one currency. 
 | To answer this question | Open this guide |
 | --- | --- |
 | What if customers pay late or costs rise? | [Cash scenarios](Blitz/setup/cash-scenarios.md) |
+| Can cash run out inside a month that ends positive? | [Cash calendar](Blitz/setup/cash-calendar.md) |
 | Can the team meet the due date with its available hours? | [Delivery capacity and dependencies](Blitz/setup/delivery-capacity.md) |
 | Which invoices are overdue, disputed or partly paid? | [Receivables snapshot](Blitz/setup/receivables.md) · [V2 local journal and remittance walkthrough](Blitz/setup/ar-operations.md) |
 | Do receipts and open invoices match independent records? | [Clearing statements](Blitz/setup/ar-bank.md) · [Processor payouts](Blitz/setup/ar-payouts.md) · [Open items](Blitz/setup/ar-open-items.md) · [Period close](Blitz/setup/ar-subledger-close.md) |

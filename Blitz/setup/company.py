@@ -476,6 +476,8 @@ def main(argv=None):
                           help="exit 3 on a known conflict, even with incomplete inputs")
     capacity.add_argument("--trim-preview", action="store_true",
                           help="show excess allocations by period and overload after trimming")
+    calendar = commands.add_parser("calendar", help="inspect event-level liquidity and settlement order")
+    calendar.add_argument("input", help="calendar JSON; see cash-calendar.md")
     ar = commands.add_parser("receivables", help="reconcile a supplied local invoice ledger by currency")
     ar.add_argument("input", help="ledger JSON; see receivables.md")
     ar.add_argument("--as-of", required=True, help="inclusive YYYY-MM-DD cutoff")
@@ -494,6 +496,9 @@ def main(argv=None):
         elif args.command == "stress":
             from cash_scenarios import compare
             result = compare(args.input, args.scenarios, args.buffer)
+        elif args.command == "calendar":
+            from cash_calendar import assess
+            result = assess(args.input)
         elif args.command == "capacity":
             from delivery_capacity import assess, trim_preview
             result = assess(args.input, args.delay, args.availability, args.move)
@@ -501,7 +506,7 @@ def main(argv=None):
                 result["trim_preview"] = trim_preview(result)
         else:
             result = forecast(args.input, args.compare_to)
-    except (OSError, ValueError, UnicodeError, csv.Error) as exc:
+    except (OSError, ValueError, UnicodeError, csv.Error, RecursionError) as exc:
         result = {"result": "error", "errors": [str(exc)]}
         if getattr(exc, "cleanup_warning", None):
             result["cleanup_warning"] = exc.cleanup_warning
