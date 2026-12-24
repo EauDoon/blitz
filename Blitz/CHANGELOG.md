@@ -1,5 +1,16 @@
 # Changelog
 
+## Shorter path for ordinary requests, 24-12-2026 (source)
+
+An ordinary request now reads less before it starts:
+
+- The router (`skills/blitz/SKILL.md`) holds the rules for ordinary work and is about half its earlier length. The operating contract still governs; the router names the cases that need it. Stage, pilot, DELTA and receipt rules moved to `skills/blitz/references/stage-work.md`.
+- `skills/blitz/references/outgoing-text.md` is one page for an email, a message or a short memo. Those requests opened four or five style methods before.
+- `legal-contract/references/review-checklist.md` is complete for a review that changes no file.
+- The router asks for the sum of each quote, invoice and table before its total is used, and sets what a reply must tell the owner.
+
+It was measured on ten synthetic requests, with paired runs of the earlier and the new text and a blind comparison of the results; `docs/ROUTER_SPEED.md` in the source repository has the figures. The 25 method identities, four record names, schemas, scripts and calculations are unchanged.
+
 ## Router, contract redline and platform fixes, 23-12-2026 (source)
 
 Router:

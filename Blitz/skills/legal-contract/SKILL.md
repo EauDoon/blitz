@@ -102,7 +102,7 @@ Trace each version to its base file and ledger rows (`amend.py compare` against 
 
 ## Reviewing a draft
 
-Follow `references/review-checklist.md`: deal pass, reality pass, the other side's lawyer pass, then the integrity pass (cross-references, defined terms, missing schedules, words vs digits, dates, blanks, numbering, meaning-changing typos). On a Singapore residential tenancy also run `references/sg-residential-tenancy.md` and list the post-signing to-dos with deadlines. Output the ranked table with grades (Acceptable, Needs review, Not acceptable) and paste-ready fallbacks; refused points with residual risk; "ok to sign once you confirm:" for anything untestable from here. No "ok to sign" in a reply that does not list the integrity pass. If a verdict changes, name the new fact. One line, only when it applies: this clause needs a lawyer.
+Follow `references/review-checklist.md`: deal pass, reality pass, the other side's lawyer pass, then the integrity pass (cross-references, defined terms, missing schedules, words vs digits, dates, blanks, numbering, meaning-changing typos). On a Singapore residential tenancy also run `references/sg-residential-tenancy.md` and list the post-signing to-dos with deadlines. Output the ranked table with grades (Acceptable, Needs review, Not acceptable) and paste-ready fallbacks; refused points with residual risk; "ok to sign once you confirm:" for anything untestable from here. No "ok to sign" until the review lists the integrity pass. If a verdict changes, name the new fact. One line, only when it applies: this clause needs a lawyer.
 
 ## Drafting clause wording
 

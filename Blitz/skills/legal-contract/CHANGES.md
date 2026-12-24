@@ -1,5 +1,9 @@
 # legal-contract adaptation record
 
+## Unreleased, 24-12-2026
+
+Modified by EauDoon. `references/review-checklist.md` is now complete for a review that changes no file, so a review does not open the full method. It sets the order of the output, asks for the cost of each departure from the deal, leaves a blank where no source gives a price, date or name, and gives a length. The four review passes are unchanged. "Ok to sign" still waits for the integrity pass, which the review lists.
+
 ## Unreleased, 23-12-2026
 
 Modified by EauDoon. `scripts/amend.py track` had three defects. It moved text past a tab, line break or text node in the same run. It deleted a footnote reference inside the changed text, which the clean copy kept. It moved an earlier tracked deletion to the end of the change. The accepted redline then differed from the clean copy, or the rejected one from the original. Each changed run is now marked where it stands, which also covers text that starts or ends inside a hyperlink, a content control or an earlier insertion.

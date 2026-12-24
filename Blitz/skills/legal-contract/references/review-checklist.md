@@ -1,5 +1,7 @@
 # Contract review checklist
 
+This page is complete for a review or an "ok to sign?" question. It changes no file: quote the contract, never edit it. To amend, redline, merge or prepare a signing copy, read [SKILL.md](../SKILL.md) first. On a Singapore residential tenancy, also run [the tenancy page](sg-residential-tenancy.md). Never say "ok to sign" before the integrity pass is done and listed in the review. The reply gives what that pass found, in plain words, not the pass itself. Say in one line which clause needs a lawyer.
+
 Read when the job is a review, an "ok to sign?", or a check of a counterparty's draft. Three passes, then the integrity pass, then the output. Sources read 26-09-2026; practitioner method from Adams (adamsdrafting.com), Sterling Miller (tenthings.blog), LexisNexis commercial contract checklist, SDCBA offense and defense review; evaluation criteria from Vals VLAIR, Harvey BigLaw Bench, CUAD and ContractNLI.
 
 ## Pass 1, the deal
@@ -47,6 +49,16 @@ For each party ask "what if I breach?" and "what happens if the other party does
 
 Grade every clause you comment on: Acceptable, Needs review, or Not acceptable, and give fallback wording for the last two. Rank by cost to him. Severity: before signing (money, exit or liability), should fix (clarity, drift from the deal), optional (style). Comment only on what fails to express the deal, is confusing, or carries real risk; never rewrite to taste.
 
-Output table: clause, existing text verbatim, problem in one line, paste-ready replacement, grade, severity. Then the refused points with residual risk in one line each. Then the "ok to sign once you confirm" list for anything that cannot be tested from here.
+Write the review in this order and state each finding once:
+
+1. The verdict, and the reasons that decide it: each decision of his that it breaks, each promise or quoted term that it changes (theirs against the draft, with figures, and the total cost of each over the term), and each exposure without a limit. If it can break a cash limit, add one table with the likely payment timing, and the worst in one line.
+2. Findings table, ranked: clause, existing text verbatim (the words that matter), problem in one line with its cost to him, paste-ready replacement, grade and severity. Merge clauses that share one fix. A "should fix" clause gets the change in a few words instead of full wording.
+3. Integrity pass: list each class that failed with its evidence, then name the classes that passed in one line.
+4. Refused points with residual risk, one line each.
+5. "Ok to sign once you confirm": anything that cannot be tested from here, dated promises that he made to the other side, what to do if they refuse the main change, and the request to them in two or three sentences that he can paste.
+
+A replacement never fills in a price, date or name that no source gives: leave a blank in square brackets. A replacement for a term or exit clause keeps the warranty, refunds and orders already placed alive.
+
+Name the acceptable clauses in one line. Leave out a section that has nothing in it, and do not repeat in the integrity pass what the table already says. Write each replacement as the shortest clause that works. Length: about 700 words for a one-page draft and 1,000 for three pages.
 
 Scorecard the skill is judged on: recall of a lawyer's issue list; every finding quotes the exact span (an invented or misquoted clause is a hard fail); the integrity pass fully listed; redline hygiene per `redline-and-signing.md`; restraint, with grades and fallbacks rather than rewrites.

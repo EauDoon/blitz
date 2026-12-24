@@ -1,5 +1,9 @@
 # v2.1OAI, 02-10-2026
 
+## Unreleased, 24-12-2026
+
+Modified by EauDoon. The router now holds the rules for ordinary work, so an ordinary request no longer opens the operating contract. The contract still governs, and the router names the cases that need it. Stage, pilot, DELTA and receipt rules moved to `references/stage-work.md`. `references/outgoing-text.md` is new: one page for an email, a message or a short memo, in place of four style methods. The routing matrix selects by the thing that the owner receives. A reply section sets what the owner must be told. The scope gate is unchanged word for word.
+
 ## Unreleased, 23-12-2026
 
 Modified by EauDoon. Added the read order for an ordinary request and the rules for finding a method: a revision pinned in file 00, then an installed host skill with the same role, then the kit copy, then the generated Method Index. A method that names a skill outside the kit now has a stated fallback. Added `website-cloner` to the routing matrix. Removed a duplicated project name from the description and the scope gate, and a reference to a private decision record. Scope, authority, stage gates and case evaluations are unchanged.
