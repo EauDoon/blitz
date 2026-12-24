@@ -67,9 +67,10 @@ def ptext(p):
     return ''.join(t.text or '' for t in p.iter(q('t')) if t.getparent().getparent() is not None and not _in_del(t))
 
 def _in_del(el):
+    """Deleted text, or the old place of text that a tracked move took elsewhere."""
     a = el.getparent()
     while a is not None:
-        if a.tag == q('del'):
+        if a.tag in (q('del'), q('moveFrom')):
             return True
         a = a.getparent()
     return False
@@ -177,7 +178,8 @@ def _props(el):
     for tag in ('rPrChange', 'pPrChange', 'sectPr', 'numberingChange'):
         for old in list(new.iter(q(tag))):
             old.getparent().remove(old)
-    for mark in new.xpath('self::w:rPr/w:ins | self::w:rPr/w:del | w:rPr/w:ins | w:rPr/w:del', namespaces=NS):
+    marks = ('ins', 'del', 'moveFrom', 'moveTo')
+    for mark in new.xpath(' | '.join(f'self::w:rPr/w:{m} | w:rPr/w:{m}' for m in marks), namespaces=NS):
         mark.getparent().remove(mark)
     return new
 
@@ -229,10 +231,13 @@ def paragraph_ops(doc, ops, tracked):
                 ppr = p.find(q('pPr'))
                 if ppr is None:
                     ppr = etree.Element(q('pPr')); p.insert(0, ppr)
+                # schema order: w:rPr comes before w:sectPr and w:pPrChange, and w:del after w:ins
                 prpr = ppr.find(q('rPr'))
                 if prpr is None:
-                    prpr = etree.SubElement(ppr, q('rPr'))
-                prpr.insert(0, _mark('del', ids[0], author, date)); ids[0] += 1
+                    prpr = etree.Element(q('rPr'))
+                    late = next((el for el in ppr if el.tag in (q('sectPr'), q('pPrChange'))), None)
+                    ppr.append(prpr) if late is None else late.addprevious(prpr)
+                prpr.insert(len(prpr.findall(q('ins'))), _mark('del', ids[0], author, date)); ids[0] += 1
                 # runs can sit inside a hyperlink, a content control or an earlier insertion, not only under w:p
                 own = [r for r in p.iter(q('r')) if not _in_del(r) and next(r.iterancestors(q('p'))) is p]
                 for r in own:
@@ -412,7 +417,7 @@ def body_paras(path):
             t = ptext(p)
             if t.strip():
                 out.append(t if name == 'word/document.xml' else f'[{name.split("/")[-1]}] {t}')
-    tracked = sum(len(r.findall(f'.//{q(tag)}')) for r in doc.xml.values() for tag in ('ins', 'del'))
+    tracked = sum(len(r.findall(f'.//{q(tag)}')) for r in doc.xml.values() for tag in ('ins', 'del', 'moveFrom', 'moveTo'))
     return out, tracked
 
 def do_compare(a, b):
@@ -490,7 +495,7 @@ def do_scan(inp):
         'text_parts': [n for n in doc.xml if any(t.text for t in doc.xml[n].iter(q('t')))],
         'hidden_text': {'content_controls': d.count('<w:sdt>') + d.count('<w:sdt '), 'text_boxes': d.count('<w:txbxContent'),
                         'fields': d.count('<w:fldChar') + d.count('<w:fldSimple'), 'bookmarks': d.count('<w:bookmarkStart'),
-                        'comments': 'word/comments.xml' in doc.names, 'tracked_changes': d.count('<w:ins ') + d.count('<w:del ')},
+                        'comments': 'word/comments.xml' in doc.names, 'tracked_changes': sum(d.count(f'<w:{tag} ') for tag in ('ins', 'del', 'moveFrom', 'moveTo'))},
         'signature_block_starts': [t[:40] for t in texts if re.match(START_DEFAULT, t)],
     }
     print(json.dumps(info, indent=2))

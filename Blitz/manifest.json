@@ -322,9 +322,9 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 16648,
-      "sha256": "6300c786e9715c01e6273d5626fe067950deb605c0c4c3bdc145793f762e084a",
-      "characters": 16644
+      "bytes": 17609,
+      "sha256": "7e546e3142f39793986000dcf8f81d23d0941941d0fe329966acf4cf56bc3395",
+      "characters": 17605
     },
     {
       "path": "ENTRYPOINT.md",
@@ -1138,9 +1138,9 @@
     },
     {
       "path": "setup/cash-calendar.md",
-      "bytes": 5972,
-      "sha256": "e38c2e2108a8af41b5f152d523a1ce10ef8319b5282516ccb98bf5251d6eb496",
-      "characters": 5972
+      "bytes": 6026,
+      "sha256": "6312c5f2436f2fa00aca6d19c58feeeb5fef9e90d70db3a46609891e926541b4",
+      "characters": 6026
     },
     {
       "path": "setup/cash-scenarios.md",
@@ -1150,9 +1150,9 @@
     },
     {
       "path": "setup/cash_calendar.py",
-      "bytes": 12886,
-      "sha256": "c7fa2584074c497d63f070aaf31376d048377ff0289c04540fd3b74775494852",
-      "characters": 12886
+      "bytes": 13048,
+      "sha256": "d000e93a898c704506cb133335884b2f2a2f48a7ce615b6404adafbfdb11332b",
+      "characters": 13048
     },
     {
       "path": "setup/cash_scenarios.py",
@@ -1186,15 +1186,15 @@
     },
     {
       "path": "setup/delivery-capacity.md",
-      "bytes": 16046,
-      "sha256": "6e8552fd24b09e981fd76b22f27fcd1d08f570b88c5e2e601f65cc0c9c900ace",
-      "characters": 16046
+      "bytes": 16128,
+      "sha256": "01c88e085b615b412d8cc9c2b439a7094b1b8b1b33b2c0ec7929064c73577d45",
+      "characters": 16128
     },
     {
       "path": "setup/delivery_capacity.py",
-      "bytes": 33556,
-      "sha256": "3829e5b5eab1fbd905ee0f20234e09dcef72212efed82c0cac30987858b99e1b",
-      "characters": 33556
+      "bytes": 33739,
+      "sha256": "ecfd91b56c621c523d2649d66873206ef664a289ed3c6e9c3de5523e87e8bb4b",
+      "characters": 33739
     },
     {
       "path": "setup/export_item.py",
@@ -2428,9 +2428,9 @@
     },
     {
       "path": "skills/frontend-scroll-craft/CHANGES.md",
-      "bytes": 886,
-      "sha256": "7442455bc2e06807254de5727f7e844fb0aa9d58e1a44f16e916a76eb45465b8",
-      "characters": 886
+      "bytes": 1027,
+      "sha256": "d544f7ab98e2dd6a56a69ae858fb698bd14b5241e74ca217d070f5caf79cca7e",
+      "characters": 1027
     },
     {
       "path": "skills/frontend-scroll-craft/LICENSE",
@@ -2560,9 +2560,9 @@
     },
     {
       "path": "skills/frontend-scroll-craft/scripts/serve.mjs",
-      "bytes": 5555,
-      "sha256": "74b97e5269a9a065af97dbbf9a6a4f5b325df2eedcc66a7dae1407a40a237d4c",
-      "characters": 5555
+      "bytes": 5750,
+      "sha256": "37b9230062b41841a066598794c8188f47560b1a40fee3bf093998a9b843bf96",
+      "characters": 5750
     },
     {
       "path": "skills/frontend-scroll-craft/scripts/shoot.mjs",
@@ -2572,9 +2572,9 @@
     },
     {
       "path": "skills/frontend-scroll-craft/scripts/workspace.mjs",
-      "bytes": 3707,
-      "sha256": "98896557c62c12452d2258c26e7984b0f0d69d87938650fa20705ba1b0ba193b",
-      "characters": 3707
+      "bytes": 3893,
+      "sha256": "bf032bb0d85e7a73fc5a98617a7d9885b7a4418e9a219817f8662bb07f9f1977",
+      "characters": 3893
     },
     {
       "path": "skills/frontend-scroll-craft/scripts/worldflight-assert.mjs",
@@ -2788,9 +2788,9 @@
     },
     {
       "path": "skills/legal-contract/CHANGES.md",
-      "bytes": 2766,
-      "sha256": "3ecd90d8bd7f4844b938bee2d1674327a4bc2fdb6303afdc9c345694c435995c",
-      "characters": 2766
+      "bytes": 3157,
+      "sha256": "59e19dce60d68a6fa81ee0676ea82393d6245b353446c959494624ce5cabe306",
+      "characters": 3157
     },
     {
       "path": "skills/legal-contract/SKILL.md",
@@ -2866,9 +2866,9 @@
     },
     {
       "path": "skills/legal-contract/scripts/amend.py",
-      "bytes": 24993,
-      "sha256": "2a6396f16be57c4fb041b1e1e3259973370a9e11a350bef70641e78e6fd0cd7f",
-      "characters": 24993
+      "bytes": 25494,
+      "sha256": "9c50cb516fa4e4834241fb03afe7df3933da5f72df380161e0980380639967cb",
+      "characters": 25494
     },
     {
       "path": "skills/legal-contract/scripts/page_gate.py",

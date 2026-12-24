@@ -130,6 +130,23 @@ class DeliveryCapacityTests(unittest.TestCase):
             self.assertEqual(preview["revised_work"]["due_status"], "missed")
             self.assertEqual(preview["revised_work"]["effort"][0]["planned_hours"], Decimal("2"))
 
+    def test_move_may_turn_a_conflict_into_an_unknown_but_not_a_fit(self):
+        plan = fixture()
+        plan["work_items"][0]["required_hours"]["maker"] = None
+        for origin, target, accepted in (("P2", "P1", True), ("P1", "P2", False)):
+            plan["allocations"][0]["period"] = origin
+            with self.subTest(origin=origin), tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "plan.json"
+                path.write_text(json.dumps(plan))
+                move = [("first", "maker", origin, target, "2")]
+                if accepted:
+                    report = assess(path, move=move)
+                    self.assertEqual(report["dependencies"][0]["status"], "conflict")
+                    self.assertEqual(report["move_preview"]["dependencies"][0]["status"], "unknown")
+                else:
+                    with self.assertRaisesRegex(ValueError, "disrupts dependency"):
+                        assess(path, move=move)
+
     def test_multiple_delay_floors_are_order_independent_and_validated(self):
         path = ROOT / "Blitz/examples/company/delivery-plan.json"
         cli = [sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"), "capacity", str(path)]

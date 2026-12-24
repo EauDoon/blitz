@@ -522,7 +522,9 @@ def _move_preview(moved, report, transfers):
     """Check handoffs on the final allocations, including simultaneous transfers."""
     revised = calculate_plan(moved, report["input_sha256"])
     for before, after in zip(report["dependencies"], revised["dependencies"], strict=True):
-        if before["status"] != after["status"] and after["status"] in ("conflict", "unknown"):
+        # A conflict that becomes unknown is an improvement: the missing effort was there before.
+        if (before["status"], after["status"]) in (("satisfied", "conflict"), ("satisfied", "unknown"),
+                                                  ("unknown", "conflict")):
             raise ValueError("move disrupts dependency from " + after["predecessor"] + " to " + after["work_item"])
     items = {item for item, _, _, _ in transfers}
     cells = {(resource, period) for _, resource, origin, target in transfers for period in (origin, target)}

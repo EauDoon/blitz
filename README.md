@@ -110,7 +110,7 @@ Share only the rows, columns or files approved for the recipient. Inspect the ac
 
 ## 4. Verification
 
-[Verify Blitz](https://github.com/EauDoon/blitz/actions/workflows/verify.yml) checks the kit, runs registered evaluations and regression tests, scans tracked content and history, and tests reproducible packaging on Linux with Python 3.12 and 3.13. It also runs the kit suites and regression tests on Windows and macOS. The [verification guide](docs/VERIFICATION.md) gives local commands and explains what they establish. For customer discovery, pair the [100 frozen cases](tests/evals/customer-discovery/README.md) with the [corrected scoring guide](tests/evals/customer-discovery-scoring-v3/README.md) when evaluating behavior.
+[Verify Blitz](https://github.com/EauDoon/blitz/actions/workflows/verify.yml) checks the kit, runs registered evaluations and regression tests, scans tracked content and history, and tests reproducible packaging on Linux with Python 3.12 and 3.13. It also runs the kit suites and regression tests on Windows. The [macOS workflow](https://github.com/EauDoon/blitz/actions/workflows/macos.yml) runs them once a week and on request. The [verification guide](docs/VERIFICATION.md) gives local commands and explains what they establish. For customer discovery, pair the [100 frozen cases](tests/evals/customer-discovery/README.md) with the [corrected scoring guide](tests/evals/customer-discovery-scoring-v3/README.md) when evaluating behavior.
 
 For contributions, describe the user problem, use synthetic examples and include the checks you ran. [Repository instructions](AGENTS.md)
 

@@ -4,8 +4,25 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import http from "node:http";
+import { spawnSync } from "node:child_process";
 import { Readable } from "node:stream";
+import { fileURLToPath } from "node:url";
 import { startPreview } from "../../Blitz/skills/frontend-scroll-craft/scripts/serve.mjs";
+
+test("the scripts run from a skill folder that is a symlink", t => {
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), "blitz-linked-skill-"));
+  t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+  const link = path.join(base, "skill");
+  fs.symlinkSync(fileURLToPath(new URL("../../Blitz/skills/frontend-scroll-craft", import.meta.url)), link, "junction");
+  const run = (script, ...args) => spawnSync(process.execPath, [path.join(link, "scripts", script), ...args], { cwd: base, encoding: "utf8" });
+  const workspace = run("workspace.mjs", "--json");
+  assert.equal(workspace.status, 0, workspace.stderr);
+  assert.ok(JSON.parse(workspace.stdout).workspace);
+  // A refused port shows that the command read its options and did not end in silence.
+  const serve = run("serve.mjs", "--root", ".", "--port", "none");
+  assert.equal(serve.status, 1);
+  assert.match(serve.stderr, /Preview setup failed/);
+});
 
 test("preview serves only its canonical root on loopback and survives bad requests", async t => {
   const base = await fs.promises.mkdtemp(path.join(os.tmpdir(), "blitz-preview-test-"));

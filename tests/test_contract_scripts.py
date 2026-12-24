@@ -233,6 +233,40 @@ class Redlines(Workspace):
                                 {"paragraphs": [{"delete": "Notice to the agent by post"}]}, "Synthetic Author")
         self.assertEqual(self.text(redline, accept=True), ["", "Kept"])
 
+    def test_a_tracked_move_counts_once_at_its_new_place(self):
+        paragraph = "<w:p><w:r><w:t>{}</w:t></w:r></w:p>".format
+        write_docx(self.source, paragraph("One") + paragraph("Deposit is refundable") + paragraph("Three"))
+        returned = self.root / "returned.docx"
+        moved = "<w:r><w:t>Deposit is refundable</w:t></w:r>"
+        write_docx(returned, paragraph("One") + f'<w:p><w:moveFrom w:id="1">{moved}</w:moveFrom></w:p>' + paragraph("Three")
+                   + f'<w:p><w:pPr><w:rPr><w:moveTo w:id="2"/></w:rPr></w:pPr><w:moveTo w:id="3">{moved}</w:moveTo></w:p>')
+        result = run("amend.py", "compare", self.source, returned)
+        self.assertEqual(result.stdout.count("OLD: "), result.stdout.count("NEW: "), result.stdout)
+        self.assertIn("tracked-change marks in B: 3", result.stdout)
+        self.assertIn('"tracked_changes": 3', run("amend.py", "scan", returned).stdout)
+        self.source = returned
+        redline, clean = self.edit({"replacements": [{"id": 1, "old": "refundable", "new": "held"}],
+                                    "paragraphs": [{"insert_after": "Deposit is held", "text": "Five"}]})
+        for path in (redline, clean):
+            self.assertEqual(self.text(path, accept=True)[-2:], ["Deposit is held", "Five"])
+            with zipfile.ZipFile(path) as bundle:
+                self.assertEqual(bundle.read("word/document.xml").count(b"<w:moveTo "), 2)
+
+    def test_paragraph_deletion_mark_follows_the_schema_order(self):
+        write_docx(self.source, '<w:p><w:pPr><w:rPr><w:ins w:id="1"/><w:b/></w:rPr></w:pPr><w:r><w:t>One</w:t></w:r></w:p>'
+                                "<w:p><w:pPr><w:keepNext/><w:sectPr/><w:pPrChange><w:pPr/></w:pPrChange></w:pPr>"
+                                "<w:r><w:t>Two</w:t></w:r></w:p><w:p/>")
+        redline = self.root / "redline.docx"
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.amend.do_track(str(self.source), str(redline),
+                                {"paragraphs": [{"delete": "One"}, {"delete": "Two"}]}, "Synthetic Author")
+        with zipfile.ZipFile(redline) as bundle:
+            root = self.amend.etree.fromstring(bundle.read("word/document.xml"))
+        q = self.amend.q
+        first, second = list(root.iter(q("pPr")))[:2]
+        self.assertEqual([el.tag for el in first.find(q("rPr"))], [q("ins"), q("del"), q("b")])
+        self.assertEqual([el.tag for el in second], [q("keepNext"), q("rPr"), q("sectPr"), q("pPrChange")])
+
     def test_plan_is_read_as_utf8_on_every_platform(self):
         write_docx(self.source, "<w:p><w:r><w:t>Tenant pays</w:t></w:r></w:p>")
         plan, output = self.root / "plan.json", self.root / "output.docx"
