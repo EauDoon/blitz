@@ -40,6 +40,30 @@ class RouterTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertTrue((KIT / path).is_file())
 
+    def test_ordinary_request_stays_short(self):
+        """The router is read on every request. Stage and receipt rules belong in the reference pages."""
+        self.assertLess(len(ROUTER), 12_500)
+        order = ROUTER.split("## Read order", 1)[1].split("\n## ", 1)[0]
+        for page in ("references/stage-work.md", "references/context-acquisition.md",
+                     "references/operating-loop.md", "../../setup/operating-contract.md"):
+            self.assertIn(f"]({page})", order)
+
+    def test_router_reference_pages_resolve(self):
+        folder = KIT / "skills/blitz"
+        pages = [folder / "SKILL.md", *sorted((folder / "references").glob("*.md")),
+                 KIT / "skills/legal-contract/references/review-checklist.md"]
+        self.assertGreater(len(pages), 4)
+        for page in pages:
+            for link in re.findall(r"\]\(([^)#:]+\.md)\)", page.read_text(encoding="utf-8")):
+                with self.subTest(page=page.name, link=link):
+                    self.assertTrue((page.parent / link).is_file())
+
+    def test_stage_page_keeps_the_stage_mechanics(self):
+        stage = (KIT / "skills/blitz/references/stage-work.md").read_text(encoding="utf-8")
+        for text in ("| Stage | Window | Gate to leave it | Evidence |", "Expected revision:", "Gate: [Proceed |",
+                     "Never mark a failed gate passed to meet the clock."):
+            self.assertIn(text, stage)
+
     def test_scope_wording_names_one_project_type(self):
         for path in (KIT / "skills/blitz/SKILL.md", ROOT / ".claude/skills/blitz/SKILL.md",
                      KIT / "setup/operating-contract.md"):

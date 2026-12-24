@@ -322,9 +322,9 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 15580,
-      "sha256": "9bcf5699e9ff7be06e067cab763d370839148b673cd02f375d9daae0b9a6d8dc",
-      "characters": 15576
+      "bytes": 16648,
+      "sha256": "6300c786e9715c01e6273d5626fe067950deb605c0c4c3bdc145793f762e084a",
+      "characters": 16644
     },
     {
       "path": "ENTRYPOINT.md",
@@ -1414,15 +1414,15 @@
     },
     {
       "path": "skills/blitz/CHANGES.md",
-      "bytes": 2860,
-      "sha256": "38e0e3394853e2c2c125b7e232f158fe5d502b38717c12c750031441208b3166",
-      "characters": 2860
+      "bytes": 3448,
+      "sha256": "8ddab6235cee90f4a8fd6b0187b7503d64e155986d1f9f7e5c3c0d16acf5212b",
+      "characters": 3448
     },
     {
       "path": "skills/blitz/SKILL.md",
-      "bytes": 20132,
-      "sha256": "d67b5b6ed61d460871ee19b4f74111abc41d4f5c1e906219f2c968e6e6dc6ef5",
-      "characters": 20132
+      "bytes": 11375,
+      "sha256": "2d25c2dd2e84cb5db4a75e43c425e7b6a3fd8ff8ecae62b37182d6296f7309cd",
+      "characters": 11375
     },
     {
       "path": "skills/blitz/agents/openai.yaml",
@@ -1447,6 +1447,18 @@
       "bytes": 8175,
       "sha256": "350e0e6aa255cd4d0db932103da6b17f442c9a289c74f9116de5c46b18621351",
       "characters": 8175
+    },
+    {
+      "path": "skills/blitz/references/outgoing-text.md",
+      "bytes": 3745,
+      "sha256": "3c4e09db03f994b141b2807549aa3915eb0ad2a184d8493955690ad1666b30ae",
+      "characters": 3745
+    },
+    {
+      "path": "skills/blitz/references/stage-work.md",
+      "bytes": 11466,
+      "sha256": "7117832c7048d8224dc5e02a19f9ae4835063b84649ceb0c72933fa8b920eaac",
+      "characters": 11466
     },
     {
       "path": "skills/calc-workbook/SKILL.md",
@@ -2776,15 +2788,15 @@
     },
     {
       "path": "skills/legal-contract/CHANGES.md",
-      "bytes": 2315,
-      "sha256": "c0d35d6dcc69f39e6b0fea6f6488bfa4e6d250471a82be6b415c12c101f78914",
-      "characters": 2315
+      "bytes": 2766,
+      "sha256": "3ecd90d8bd7f4844b938bee2d1674327a4bc2fdb6303afdc9c345694c435995c",
+      "characters": 2766
     },
     {
       "path": "skills/legal-contract/SKILL.md",
-      "bytes": 15072,
-      "sha256": "17ecd00fb1309c2dc51d94067ff9625d424a99a4a9fc27189b255571651f0c59",
-      "characters": 15072
+      "bytes": 15065,
+      "sha256": "50393bf58ba34a8cb1c15fc870a2e2ae9ec82deefdb34f8b1777d0805814f7f6",
+      "characters": 15065
     },
     {
       "path": "skills/legal-contract/agents/openai.yaml",
@@ -2836,9 +2848,9 @@
     },
     {
       "path": "skills/legal-contract/references/review-checklist.md",
-      "bytes": 4761,
-      "sha256": "47aca2761ebb09c9ad44030e41b0e27865cd873e39ad5d80d6d4740e377f8c02",
-      "characters": 4761
+      "bytes": 6594,
+      "sha256": "40f8905d73995e4b3642fa25e28b2625967c43177151053bc7367c62a7310c25",
+      "characters": 6594
     },
     {
       "path": "skills/legal-contract/references/sg-residential-tenancy.md",
