@@ -130,5 +130,33 @@ The `move_preview` lists both loads, revised timing, due status and related depe
 Supply one work item, resource, source period, destination period and positive
 hour amount. Existing destination hours are combined. The command rejects
 overdraws and changes that introduce a dependency conflict or uncertainty.
-An unknown capacity stays unknown. Each preview uses the original plan
-independently. The file, main assessment and conflict exit code are unchanged.
+An unknown capacity stays unknown. The file, main assessment and conflict exit code are unchanged.
+
+### Check several transfers together
+
+Repeat `--move` for each transfer. For example:
+
+```sh
+python -B Blitz/setup/company.py capacity Blitz/examples/company/delivery-plan.json --move support analyst "Week 2" "Week 1" 2 --move delivery analyst "Week 3" "Week 2" 1
+```
+
+The analyst now has 8, 10 and 1 hours planned. Week 2 has 2 hours of overload.
+Read `move_preview.moves` for the transfers and `move_preview.revised_work` for
+the affected tasks. With one transfer, the original fields and single task remain.
+
+Each transfer draws from the original allocation. You can split it across
+destinations, but cannot move more than the original hours, repeat the same
+route or reuse incoming hours. The command checks dependencies after applying
+all transfers together. Argument order does not affect the result.
+
+### Check staffing against a revised schedule
+
+Use `--move support analyst "Week 2" "Week 1" 2 --availability analyst "Week 2" 9`
+on the original example. The transfer alone leaves 1 hour of overload. Staffing
+alone leaves 2. In `combined_preview`, the analyst has 9 hours planned against
+9 available in Week 2. No period is overloaded, but delivery still misses its
+deadline. Review the summary and deadline constraints before drawing conclusions.
+
+The individual previews still start from the original plan. The combined
+preview includes just the transfers and staffing changes. Any `--delay` preview
+remains separate. Missing availability stays unknown unless explicitly supplied.

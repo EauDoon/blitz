@@ -444,7 +444,7 @@ def delay_preview(plan, report, delays):
             "basis": "Optimistic completion bounds only. Null means beyond the supplied periods."}
 
 
-def availability_preview(plan, report, changes):
+def _replace_availability(plan, changes):
     """Recalculate the plan under explicit staffing assumptions, retaining unknowns elsewhere."""
     resources = {key: {**row, "available_hours": row["available_hours"].copy()}
                  for key, row in plan["resources"].items()}
@@ -455,7 +455,11 @@ def availability_preview(plan, report, changes):
         require((identifier, period) not in replacements, "duplicate availability change")
         replacements[identifier, period] = _hours(hours, "availability")
         resources[identifier]["available_hours"][period] = replacements[identifier, period]
-    revised = calculate_plan({**plan, "resources": resources}, report["input_sha256"])
+    return {**plan, "resources": resources}, replacements
+
+
+def _availability_preview(staffed, report, replacements):
+    revised = calculate_plan(staffed, report["input_sha256"])
     rows = []
     for before, after in zip(report["resource_periods"], revised["resource_periods"]):
         if (before["resource"], before["period"]) in replacements:
@@ -474,38 +478,85 @@ def availability_preview(plan, report, changes):
             "handoff_shortfalls": revised["handoff_shortfalls"]}
 
 
-def move_preview(plan, report, moves):
-    """Reassign hours without changing total effort or breaking a handoff."""
-    require(len(moves) == 1, "supply exactly one allocation move")
-    item, resource, origin, target, raw = moves[0]
-    hours = _hours(raw, "move hours", positive=True)
-    require(target in plan["periods"] and origin != target, "choose a different known destination period")
+def _move_allocations(plan, moves):
+    """Take every withdrawal from the original plan before crediting destinations."""
     allocations = {(row["work_item"], row["resource"], row["period"]): dict(row) for row in plan["allocations"]}
-    source, destination = (item, resource, origin), (item, resource, target)
-    require(source in allocations and allocations[source]["hours"] >= hours,
-            "move must draw from an existing allocation with enough hours")
+    transfers = {}
     with localcontext() as context:
         context.prec = 64
-        allocations[source]["hours"] -= hours
-        if not allocations[source]["hours"]:
-            del allocations[source]
-        slot = allocations.setdefault(destination, {"work_item": item, "resource": resource,
-                                                    "period": target, "hours": Decimal(0)})
-        slot["hours"] += hours
-        require(slot["hours"] < 10**12, "destination hours exceed the allocation limit")
+        for item, resource, origin, target, raw in moves:
+            hours = _hours(raw, "move hours", positive=True)
+            require(target in plan["periods"] and origin != target, "choose a different known destination period")
+            route = item, resource, origin, target
+            require(route not in transfers, "duplicate allocation move")
+            transfers[route] = hours
+            source = item, resource, origin
+            require(source in allocations and allocations[source]["hours"] >= hours,
+                    "moves must draw from an existing allocation with enough hours")
+            allocations[source]["hours"] -= hours
+            if not allocations[source]["hours"]:
+                del allocations[source]
+        for (item, resource, _, target), hours in sorted(transfers.items()):
+            slot = allocations.setdefault((item, resource, target), {
+                "work_item": item, "resource": resource, "period": target, "hours": Decimal(0)})
+            slot["hours"] += hours
+            require(slot["hours"] < 10**12, "destination hours exceed the allocation limit")
     require(len(allocations) <= 20000, "move exceeds the allocation count limit")
-    revised = calculate_plan({**plan, "allocations": list(allocations.values())}, report["input_sha256"])
+    return {**plan, "allocations": list(allocations.values())}, transfers
+
+
+def _load_changes(report, revised, cells, *, compact=False):
+    changes = []
+    for a, b in zip(report["resource_periods"], revised["resource_periods"], strict=True):
+        if (a["resource"], a["period"]) not in cells:
+            continue
+        row = {"period": a["period"], "before_planned": a["planned_hours"], "after_planned": b["planned_hours"],
+               "before_overload": a["overload_hours"], "after_overload": b["overload_hours"]}
+        if not compact:
+            row.update(resource=a["resource"], before_available=a["available_hours"], after_available=b["available_hours"])
+        changes.append(row)
+    return changes
+
+
+def _move_preview(moved, report, transfers):
+    """Check handoffs on the final allocations, including simultaneous transfers."""
+    revised = calculate_plan(moved, report["input_sha256"])
     for before, after in zip(report["dependencies"], revised["dependencies"], strict=True):
         if before["status"] != after["status"] and after["status"] in ("conflict", "unknown"):
             raise ValueError("move disrupts dependency from " + after["predecessor"] + " to " + after["work_item"])
-    changes = [{"period": a["period"], "before_planned": a["planned_hours"], "after_planned": b["planned_hours"],
-                "before_overload": a["overload_hours"], "after_overload": b["overload_hours"]}
-               for a, b in zip(report["resource_periods"], revised["resource_periods"], strict=True)
-               if a["resource"] == resource and a["period"] in (origin, target)]
-    return {"work_item": item, "resource": resource, "from": origin, "to": target, "hours": hours,
-            "changes": changes, "assessment": revised["assessment"], "summary": revised["summary"],
-            "revised_work": next(row for row in revised["work_items"] if row["id"] == item),
-            "dependencies": [row for row in revised["dependencies"] if item in (row["work_item"], row["predecessor"])]}
+    items = {item for item, _, _, _ in transfers}
+    cells = {(resource, period) for _, resource, origin, target in transfers for period in (origin, target)}
+    changes = _load_changes(report, revised, cells, compact=len(transfers) == 1)
+    rows = [{"work_item": item, "resource": resource, "from": origin, "to": target, "hours": hours}
+            for (item, resource, origin, target), hours in sorted(transfers.items())]
+    work = [row for row in revised["work_items"] if row["id"] in items]
+    preview = {"changes": changes, "assessment": revised["assessment"], "summary": revised["summary"],
+               "dependencies": [edge for edge in revised["dependencies"]
+                                if edge["work_item"] in items or edge["predecessor"] in items]}
+    if len(rows) == 1:
+        # Preserve the original one-transfer report.
+        preview.update(rows[0], revised_work=work[0])
+    else:
+        preview.update(moves=rows, revised_work=work)
+    return preview
+
+
+def move_preview(plan, report, moves):
+    moved, transfers = _move_allocations(plan, moves)
+    return _move_preview(moved, report, transfers)
+
+
+def availability_preview(plan, report, changes):
+    staffed, replacements = _replace_availability(plan, changes)
+    return _availability_preview(staffed, report, replacements)
+
+
+def _combined_preview(moved, report, transfers, staffed, replacements):
+    revised = calculate_plan({**moved, "resources": staffed["resources"]}, report["input_sha256"])
+    cells = {(resource, period) for _, resource, origin, target in transfers for period in (origin, target)}
+    return {"changes": _load_changes(report, revised, cells.union(replacements)),
+            **{key: revised[key] for key in ("result", "assessment", "summary", "bottlenecks", "unknown_inputs",
+                                             "deadline_capacity", "handoff_shortfalls")}}
 
 
 def assess(raw_input, delay=None, availability=None, move=None):
@@ -516,7 +567,11 @@ def assess(raw_input, delay=None, availability=None, move=None):
         # Retain the original single-pair Python call.
         report["delay_preview"] = delay_preview(plan, report, [delay] if isinstance(delay[0], str) else delay)
     if move:
-        report["move_preview"] = move_preview(plan, report, move)
+        moved, transfers = _move_allocations(plan, move)
+        report["move_preview"] = _move_preview(moved, report, transfers)
     if availability:
-        report["availability_preview"] = availability_preview(plan, report, availability)
+        staffed, replacements = _replace_availability(plan, availability)
+        report["availability_preview"] = _availability_preview(staffed, report, replacements)
+    if move and availability:
+        report["combined_preview"] = _combined_preview(moved, report, transfers, staffed, replacements)
     return report

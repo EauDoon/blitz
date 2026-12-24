@@ -1180,21 +1180,21 @@
     },
     {
       "path": "setup/company.py",
-      "bytes": 29147,
-      "sha256": "5cae1f9a5c26486d17836664239b48a5f5a4cd987c5e5b3d18049d9bc287a4f5",
-      "characters": 29147
+      "bytes": 29182,
+      "sha256": "ee2efe6ae4fbf589a0bff4cf0cd222241952c2a19aab3415509c49e0520301f7",
+      "characters": 29182
     },
     {
       "path": "setup/delivery-capacity.md",
-      "bytes": 14604,
-      "sha256": "4559f7833b90dc67e1ec84a736c62dbaf08a40c0930799b8aa7d3ad25d343e98",
-      "characters": 14604
+      "bytes": 16046,
+      "sha256": "6e8552fd24b09e981fd76b22f27fcd1d08f570b88c5e2e601f65cc0c9c900ace",
+      "characters": 16046
     },
     {
       "path": "setup/delivery_capacity.py",
-      "bytes": 31109,
-      "sha256": "390252005083a092e5a1fe76369d58d13ee868c2cabe842621fc18cd7cd40e70",
-      "characters": 31109
+      "bytes": 33556,
+      "sha256": "3829e5b5eab1fbd905ee0f20234e09dcef72212efed82c0cac30987858b99e1b",
+      "characters": 33556
     },
     {
       "path": "setup/export_item.py",
