@@ -1,5 +1,9 @@
 # legal-contract adaptation record
 
+## Unreleased, alignment check, 24-12-2026
+
+Modified by EauDoon. `scripts/align_gate.py` now fails when a heading was renamed or two headings changed places. It printed `ALIGN FAIL: heading list changed` and then `ALIGN PASS`, and exited 0, when the number of headings stayed the same.
+
 ## Unreleased, second review, 24-12-2026
 
 Modified by EauDoon. `scripts/amend.py` now leaves out the old place of text that a tracked move took elsewhere, in `compare`, `apply` and `track`, and `compare` and `scan` count move marks. A tracked paragraph deletion puts its mark in schema order beside an earlier insertion, section break or formatting revision. Microsoft Word was not tested.
