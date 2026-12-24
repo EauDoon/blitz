@@ -1,5 +1,9 @@
 # legal-contract adaptation record
 
+## Unreleased, second review, 24-12-2026
+
+Modified by EauDoon. `scripts/amend.py` now leaves out the old place of text that a tracked move took elsewhere, in `compare`, `apply` and `track`, and `compare` and `scan` count move marks. A tracked paragraph deletion puts its mark in schema order beside an earlier insertion, section break or formatting revision. Microsoft Word was not tested.
+
 ## Unreleased, 24-12-2026
 
 Modified by EauDoon. `references/review-checklist.md` is now complete for a review that changes no file, so a review does not open the full method. It sets the order of the output, asks for the cost of each departure from the deal, leaves a blank where no source gives a price, date or name, and gives a length. The four review passes are unchanged. "Ok to sign" still waits for the integrity pass, which the review lists.

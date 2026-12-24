@@ -212,6 +212,8 @@ def assess(raw_input, compare_to=None, reschedule=None):
     report = calculate_calendar(calendar, digest)
     if compare_to is not None:
         report["comparison"] = _compare(assess(compare_to), report)
+        if report["comparison"]["prior_result"] == "incomplete":
+            report["result"] = "incomplete"  # as in the cash command: some differences are null
     if reschedule:
         report["reschedule_preview"] = _reschedule(calendar, reschedule, digest)
     return report

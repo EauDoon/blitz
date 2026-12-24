@@ -82,6 +82,18 @@ class CashCalendarTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     assess(self.path, prior)
 
+    def test_unknown_prior_amount_makes_the_comparison_incomplete(self):
+        with tempfile.TemporaryDirectory() as folder:
+            prior = Path(folder) / "prior.json"
+            self.raw["events"][0]["amount"] = None
+            prior.write_text(json.dumps(self.raw))
+            run = subprocess.run([sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"), "calendar",
+                                  str(self.path), "--compare-to", str(prior)], capture_output=True)
+            report = json.loads(run.stdout)
+            self.assertEqual((run.returncode, report["result"]), (2, "incomplete"))
+            self.assertEqual(report["unknown_inputs"], [])
+            self.assertIsNone(report["comparison"]["summary_changes"]["ending_cash"])
+
     def test_reschedule_replays_all_events_and_refuses_ambiguous_order(self):
         cli = [sys.executable, "-B", str(ROOT / "Blitz/setup/company.py"), "calendar", str(self.path)]
         original = self.path.read_bytes()

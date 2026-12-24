@@ -130,6 +130,7 @@ The `move_preview` lists both loads, revised timing, due status and related depe
 Supply one work item, resource, source period, destination period and positive
 hour amount. Existing destination hours are combined. The command rejects
 overdraws and changes that introduce a dependency conflict or uncertainty.
+A move that turns a conflict into an unknown is accepted and reported as unknown.
 An unknown capacity stays unknown. The file, main assessment and conflict exit code are unchanged.
 
 ### Check several transfers together

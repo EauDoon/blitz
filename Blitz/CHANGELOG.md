@@ -1,5 +1,12 @@
 # Changelog
 
+## Fixes from a second review, 24-12-2026 (source)
+
+- `amend.py compare` read text that the other side moved with tracked changes as if it still stood in its old place, so it reported the move as an extra clause and counted no tracked changes. It now reads the document as it is after the move. `scan` counts moves too.
+- `amend.py track` wrote the deletion mark of a paragraph in a position that the Word format does not allow, when the paragraph held an earlier tracked insertion, a section break or a formatting revision.
+- `company.py calendar --compare-to` exited 0 when the earlier schedule had unknown amounts. It now exits 2, as `cash --compare-to` does.
+- `company.py capacity --move` refused a transfer that turned a dependency conflict into an unknown. It now accepts and reports it.
+
 ## Shorter path for ordinary requests, 24-12-2026 (source)
 
 An ordinary request now reads less before it starts:

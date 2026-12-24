@@ -95,6 +95,7 @@ Add `--compare-to earlier.json` to the calendar command. The two schedules
 must use the same currency and date range. The comparison matches exact
 event IDs, lists additions, removals and changed fields, and reports current
 minus prior values. Unknown amounts leave affected differences null.
+Exit `2` means either schedule is incomplete.
 If the collection used to come first on 5 October, reversing that order
 lowers the minimum by USD 500 while the closing balance stays the same.
 
@@ -110,4 +111,4 @@ until 8 October. The final balance remains USD 500.
 Give an exact event ID, date within the calendar, and sequence from 0 to
 10000. Repeat for distinct events to exchange slots. The resulting positions
 must be unique. A comparison always uses the original current file before
-the preview. Both options leave the baseline and files unchanged.
+the preview. Both options leave the baseline figures and files unchanged.
