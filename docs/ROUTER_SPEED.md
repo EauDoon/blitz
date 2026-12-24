@@ -49,7 +49,7 @@ One synthetic project of a small repair shop, with a cash plan, a quote, a draft
 
 ## Limits
 
-- The requests are synthetic and the samples are small: five tasks have one run of the final text. No real user took part.
+- The requests are synthetic and the samples are small: seven requests have one run of the final text and three have three runs. No real user took part.
 - One model and one effort level did the work. Another host or model can give other figures.
 - The status question is the weak spot. It is faster and cheaper, but the blind score is 1 to 3 points lower.
 - The gate check and the commitments list became slower, by 3 to 5 seconds.
