@@ -63,3 +63,51 @@ schedule captures every actual receipt, obligation, fee or tax.
 Exit `0` means complete arithmetic, including known shortfalls; `2` means unknown
 inputs; `1` means invalid input or a read failure. Output goes to stdout. No file
 is saved or adopted, no money moves, and no operating authority is granted.
+
+## Find shortfalls and recoveries
+
+Read `reserve_episodes` for every observed run below the reserve. Each entry
+names its first breach, the first event with the deepest gap, and the event
+that restored the floor or made the balance unknown. A null event ID means
+the opening balance. A gap still open on the last date has status
+`horizon_end`. An unknown reserve or opening balance gives no observed
+episodes. Check `result` before treating an empty list as evidence of coverage.
+
+In the example, the supplier payment opens a USD 300 shortfall. The same-day
+collection clears it. The date alone would miss the interruption.
+
+## Check how much ordering matters
+
+Each day's `order_bounds` includes the lowest and highest possible daily
+minimum across all orders of that day's movements. Paying out first gives
+the lower bound. Collecting first gives the higher bound. These bounds
+include the day opening and leave the closing balance unchanged.
+
+On 5 October the range is USD -200 to USD 300. A breach is
+`order_dependent` if only some orders cross the floor, `unavoidable` if
+all do and `none` if none do. Unknown balances leave the bounds and risk
+null. An unknown reserve leaves only risk null. These are mathematical
+bounds. Some orders may be impossible under actual settlement terms.
+
+## Compare a revision or preview a timing change
+
+Add `--compare-to earlier.json` to the calendar command. The two schedules
+must use the same currency and date range. The comparison matches exact
+event IDs, lists additions, removals and changed fields, and reports current
+minus prior values. Unknown amounts leave affected differences null.
+If the collection used to come first on 5 October, reversing that order
+lowers the minimum by USD 500 while the closing balance stays the same.
+
+To test a late collection without editing the source, run:
+
+```sh
+python -B Blitz/setup/company.py calendar Blitz/examples/company/service-cash-calendar.json --reschedule synthetic-customer-collection 2026-10-08 1
+```
+
+The 5 October close in `reschedule_preview` is USD -200. The shortfall lasts
+until 8 October. The final balance remains USD 500.
+
+Give an exact event ID, date within the calendar, and sequence from 0 to
+10000. Repeat for distinct events to exchange slots. The resulting positions
+must be unique. A comparison always uses the original current file before
+the preview. Both options leave the baseline and files unchanged.

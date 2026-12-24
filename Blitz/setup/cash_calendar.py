@@ -51,6 +51,45 @@ def parse_calendar(data):
             "events": sorted(events, key=lambda e: (e["date"], e["sequence"]))}
 
 
+def _reserve_episodes(calendar, events):
+    """Follow each observed shortfall through recovery, interruption or horizon."""
+    floor, opening = calendar["reserve_floor"], calendar["opening_cash"]
+    if floor is None or opening is None:
+        return []
+    episodes = []
+    active = None
+    points = [(calendar["start_date"], None, opening)]
+    points.extend((event["date"], event["id"], event["balance_after"]) for event in events)
+    for when, identifier, balance in points:
+        point = {"date": when, "event_id": identifier}
+        if balance is None or balance >= floor:
+            if active is not None:
+                active.update(end_status="unknown" if balance is None else "recovered", ended_by=point)
+                active = None
+            if balance is None:
+                break
+            continue
+        gap = floor - balance
+        if active is None:
+            active = {"start": point, "peak": point, "peak_gap": gap, "end_status": "horizon_end", "ended_by": None}
+            episodes.append(active)
+        if gap > active["peak_gap"]:
+            active.update(peak_gap=gap, peak=point)
+    return episodes
+
+
+def _order_bounds(day, floor):
+    """With nonnegative movements, all payouts first minimize the low point."""
+    opening, closing = day["opening_cash"], day["closing_cash"]
+    low = high = risk = None
+    if closing is not None:
+        low = opening - day["cash_out"]
+        high = min(opening, closing)
+        if floor is not None:
+            risk = "unavoidable" if high < floor else "order_dependent" if low < floor else "none"
+    return {"lowest_possible_minimum": low, "highest_possible_minimum": high, "reserve_breach": risk}
+
+
 def calculate_calendar(calendar, input_sha256):
     opening, floor = calendar["opening_cash"], calendar["reserve_floor"]
     unknowns = [field for field in ("opening_cash", "reserve_floor") if calendar[field] is None]
@@ -83,6 +122,9 @@ def calculate_calendar(calendar, input_sha256):
             day["closing_cash"] = cash
             day["minimum_cash"] = min(day["minimum_cash"], cash) if day["minimum_cash"] is not None and cash is not None else None
             day["event_ids"].append(event["id"])
+        for day in daily_rows:
+            day["order_bounds"] = _order_bounds(day, floor)
+        episodes = _reserve_episodes(calendar, event_rows)
         cash_complete = all(value is not None for value in balances)
         minimum = min(balances) if cash_complete else None
         funding = max(Decimal(0), floor - minimum) if floor is not None and minimum is not None else None
@@ -98,6 +140,7 @@ def calculate_calendar(calendar, input_sha256):
                     "first_observed_below_reserve": first_below,
                     "negative_balance_within_horizon": True if first_negative else False if cash_complete else None,
                     "below_reserve_within_horizon": True if first_below else False if cash_complete and floor is not None else None},
+        "reserve_episodes": episodes,
         "unknown_inputs": unknowns, "events": event_rows, "days_with_events": daily_rows,
         "limits": ["Supplied cash movements only; no evidence of settlement, collection certainty, completeness or business readiness.",
                    "Dates and explicit sequences define assumed settlement order; no time zones, clearing delays or banking rules are inferred.",
@@ -108,6 +151,67 @@ def calculate_calendar(calendar, input_sha256):
     }
 
 
-def assess(raw_input):
+def _compare(previous, current):
+    """Report revised minus prior amounts without netting away timing changes."""
+    require(previous["currency"] == current["currency"], "calendar comparison requires the same currency")
+    require(all(previous[k] == current[k] for k in ("start_date", "end_date")),
+            "calendar comparison requires the same date range")
+    before = {e["id"]: e for e in previous["events"]}
+    after = {e["id"]: e for e in current["events"]}
+    edits = []
+    for identifier in sorted(before.keys() | after.keys()):
+        if identifier not in before or identifier not in after:
+            edits.append({"id": identifier, "change": "added" if identifier in after else "removed"})
+            continue
+        changes = {k: {"before": before[identifier][k], "after": after[identifier][k]}
+                   for k in ("date", "sequence", "direction", "amount")
+                   if before[identifier][k] != after[identifier][k]}
+        if changes:
+            edits.append({"id": identifier, "change": "revised", "fields": changes})
+
+    def difference(old, new):
+        return new - old if old is not None and new is not None else None
+
+    with localcontext() as context:
+        context.prec = 64
+        fields = ("ending_cash", "minimum_cash", "additional_opening_cash_to_preserve_floor")
+        return {"prior_sha256": previous["input_sha256"], "prior_result": previous["result"],
+                "opening_cash_change": difference(previous["opening_cash"], current["opening_cash"]),
+                "reserve_floor_change": difference(previous["reserve_floor"], current["reserve_floor"]),
+                "summary_changes": {k: difference(previous["summary"][k], current["summary"][k]) for k in fields},
+                "events": edits}
+
+
+def _reschedule(calendar, moves, digest):
+    """Apply date and sequence changes as a set, so two events can exchange slots."""
+    slots = {}
+    for identifier, when, raw in moves:
+        require(identifier not in slots, "duplicate rescheduled event")
+        _day(when, "new event date")
+        require(calendar["start_date"] <= when <= calendar["end_date"], "new date outside the calendar horizon")
+        require(re.fullmatch(r"[0-9]{1,5}", raw) and int(raw) <= 10000, "new sequence must be from 0 to 10000")
+        slots[identifier] = (when, int(raw))
+    events = []
+    for event in calendar["events"]:
+        if event["id"] in slots:
+            when, sequence = slots.pop(event["id"])
+            event = {**event, "date": when, "sequence": sequence}
+        events.append(event)
+    require(not slots, "unknown rescheduled event")
+    positions = {(event["date"], event["sequence"]) for event in events}
+    require(len(positions) == len(events), "rescheduled events must have distinct date and sequence")
+    events.sort(key=lambda e: (e["date"], e["sequence"]))
+    revised = calculate_calendar({**calendar, "events": events}, digest)
+    return {k: revised[k] for k in ("summary", "events", "days_with_events", "reserve_episodes")}
+
+
+def assess(raw_input, compare_to=None, reschedule=None):
     data = read_local(raw_input)
-    return calculate_calendar(parse_calendar(data), hashlib.sha256(data).hexdigest())
+    calendar = parse_calendar(data)
+    digest = hashlib.sha256(data).hexdigest()
+    report = calculate_calendar(calendar, digest)
+    if compare_to is not None:
+        report["comparison"] = _compare(assess(compare_to), report)
+    if reschedule:
+        report["reschedule_preview"] = _reschedule(calendar, reschedule, digest)
+    return report

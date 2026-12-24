@@ -1138,9 +1138,9 @@
     },
     {
       "path": "setup/cash-calendar.md",
-      "bytes": 3554,
-      "sha256": "24400e403f67556cf10d980318d62e3b358177a0d8be20790978c4c5e707d15b",
-      "characters": 3554
+      "bytes": 5972,
+      "sha256": "e38c2e2108a8af41b5f152d523a1ce10ef8319b5282516ccb98bf5251d6eb496",
+      "characters": 5972
     },
     {
       "path": "setup/cash-scenarios.md",
@@ -1150,9 +1150,9 @@
     },
     {
       "path": "setup/cash_calendar.py",
-      "bytes": 7673,
-      "sha256": "faee688d846f78d4a073ba16da9a03cfd1e4e6dbd7dfe43ae038b69c2db3c7cf",
-      "characters": 7673
+      "bytes": 12886,
+      "sha256": "c7fa2584074c497d63f070aaf31376d048377ff0289c04540fd3b74775494852",
+      "characters": 12886
     },
     {
       "path": "setup/cash_scenarios.py",
@@ -1180,9 +1180,9 @@
     },
     {
       "path": "setup/company.py",
-      "bytes": 29182,
-      "sha256": "ee2efe6ae4fbf589a0bff4cf0cd222241952c2a19aab3415509c49e0520301f7",
-      "characters": 29182
+      "bytes": 29527,
+      "sha256": "9b0645874da3550a964b5fa21d8028473bd55bc5963ceb142c0e564bd097c700",
+      "characters": 29527
     },
     {
       "path": "setup/delivery-capacity.md",
