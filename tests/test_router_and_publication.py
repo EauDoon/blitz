@@ -120,6 +120,18 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual([Path(os.fsdecode(path)) for path in calls[0][:2]], [self.stage, self.out])
         self.assertEqual(calls[0][2], 4)
 
+    def test_macos_runs_apart_from_pushes_and_pull_requests(self):
+        """GitHub cancels a job when no Mac is free, which marked good pushes as failed."""
+        workflows = {path.name: path.read_text(encoding="utf-8")
+                     for path in (ROOT / ".github/workflows").glob("*.yml")}
+        for name, text in workflows.items():
+            triggers = text.split("\non:\n", 1)[1].split("\npermissions:", 1)[0]
+            on_change = "push:" in triggers or "pull_request:" in triggers
+            self.assertFalse(on_change and "macos-latest" in text, name)
+        self.assertIn("windows-latest", workflows["verify.yml"])
+        for expected in ("schedule:", "workflow_dispatch:", "runs-on: macos-latest", "tools/run_tests.py"):
+            self.assertIn(expected, workflows["macos.yml"])
+
     def test_interrupted_stage_leaves_no_partial_output(self):
         """A copy in place fails half way; one rename either happens or does not."""
         out = self.root / "candidates"

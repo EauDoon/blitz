@@ -61,7 +61,7 @@ The 25 method folder identities and four core record names remain. Personal voic
 
 The Blitz compiler/opener/item-exporter interfaces and 17-file source-set shape remain. Generated filenames now use v2.1OAI, so saved v2 references must be updated only when that host application is explicitly authorized. Company guidance is included in Shared, and new local scripts/templates in the runtime. Builder tests, answer keys, historical review notes and worked examples stay in the master/repository rather than the runtime.
 
-Python 3.12+ is the supported release-test target. Runtime generation and atomic directory publication support Windows, Linux and macOS. The inherited no-replace publication helper fails closed on unsupported platforms. Windows native symlink cases can be blocked by OS privilege; Linux and macOS CI exercise them. No package pass proves every imported optional script's external dependencies or arbitrary host behavior.
+Python 3.12+ is the supported release-test target. Runtime generation and atomic directory publication support Windows, Linux and macOS. The inherited no-replace publication helper fails closed on unsupported platforms. Windows native symlink cases can be blocked by OS privilege; Linux CI exercises them on every change and macOS CI once a week. No package pass proves every imported optional script's external dependencies or arbitrary host behavior.
 
 Export contract schema 1 and archive manifest schema 2 remain compatible. CSV scoping is an opt-in preparation tool before the existing exporter, not a silent schema change. File allowlisting still requires content and permission review. A source projection preserves source hash/revision/filter and selected columns without bundling the raw mixed dataset.
 

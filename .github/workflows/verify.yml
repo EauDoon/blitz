@@ -44,14 +44,14 @@ jobs:
       - name: Verify release safety, regressions and two independent reproducible builds
         run: python -B tools/run_tests.py --out "$RUNNER_TEMP/tests"
 
-  # The guides promise Windows and macOS for the local tools, so run them there too.
+  # The guides promise Windows and macOS for the local tools. macos.yml covers macOS.
   platforms:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [windows-latest]
     defaults:
       run:
         shell: bash
