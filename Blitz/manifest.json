@@ -322,9 +322,9 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 17609,
-      "sha256": "7e546e3142f39793986000dcf8f81d23d0941941d0fe329966acf4cf56bc3395",
-      "characters": 17605
+      "bytes": 17746,
+      "sha256": "8a89cd7e9f322363bb061c07e1b7285550311de1b22fd6883c66874df2db0b9b",
+      "characters": 17742
     },
     {
       "path": "ENTRYPOINT.md",
@@ -2788,9 +2788,9 @@
     },
     {
       "path": "skills/legal-contract/CHANGES.md",
-      "bytes": 3157,
-      "sha256": "59e19dce60d68a6fa81ee0676ea82393d6245b353446c959494624ce5cabe306",
-      "characters": 3157
+      "bytes": 3444,
+      "sha256": "61f0a765a914b5633a663308006ad9c68d9544af3352caf07d1629abdaf915d7",
+      "characters": 3444
     },
     {
       "path": "skills/legal-contract/SKILL.md",
@@ -2860,9 +2860,9 @@
     },
     {
       "path": "skills/legal-contract/scripts/align_gate.py",
-      "bytes": 2259,
-      "sha256": "e6209c82074b318756e4dade729d50a34f9cd781f120ff98b4fb7ce5e5f0c837",
-      "characters": 2257
+      "bytes": 2293,
+      "sha256": "fc55218494b6a7c6299ba60eaf91cb3cc371b05d4f2d8f6deb7f00f2467c0be6",
+      "characters": 2291
     },
     {
       "path": "skills/legal-contract/scripts/amend.py",

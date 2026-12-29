@@ -3,6 +3,7 @@
 ## Fixes from a second review, 24-12-2026 (source)
 
 - `amend.py compare` read text that the other side moved with tracked changes as if it still stood in its old place, so it reported the move as an extra clause and counted no tracked changes. It now reads the document as it is after the move. `scan` counts moves too.
+- `align_gate.py` ended with `ALIGN PASS` and exited 0 when a contract heading was renamed or two headings changed places. It now fails.
 - `amend.py track` wrote the deletion mark of a paragraph in a position that the Word format does not allow, when the paragraph held an earlier tracked insertion, a section break or a formatting revision.
 - `company.py calendar --compare-to` exited 0 when the earlier schedule had unknown amounts. It now exits 2, as `cash --compare-to` does.
 - `company.py capacity --move` refused a transfer that turned a dependency conflict into an unknown. It now accepts and reports it.

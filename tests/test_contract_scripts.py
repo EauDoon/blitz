@@ -7,10 +7,12 @@ import os
 from pathlib import Path
 import random
 import re
+import runpy
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import zipfile
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "Blitz/skills/legal-contract/scripts"
@@ -56,6 +58,30 @@ class GateExits(Workspace):
                 self.assertEqual(result.returncode, 1)
                 self.assertIn(" FAIL: ", result.stderr)
                 self.assertNotIn("Traceback", result.stderr)
+
+    def align(self, before, after):
+        """Run align_gate.py on two heading lists, with the text layout that pdftotext would report."""
+        def layout(command, **_):
+            lines = "".join(f'<line xMin="{x}" yMin="{100 + 50 * row}" xMax="{x + 90}" yMax="{110 + 50 * row}">'
+                            f'<word xMin="{x}">{text}</word></line>'
+                            for row, heading in enumerate({"before": before, "after": after}[command[-2]])
+                            for x, text in ((72, f"Clause{row}"), (470, heading)))
+            page = f'<page width="612" height="792">{lines}</page>'
+            return subprocess.CompletedProcess(command, 0, stdout=page, stderr="")
+
+        out = io.StringIO()
+        with mock.patch.object(subprocess, "run", layout), mock.patch.object(sys, "argv", ["align_gate.py", "before", "after"]), \
+                contextlib.redirect_stdout(out), self.assertRaises(SystemExit) as stop:
+            runpy.run_path(str(SCRIPTS / "align_gate.py"))
+        return stop.exception.code, out.getvalue()
+
+    def test_align_gate_fails_on_a_renamed_heading(self):
+        code, out = self.align(["RENT", "DEPOSIT"], ["RENT", "DEPOSIT"])
+        self.assertEqual((code, "ALIGN PASS" in out), (0, True), out)
+        for after in (["RENT", "REPAIRS"], ["DEPOSIT", "RENT"], ["RENT"]):
+            with self.subTest(after=after):
+                code, out = self.align(["RENT", "DEPOSIT"], after)
+                self.assertEqual((code, "ALIGN PASS" in out), (1, False), out)
 
 
 @unittest.skipUnless(HAS_LXML, "amend.py needs lxml; CI installs it")

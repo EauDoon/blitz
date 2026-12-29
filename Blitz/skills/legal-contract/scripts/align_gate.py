@@ -26,7 +26,8 @@ if len(sys.argv) not in (3, 4):
     sys.exit('usage: align_gate.py ORIGINAL.pdf AMENDED.pdf [SPLIT]')
 split = float(sys.argv[3]) if len(sys.argv) > 3 else 0.7
 a, b = pairs(sys.argv[1], split), pairs(sys.argv[2], split)
-if [p[0] for p in a] != [p[0] for p in b]:
+changed = [p[0] for p in a] != [p[0] for p in b]
+if changed:
     print('ALIGN FAIL: heading list changed', len(a), '->', len(b))
 if not a:
     print(f'ALIGN FAIL: no heading lines found right of split {split}; take the split from amend.py scan (heading_column.split_hint)')
@@ -36,5 +37,6 @@ for (ht, pa, da, ta), (_, pb, db, tb) in zip(a, b):
     if ta != tb or abs(da - db) > 2:
         bad += 1
         print(f'MOVED  {ht!r}  was p{pa} beside {ta!r} ({da}pt)  now p{pb} beside {tb!r} ({db}pt)')
-print(f'ALIGN {"PASS" if not bad and len(a) == len(b) else "FAIL"}: {len(a) - bad} of {len(a)} heading lines beside the same clause text')
-sys.exit(1 if bad or len(a) != len(b) else 0)
+ok = not bad and not changed  # a renamed heading never passes
+print(f'ALIGN {"PASS" if ok else "FAIL"}: {len(a) - bad} of {len(a)} heading lines beside the same clause text')
+sys.exit(0 if ok else 1)
